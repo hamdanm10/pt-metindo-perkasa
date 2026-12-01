@@ -10,12 +10,18 @@ return [
         'title' => 'Metal Expert Indonesia',
         'text' => '作为印度尼西亚的金属表面处理与电镀专家，我们提供稳定耐用的镀层，并配套每道工艺所需的化学品。',
         'explore' => '浏览工艺',
-        'contact' => '联系我们',
+        'ecommerce' => '电商平台',
         'bubble' => [
             'Doctors Up All Metals',
             '从清洗到镀金，每道工序都在这里完成。',
             '需要表面处理？我们的团队随时为您服务。',
         ],
+    ],
+    'ecommerce' => [
+        'title' => '在线选购我们的产品',
+        'hint' => '我们的化学品也在官方店铺销售。选择一家店铺，在新标签页中打开。',
+        'visit' => '前往店铺',
+        'close' => '关闭',
     ],
     'video' => [
         'title' => '了解我们的工作方式',

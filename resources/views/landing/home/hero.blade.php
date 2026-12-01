@@ -9,7 +9,9 @@
             </p>
             <div data-anim="hero-item" class="mt-10 flex flex-wrap gap-4">
                 <x-landing.button href="#catalog">{{ __('home.hero.explore') }}</x-landing.button>
-                <x-landing.button :href="route('landing.contact')" variant="outline">{{ __('home.hero.contact') }}</x-landing.button>
+                @if ($marketplaces !== [])
+                    <x-landing.button as="button" type="button" variant="outline" data-ecommerce-open="ecommerce-dialog" aria-haspopup="dialog">{{ __('home.hero.ecommerce') }}</x-landing.button>
+                @endif
             </div>
         </div>
 
@@ -29,3 +31,6 @@
         </div>
     </div>
 </section>
+
+{{-- Outside the hero section: the dialog shows in the top layer, wherever it sits. --}}
+<x-landing.ecommerce-dialog id="ecommerce-dialog" :stores="$marketplaces" />

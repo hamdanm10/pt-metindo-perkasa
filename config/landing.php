@@ -30,6 +30,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Marketplaces
+    |--------------------------------------------------------------------------
+    |
+    | The online stores listed by the hero "E-commerce" dialog. Placeholder links until the client sends the store
+    | addresses; later the admin manages them. The color is the store's brand color, used for its icon only.
+    |
+    */
+
+    'marketplaces' => [
+        ['key' => 'shopee', 'name' => 'Shopee', 'url' => 'https://shopee.co.id', 'color' => '#ee4d2d'],
+        ['key' => 'lazada', 'name' => 'Lazada', 'url' => 'https://www.lazada.co.id', 'color' => '#0f146d'],
+        ['key' => 'tokopedia', 'name' => 'Tokopedia', 'url' => 'https://www.tokopedia.com', 'color' => '#03ac0e'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Intro Video and Contact
     |--------------------------------------------------------------------------
     |

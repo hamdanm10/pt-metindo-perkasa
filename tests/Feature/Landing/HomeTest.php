@@ -255,16 +255,67 @@ class HomeTest extends TestCase
             ->assertSee('href="tel:+6281200000009"', false);
     }
 
-    public function test_hero_contact_button_opens_the_contact_page_even_without_an_email(): void
+    private function hero(string $html): string
     {
-        config(['landing.contact.email' => null]);
+        $start = (int) strpos($html, '<section data-hero');
+
+        return substr($html, $start, (int) strpos($html, '</section>', $start) - $start);
+    }
+
+    public function test_hero_has_an_ecommerce_button_instead_of_contact_us(): void
+    {
+        $hero = $this->hero((string) $this->get('/en')->assertOk()->getContent());
+
+        $this->assertStringContainsString('data-ecommerce-open="ecommerce-dialog"', $hero);
+        $this->assertStringContainsString(__('home.hero.ecommerce'), $hero);
+        $this->assertStringNotContainsString('href="'.route('landing.contact', ['locale' => 'en']).'"', $hero);
+        $this->assertStringNotContainsString('mailto:', $hero);
+    }
+
+    public function test_ecommerce_dialog_lists_shopee_lazada_and_tokopedia_in_new_tabs(): void
+    {
+        $html = (string) $this->get('/en')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<dialog id="ecommerce-dialog" data-ecommerce-dialog', $html);
+        $this->assertSame(3, substr_count($html, 'data-ecommerce-store='));
+
+        foreach (config('landing.marketplaces') as $store) {
+            $this->assertStringContainsString('href="'.$store['url'].'" target="_blank" rel="noopener noreferrer" data-ecommerce-store="'.$store['key'].'"', $html);
+            $this->assertStringContainsString($store['name'], $html);
+        }
+    }
+
+    public function test_ecommerce_dialog_texts_follow_the_locale(): void
+    {
+        foreach (config('locales.landing') as $code) {
+            $html = (string) $this->get("/{$code}")->assertOk()->getContent();
+            $label = __('home.hero.ecommerce', [], $code);
+
+            // The button puts each word of its label in its own span.
+            $this->assertIsString($label);
+            $this->assertNotSame('home.hero.ecommerce', $label);
+            foreach (explode(' ', $label) as $word) {
+                $this->assertStringContainsString('<span data-btn-word class="inline-block">'.e($word).'</span>', $this->hero($html), "button in {$code}");
+            }
+
+            foreach (['home.ecommerce.title', 'home.ecommerce.hint', 'home.ecommerce.visit', 'home.ecommerce.close'] as $key) {
+                $text = __($key, [], $code);
+
+                $this->assertIsString($text);
+                $this->assertNotSame($key, $text);
+                $this->assertStringContainsString(e($text), $html, "{$key} in {$code}");
+            }
+        }
+    }
+
+    public function test_hero_hides_the_ecommerce_button_without_stores(): void
+    {
+        config(['landing.marketplaces' => []]);
 
         $html = (string) $this->get('/en')->assertOk()->getContent();
-        $start = (int) strpos($html, '<section data-hero');
-        $hero = substr($html, $start, (int) strpos($html, '</section>', $start) - $start);
 
-        $this->assertStringContainsString('href="'.route('landing.contact', ['locale' => 'en']).'"', $hero);
-        $this->assertStringNotContainsString('mailto:', $hero);
+        $this->assertStringNotContainsString('data-ecommerce-open', $html);
+        $this->assertStringNotContainsString('data-ecommerce-dialog', $html);
     }
 
     public function test_cta_is_a_card_with_buttons_contact_line_and_three_graphics(): void
