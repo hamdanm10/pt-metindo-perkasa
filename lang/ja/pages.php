@@ -171,6 +171,7 @@ return [
         'phone' => '電話',
         'email' => 'メール',
         'hours' => '営業時間',
+        'call' => '電話する',
         'whatsapp' => 'WhatsApp でチャット',
         'empty' => '連絡先は近日公開予定です。',
         'write' => 'メールを書く',

@@ -13,4 +13,5 @@ import './landing/contact-widgets.js';
 import './landing/copy-link.js';
 import './landing/article-views.js';
 import './landing/contact-form.js';
+import './landing/contact-tabs.js';
 import './landing/number-picker.js';

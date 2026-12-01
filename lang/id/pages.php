@@ -171,6 +171,7 @@ return [
         'phone' => 'Telepon',
         'email' => 'Email',
         'hours' => 'Jam Operasional',
+        'call' => 'Telepon',
         'whatsapp' => 'Chat via WhatsApp',
         'empty' => 'Detail kontak segera dipublikasikan.',
         'write' => 'Tulis kepada kami',

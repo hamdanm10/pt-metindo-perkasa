@@ -171,6 +171,7 @@ return [
         'phone' => 'Phone',
         'email' => 'Email',
         'hours' => 'Hours',
+        'call' => 'Call',
         'whatsapp' => 'Chat on WhatsApp',
         'empty' => 'Contact details will be published soon.',
         'write' => 'Write to us',
