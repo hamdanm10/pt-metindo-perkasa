@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { professor } from './professor.js';
+import { professorBubble } from './professor-bubble.js';
 import { all, canSplitChars, growLetters, rise, root } from './shared.js';
 
 export const hero = () => {
@@ -34,6 +35,7 @@ export const hero = () => {
     }
 
     professor();
+    professorBubble();
 
     const panel = document.querySelector('[data-hero-panel]');
     const section = document.querySelector('[data-hero]');
