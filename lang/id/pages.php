@@ -70,6 +70,8 @@ return [
         'flow_title' => 'Cara kerjanya, langkah demi langkah',
         'flow_intro' => 'Setiap langkah mencantumkan bahan kimia yang dipakai. Pilih salah satu untuk melihat detailnya.',
         'view_diagram' => 'Lihat diagram',
+        'view_video' => 'Lihat video',
+        'process_video' => 'Video proses',
         'replay' => 'Putar ulang',
         'close' => 'Tutup',
         'empty' => 'Proses ini belum memiliki langkah.',

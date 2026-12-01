@@ -70,6 +70,8 @@ return [
         'flow_title' => 'How it runs, step by step',
         'flow_intro' => 'Each step lists the chemicals it uses. Select one to see its detail.',
         'view_diagram' => 'View diagram',
+        'view_video' => 'View video',
+        'process_video' => 'Process video',
         'replay' => 'Replay',
         'close' => 'Close',
         'empty' => 'No steps defined for this process yet.',

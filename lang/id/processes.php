@@ -33,6 +33,13 @@ return [
     'step_remove' => 'Hapus',
     'add_product' => 'Tambah produk',
     'product_remove' => 'Hapus :name',
+    'video_sources' => [
+        'video_none' => 'Tanpa video',
+        'video_file' => 'Unggah berkas',
+        'video_url' => 'Tautan dari situs lain',
+    ],
+    'video_current' => 'Tonton video saat ini',
+    'video_uploading' => 'Mengunggah video…',
     'animations' => [
         'none' => 'Tanpa animasi',
         'preview' => 'Pratinjau animasi',
@@ -57,12 +64,18 @@ return [
         'step_animation' => 'Animasi langkah',
         'step_description' => 'Deskripsi langkah',
         'step_products' => 'Produk yang dipakai di langkah ini',
+        'video' => 'Video proses',
+        'video_file' => 'Berkas video',
+        'video_url' => 'Tautan video',
     ],
     'hints' => [
         'name' => 'Nama yang tampil di situs. Alamat halaman dibuat dari nama ini saat proses ditambahkan.',
         'active' => 'Matikan untuk menyembunyikan proses tanpa menghapusnya.',
         'steps' => 'Alur yang tampil di diagram, berurutan. Maksimal 30 langkah, dan maksimal 30 produk di tiap langkah.',
         'languages' => 'Bahasa tanpa teks tidak disimpan. Bahasa yang belum diterjemahkan menampilkan teks bahasa Inggris.',
+        'video' => 'Tampil lewat tombol Lihat video di samping Lihat diagram. Pilih unggahan atau tautan, tidak keduanya. Memilih Tanpa video menghapus video saat ini.',
+        'video_file' => 'MP4 atau WebM, maksimal 50 MB. Berkas baru menggantikan berkas saat ini.',
+        'video_url' => 'Tautan YouTube atau Vimeo, atau tautan https yang berakhiran .mp4 atau .webm.',
     ],
     'messages' => [
         'deleted' => 'Proses dihapus.',
@@ -70,5 +83,7 @@ return [
         'created' => 'Proses ditambahkan.',
         'updated' => 'Perubahan disimpan.',
         'default_language_required' => 'Tulis deskripsi :language: teks ini tampil di bahasa yang belum diterjemahkan.',
+        'video_url_unplayable' => 'Tautan ini tidak bisa diputar di situs. Pakai tautan YouTube atau Vimeo, atau tautan yang berakhiran .mp4 atau .webm.',
+        'video_upload_failed' => 'Video gagal diunggah. Pakai berkas MP4 atau WebM maksimal 50 MB. Server saat ini hanya menerima berkas sampai :size MB: bila video lebih besar, minta developer menaikkan batas server.',
     ],
 ];

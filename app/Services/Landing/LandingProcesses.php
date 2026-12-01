@@ -6,6 +6,8 @@ namespace App\Services\Landing;
 
 use App\Models\ProcessCategory;
 use App\Services\ProcessCategories\ProcessCategoryImageStore;
+use App\Services\Processes\ProcessVideoLink;
+use App\Services\Processes\ProcessVideoStore;
 use App\Services\Products\ProductTdsStore;
 use Illuminate\Support\Facades\Cache;
 
@@ -13,11 +15,13 @@ use Illuminate\Support\Facades\Cache;
  * The process catalog of the landing as the admin set it in the dashboard: active categories, their active
  * processes, the steps of each, and the active products of each step, all in the admin's order. A text without
  * its own translation shows the English one, and stays null when there is none. Cached per language and cleared
- * whenever the admin saves or moves a category, process, or product.
+ * whenever the admin saves or moves a category, process, or product. The video of a process is a player address
+ * (`embed`, YouTube or Vimeo) or a video file the page plays itself (`file`, uploaded or linked).
  *
  * @phpstan-type Product array{slug: string, name: string, description: string|null, brochure_url: string|null, video_url: string|null, price: string|null, tds_url: string|null, links: list<array{label: string, url: string}>}
  * @phpstan-type Step array{name: string, animation: string|null, description: string|null, products: list<Product>}
- * @phpstan-type Process array{slug: string, name: string, description: string|null, steps: list<Step>}
+ * @phpstan-type Video array{type: 'embed'|'file', src: string}
+ * @phpstan-type Process array{slug: string, name: string, description: string|null, video: Video|null, steps: list<Step>}
  * @phpstan-type Category array{slug: string, name: string, description: string|null, image: string|null, processes: list<Process>}
  */
 class LandingProcesses
@@ -25,6 +29,8 @@ class LandingProcesses
     public function __construct(
         private readonly ProductTdsStore $tds,
         private readonly ProcessCategoryImageStore $images,
+        private readonly ProcessVideoStore $videos,
+        private readonly ProcessVideoLink $videoLinks,
     ) {}
 
     /**
@@ -45,9 +51,14 @@ class LandingProcesses
         }
     }
 
+    /**
+     * The version changes whenever the cached shape changes, so a catalog cached by an older release is never read.
+     */
+    private const CACHE_VERSION = 2;
+
     private function key(string $locale): string
     {
-        return "landing.processes.{$locale}";
+        return 'landing.processes.v'.self::CACHE_VERSION.".{$locale}";
     }
 
     /**
@@ -117,6 +128,7 @@ class LandingProcesses
                     'slug' => $process->slug,
                     'name' => $process->name,
                     'description' => $this->text($process->translations->pluck('description', 'locale')->all(), $locale, $default),
+                    'video' => $this->video($process->video_path, $process->video_url),
                     'steps' => $steps,
                 ];
             }
@@ -131,6 +143,28 @@ class LandingProcesses
         }
 
         return $result;
+    }
+
+    /**
+     * @return array{type: 'embed'|'file', src: string}|null
+     */
+    private function video(?string $path, ?string $url): ?array
+    {
+        if ($path !== null) {
+            return ['type' => 'file', 'src' => $this->videos->url($path)];
+        }
+
+        if ($url === null) {
+            return null;
+        }
+
+        $embed = $this->videoLinks->embedUrl($url);
+
+        if ($embed !== null) {
+            return ['type' => 'embed', 'src' => $embed];
+        }
+
+        return $this->videoLinks->isVideoFile($url) ? ['type' => 'file', 'src' => $url] : null;
     }
 
     /**

@@ -38,8 +38,15 @@
                     <h2 data-anim="heading" class="mt-3 text-3xl font-black tracking-tight text-ink">{{ __('pages.process.flow_title') }}</h2>
                     <p class="mt-3 text-lg text-ink/75">{{ __('pages.process.flow_intro') }}</p>
                 </div>
-                @if ($process['steps'] !== [])
-                    <button type="button" data-diagram-open class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-ink px-5 font-bold text-white hover:bg-brand-600">{{ __('pages.process.view_diagram') }}</button>
+                @if ($process['steps'] !== [] || $process['video'] !== null)
+                    <div class="flex flex-wrap gap-3">
+                        @if ($process['steps'] !== [])
+                            <button type="button" data-diagram-open class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-ink px-5 font-bold text-white hover:bg-brand-600">{{ __('pages.process.view_diagram') }}</button>
+                        @endif
+                        @if ($process['video'] !== null)
+                            <button type="button" data-video-open class="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-white px-5 font-bold text-ink hover:border-brand-600 hover:text-brand-700">{{ __('pages.process.view_video') }}</button>
+                        @endif
+                    </div>
                 @endif
             </div>
 
@@ -135,6 +142,25 @@
                     </li>
                 @endforeach
             </ol>
+        </dialog>
+    @endif
+
+    @if ($process['video'] !== null)
+        <dialog data-video-dialog aria-labelledby="video-title" class="m-auto w-[min(56rem,calc(100vw-2rem))] max-w-none rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+            <div class="flex items-start justify-between gap-4 border-b border-ink/15 p-5">
+                <div>
+                    <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('pages.process.process_video') }}</p>
+                    <h2 id="video-title" class="mt-1 text-xl font-black" lang="en" dir="ltr">{{ $process['name'] }}</h2>
+                </div>
+                <button type="button" data-dialog-close class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-brand-600">{{ __('pages.process.close') }}</button>
+            </div>
+            <div class="aspect-video bg-ink">
+                @if ($process['video']['type'] === 'embed')
+                    <iframe data-video-media data-src="{{ $process['video']['src'] }}" title="{{ $process['name'] }}" class="size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                @else
+                    <video data-video-media data-src="{{ $process['video']['src'] }}" controls playsinline preload="metadata" class="size-full"></video>
+                @endif
+            </div>
         </dialog>
     @endif
 

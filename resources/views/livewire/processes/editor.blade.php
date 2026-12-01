@@ -28,6 +28,43 @@
             </div>
         </x-dashboard.card>
 
+        <x-dashboard.card class="max-w-2xl">
+            <fieldset>
+                <legend class="text-xl font-bold">{{ __('processes.fields.video') }}</legend>
+                <p class="mt-1 text-sm text-muted">{{ __('processes.hints.video') }}</p>
+                <div class="mt-4 flex flex-wrap gap-x-6">
+                    @foreach (['' => 'video_none', 'file' => 'video_file', 'url' => 'video_url'] as $value => $label)
+                        <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
+                            <input type="radio" name="video-source" value="{{ $value }}" wire:model.live="form.videoSource" class="size-5 border-ink/50 accent-brand-600">
+                            {{ __('processes.video_sources.'.$label) }}
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            @if ($form->videoSource === 'file')
+                <div class="mt-4">
+                    <label for="form-video" class="field-label">{{ __('processes.fields.video_file') }}</label>
+                    <input id="form-video" type="file" wire:model="form.video" accept="video/mp4,video/webm"
+                           @error('form.video') aria-invalid="true" aria-describedby="form-video-error" @else aria-describedby="form-video-hint" @enderror
+                           class="mt-3 block w-full rounded-lg border-2 border-dashed border-ink/25 bg-white p-3 text-base file:me-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-600 file:px-4 file:font-bold file:text-white hover:file:bg-brand-700">
+                    <p id="form-video-hint" class="mt-2 text-sm text-muted">{{ __('processes.hints.video_file') }}</p>
+                    @error('form.video')
+                        <p id="form-video-error" class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
+                    @enderror
+                    <div wire:loading wire:target="form.video" class="mt-2 text-sm text-muted">{{ __('processes.video_uploading') }}</div>
+
+                    @if ($currentVideo)
+                        <p class="mt-3 text-sm"><a href="{{ $currentVideo }}" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-4">{{ __('processes.video_current') }}</a></p>
+                    @endif
+                </div>
+            @elseif ($form->videoSource === 'url')
+                <div class="mt-4">
+                    <x-dashboard.field name="form.videoUrl" :label="__('processes.fields.video_url')" :hint="__('processes.hints.video_url')" type="url" wire:model="form.videoUrl" autocomplete="off" />
+                </div>
+            @endif
+        </x-dashboard.card>
+
         <x-dashboard.card>
             <h2 class="text-xl font-bold">{{ __('processes.fields.steps') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('processes.hints.steps') }}</p>
@@ -164,7 +201,7 @@
         </x-dashboard.card>
 
         <div class="flex flex-wrap gap-3">
-            <x-dashboard.button type="submit">{{ __('processes.save') }}</x-dashboard.button>
+            <x-dashboard.button type="submit" wire:loading.attr="disabled" wire:target="save,form.video">{{ __('processes.save') }}</x-dashboard.button>
             <x-dashboard.button variant="secondary" :href="route('app.processes.index')">{{ __('processes.cancel') }}</x-dashboard.button>
         </div>
     </form>

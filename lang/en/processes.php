@@ -33,6 +33,13 @@ return [
     'step_remove' => 'Remove',
     'add_product' => 'Add a product',
     'product_remove' => 'Remove :name',
+    'video_sources' => [
+        'video_none' => 'No video',
+        'video_file' => 'Upload a file',
+        'video_url' => 'Link from another website',
+    ],
+    'video_current' => 'Watch the current video',
+    'video_uploading' => 'Uploading the video…',
     'animations' => [
         'none' => 'No animation',
         'preview' => 'Animation preview',
@@ -57,12 +64,18 @@ return [
         'step_animation' => 'Step animation',
         'step_description' => 'Step description',
         'step_products' => 'Products used in this step',
+        'video' => 'Process video',
+        'video_file' => 'Video file',
+        'video_url' => 'Video link',
     ],
     'hints' => [
         'name' => 'The name shown on the website. The page address is made from it when the process is added.',
         'active' => 'Turn off to hide the process without deleting it.',
         'steps' => 'The flow shown in the diagram, in order. Up to 30 steps, and up to 30 products in each step.',
         'languages' => 'A language without any text is not saved. A language without a translation shows the English text.',
+        'video' => 'Shown with a View video button next to View diagram. Choose an upload or a link, not both. Choosing No video removes the current one.',
+        'video_file' => 'MP4 or WebM, up to 50 MB. A new file replaces the current one.',
+        'video_url' => 'A YouTube or Vimeo link, or an https link that ends in .mp4 or .webm.',
     ],
     'messages' => [
         'deleted' => 'Process deleted.',
@@ -70,5 +83,7 @@ return [
         'created' => 'Process added.',
         'updated' => 'Changes saved.',
         'default_language_required' => 'Write the :language description: it is shown in languages without a translation.',
+        'video_url_unplayable' => 'This link cannot be played on the website. Use a YouTube or Vimeo link, or a link that ends in .mp4 or .webm.',
+        'video_upload_failed' => 'The video could not be uploaded. Use an MP4 or WebM file up to 50 MB. The server currently accepts files up to :size MB: if the video is larger, ask the developer to raise the server limit.',
     ],
 ];

@@ -70,6 +70,8 @@ return [
         'flow_title' => 'ステップごとの流れ',
         'flow_intro' => '各ステップで使用する薬品を掲載しています。選ぶと詳細を表示します。',
         'view_diagram' => 'フロー図を見る',
+        'view_video' => '動画を見る',
+        'process_video' => '工程の動画',
         'replay' => 'もう一度再生',
         'close' => '閉じる',
         'empty' => 'この工程にはまだステップがありません。',
