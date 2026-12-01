@@ -12,7 +12,7 @@ class DatabaseSafetyTest extends TestCase
     {
         $database = config('database.connections.'.config('database.default').'.database');
 
-        $this->assertSame('pgsql', config('database.default'));
+        $this->assertSame('mysql', config('database.default'));
         $this->assertStringEndsWith('_testing', (string) $database);
     }
 }

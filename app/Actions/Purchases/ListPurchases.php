@@ -23,8 +23,8 @@ class ListPurchases
             ->with(['buyer:id,name,role', 'creator:id,name'])
             ->withCount(['items', 'files'])
             ->when(trim($search) !== '', fn ($query) => $query->where(
-                fn ($match) => $match->where('invoice_number', 'ilike', $term)
-                    ->orWhereHas('buyer', fn ($buyer) => $buyer->where('name', 'ilike', $term)),
+                fn ($match) => $match->where('invoice_number', 'like', $term)
+                    ->orWhereHas('buyer', fn ($buyer) => $buyer->where('name', 'like', $term)),
             ))
             ->when(! $viewer->role->usesStaffArea(), fn ($query) => $query->where('buyer_id', $viewer->id))
             ->when($viewer->role->usesStaffArea() ? $buyerRole : null, fn ($query, Role $role) => $query->whereHas('buyer', fn ($buyer) => $buyer->where('role', $role->value)))

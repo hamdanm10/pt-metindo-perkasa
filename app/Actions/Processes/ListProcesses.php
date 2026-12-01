@@ -23,7 +23,7 @@ class ListProcesses
             ->join('process_categories', 'process_categories.id', '=', 'processes.process_category_id')
             ->with(['processCategory:id,name', 'translations:id,process_id,locale'])
             ->withCount('steps')
-            ->when(trim($search) !== '', fn ($query) => $query->where('processes.name', 'ilike', $term))
+            ->when(trim($search) !== '', fn ($query) => $query->where('processes.name', 'like', $term))
             ->when($categoryId !== null, fn ($query) => $query->where('processes.process_category_id', $categoryId))
             ->orderBy('process_categories.position')
             ->orderBy('process_categories.name')

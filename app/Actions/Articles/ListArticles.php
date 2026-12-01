@@ -27,7 +27,7 @@ class ListArticles
             ))
             ->when($search !== '', fn ($query) => $query->whereHas(
                 'translations',
-                fn ($translations) => $translations->where('title', 'ilike', '%'.addcslashes($search, '%_\\').'%'),
+                fn ($translations) => $translations->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'),
             ))
             ->latest('id')
             ->paginate(15);

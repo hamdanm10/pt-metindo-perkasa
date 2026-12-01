@@ -18,7 +18,7 @@ class ListServices
 
         return Service::query()
             ->with('translations:id,service_id,locale')
-            ->when(trim($search) !== '', fn ($query) => $query->where('name', 'ilike', $term))
+            ->when(trim($search) !== '', fn ($query) => $query->where('name', 'like', $term))
             ->orderBy('position')
             ->orderBy('name')
             ->paginate(15);
