@@ -11,6 +11,11 @@ return [
         'text' => 'As a metal finishing and electroplating specialist in Indonesia, we deliver consistent, durable coatings backed by the chemicals behind every process.',
         'explore' => 'Explore processes',
         'contact' => 'Contact us',
+        'bubble' => [
+            'Doctors Up All Metals',
+            'From cleaning to gold plating, every process runs here.',
+            'Need a finish? Our team is ready to help.',
+        ],
     ],
     'video' => [
         'title' => 'See how we work',
