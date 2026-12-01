@@ -7,7 +7,7 @@ document.querySelectorAll('[data-dialog-close]').forEach((button) => {
 });
 
 // A click on the dimmed area (the dialog element itself) closes it, a click inside does not.
-document.querySelectorAll('dialog[data-diagram-dialog], dialog[data-material-dialog]').forEach((dialog) => {
+document.querySelectorAll('dialog[data-diagram-dialog], dialog[data-material-dialog], dialog[data-video-dialog]').forEach((dialog) => {
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) {
             dialog.close();
@@ -136,4 +136,30 @@ if (diagramDialog) {
 
     diagramDialog.querySelector('[data-diagram-replay]')?.addEventListener('click', play);
     diagramDialog.addEventListener('close', reset);
+}
+
+const videoDialog = document.querySelector('[data-video-dialog]');
+
+// The player loads only when the dialog opens, and waits for the visitor to press play. Closing pauses a video
+// file and unloads an embedded player, so nothing keeps playing behind the page.
+if (videoDialog) {
+    const media = videoDialog.querySelector('[data-video-media]');
+
+    document.querySelectorAll('[data-video-open]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (media && !media.getAttribute('src')) {
+                media.setAttribute('src', media.dataset.src ?? '');
+            }
+
+            videoDialog.showModal();
+        });
+    });
+
+    videoDialog.addEventListener('close', () => {
+        if (media instanceof HTMLVideoElement) {
+            media.pause();
+        } else {
+            media?.removeAttribute('src');
+        }
+    });
 }

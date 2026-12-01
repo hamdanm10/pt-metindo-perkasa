@@ -8,12 +8,20 @@ use App\Actions\Processes\SaveProcess;
 use App\Livewire\Forms\ProcessForm;
 use App\Models\Process;
 use App\Models\Product;
+use App\Services\Processes\ProcessVideoStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use WithFileUploads {
+        _uploadErrored as private failUpload;
+    }
+
     #[Locked]
     public ?Process $process = null;
 
@@ -40,6 +48,30 @@ class Editor extends Component
 
         $this->form->initialize($this->process);
         $this->activeLocale = config()->string('locales.default');
+    }
+
+    public function updatedFormVideo(): void
+    {
+        $this->form->validateOnly('video');
+    }
+
+    /**
+     * Livewire calls this when the server refuses a temporary upload, often because the file is larger than PHP
+     * accepts. Its own message names the raw property ("form.video"), so the video gets one that says the limit.
+     */
+    public function _uploadErrored(string $name, ?string $errorsInJson, bool $isMultiple): void
+    {
+        if ($name !== 'form.video') {
+            $this->failUpload($name, $errorsInJson, $isMultiple);
+
+            return;
+        }
+
+        $this->dispatch('upload:errored', name: $name)->self();
+
+        throw ValidationException::withMessages([$name => __('processes.messages.video_upload_failed', [
+            'size' => (int) floor(UploadedFile::getMaxFilesize() / 1048576),
+        ])]);
     }
 
     public function selectLocale(string $locale): void
@@ -110,6 +142,7 @@ class Editor extends Component
 
         $this->form->normalize();
         $this->form->validate();
+        $video = $this->form->videoPayload();
 
         $saveProcess->execute(
             $this->process,
@@ -119,6 +152,9 @@ class Editor extends Component
             $this->form->isActive,
             $this->form->descriptionsPayload(),
             $this->form->stepsPayload(),
+            $video['file'],
+            $video['url'],
+            $video['remove'],
         );
 
         session()->flash('status', __($this->process === null ? 'processes.messages.created' : 'processes.messages.updated'));
@@ -126,7 +162,7 @@ class Editor extends Component
         $this->redirectRoute('app.processes.index');
     }
 
-    public function render(): View
+    public function render(ProcessVideoStore $videos): View
     {
         // Every step needs a dropdown value to bind to, even before a product is chosen.
         $this->picker = array_fill(0, count($this->form->steps), '');
@@ -135,6 +171,7 @@ class Editor extends Component
 
         return view('livewire.processes.editor', [
             'productNames' => $ids === [] ? [] : Product::query()->whereKey($ids)->pluck('name', 'id')->all(),
+            'currentVideo' => $this->process?->video_path === null ? null : $videos->url($this->process->video_path),
         ])->layout('components.dashboard.layout', [
             'title' => __($this->process === null ? 'processes.create_title' : 'processes.edit_title'),
         ]);

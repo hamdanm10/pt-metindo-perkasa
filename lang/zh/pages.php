@@ -70,6 +70,8 @@ return [
         'flow_title' => '逐步了解工艺如何进行',
         'flow_intro' => '每个步骤列出所用的化学品。选择其中一项查看详情。',
         'view_diagram' => '查看流程图',
+        'view_video' => '观看视频',
+        'process_video' => '工艺视频',
         'replay' => '重播',
         'close' => '关闭',
         'empty' => '此工艺暂无步骤。',

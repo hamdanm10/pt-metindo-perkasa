@@ -12,14 +12,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One process of a category, such as Alkaline Zinc. `name` is one language and the description is per language
- * in the translations. The steps are the flow shown in the diagram, each with the products used in it.
+ * in the translations. The steps are the flow shown in the diagram, each with the products used in it. The video is
+ * either an uploaded file (`video_path`) or a link to another website (`video_url`), never both.
  */
 class Process extends Model
 {
     /** @use HasFactory<ProcessFactory> */
     use HasFactory;
 
-    protected $fillable = ['process_category_id', 'name', 'slug', 'position', 'is_active'];
+    protected $fillable = ['process_category_id', 'name', 'slug', 'position', 'is_active', 'video_path', 'video_url'];
 
     protected function casts(): array
     {
