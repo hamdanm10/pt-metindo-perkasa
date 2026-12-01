@@ -9,6 +9,7 @@ use App\Models\WhatsappAgent;
 use App\Services\Articles\LandingArticles;
 use App\Services\Landing\LandingContact;
 use App\Services\Landing\LandingGallery;
+use App\Services\Landing\LandingProfessorMessages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Tests\Concerns\CreatesCatalog;
@@ -721,5 +722,33 @@ class HomeTest extends TestCase
     public function test_home_has_no_articles_section_while_nothing_is_published(): void
     {
         $this->get('/en')->assertOk()->assertDontSee(__('home.articles.title'));
+    }
+
+    public function test_the_professor_says_each_line_in_turn_starting_with_the_first_in_every_locale(): void
+    {
+        foreach (config('locales.landing') as $code) {
+            $html = (string) $this->get("/{$code}")->assertOk()->getContent();
+            $start = (int) strpos($html, '<div data-professor-bubble');
+            $bubble = substr($html, $start, (int) strpos($html, '</p>', $start) - $start);
+            $lines = trans('home.hero.bubble', [], $code);
+
+            $this->assertIsArray($lines);
+            $this->assertCount(3, $lines);
+            $this->assertSame(3, substr_count($bubble, 'data-bubble-message'));
+
+            // Without the script only the first line shows, and the bubble fits it; the others wait, hidden.
+            foreach (array_values($lines) as $index => $line) {
+                $this->assertIsString($line);
+                $class = $index === 0 ? 'block' : 'block hidden';
+                $this->assertStringContainsString('<span data-bubble-message class="'.$class.'">'.e($line).'</span>', $bubble);
+            }
+        }
+    }
+
+    public function test_the_professor_has_no_bubble_without_lines(): void
+    {
+        $this->mock(LandingProfessorMessages::class)->shouldReceive('all')->andReturn([]);
+
+        $this->get('/en')->assertOk()->assertDontSee('data-professor-bubble', false);
     }
 }

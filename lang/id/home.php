@@ -11,6 +11,11 @@ return [
         'text' => 'Sebagai spesialis metal finishing dan electroplating di Indonesia, kami menghadirkan pelapisan yang konsisten dan awet beserta bahan kimia pendukung tiap prosesnya.',
         'explore' => 'Jelajahi proses',
         'contact' => 'Hubungi kami',
+        'bubble' => [
+            'Doctors Up All Metals',
+            'Dari pembersihan hingga lapis emas, semua proses berjalan di sini.',
+            'Butuh pelapisan? Tim kami siap membantu.',
+        ],
     ],
     'video' => [
         'title' => 'Lihat cara kami bekerja',
