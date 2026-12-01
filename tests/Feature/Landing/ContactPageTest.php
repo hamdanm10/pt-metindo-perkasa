@@ -99,13 +99,53 @@ class ContactPageTest extends TestCase
         $this->post('/en/contact')->assertStatus(405);
     }
 
-    public function test_the_recipient_choice_appears_only_with_several_numbers(): void
+    public function test_each_contact_has_its_own_tab_and_view(): void
     {
-        $this->assertSame(2, substr_count($this->page(), 'name="agent"'));
+        $html = $this->page();
 
+        // The tabs wait for the script; without it every view shows.
+        $this->assertStringContainsString('role="tablist" aria-label="'.__('pages.contact.title').'" hidden data-contact-tablist', $html);
+        $this->assertSame(2, substr_count($html, 'data-contact-tab '));
+        $this->assertSame(2, substr_count($html, 'data-contact-view '));
+        $this->assertStringNotContainsString('name="agent"', $html);
+
+        foreach ([['Sales', '6281200000001', 0], ['Support', '6281200000002', 1]] as [$name, $number, $index]) {
+            $this->assertStringContainsString('id="contact-tab-'.$index.'" aria-controls="contact-view-'.$index.'"', $html);
+            $this->assertStringContainsString('data-number="'.$number.'" data-name="'.$name.'"', $html);
+            $this->assertStringContainsString('id="contact-view-'.$index.'"  role="tabpanel" aria-labelledby="contact-tab-'.$index.'"', $html);
+            $this->assertStringContainsString('href="tel:+'.$number.'"', $html);
+        }
+
+        $this->assertStringContainsString('aria-selected="true"', $html);
+        $this->assertSame(1, substr_count($html, 'aria-selected="true"'));
+        $this->assertStringContainsString(__('pages.contact.call'), $html);
+
+        // The form goes to the chosen contact, the first one at the start.
+        $this->assertStringContainsString('<strong data-contact-recipient class="font-extrabold text-ink">Sales</strong>', $html);
+        $this->assertStringContainsString('data-wa="6281200000001"', $html);
+    }
+
+    public function test_a_single_contact_has_its_view_without_tabs(): void
+    {
         WhatsappAgent::query()->where('name', 'Support')->firstOrFail()->delete();
 
-        $this->assertStringNotContainsString('name="agent"', $this->page());
+        $html = $this->page();
+
+        $this->assertStringNotContainsString('data-contact-tablist', $html);
+        $this->assertStringNotContainsString('data-contact-recipient', $html);
+        $this->assertStringNotContainsString('role="tabpanel"', $html);
+        $this->assertSame(1, substr_count($html, 'data-contact-view '));
+        $this->assertStringContainsString('href="tel:+6281200000001"', $html);
+    }
+
+    public function test_without_shared_details_there_are_no_empty_tiles(): void
+    {
+        config(['landing.contact.email' => null, 'landing.contact.address' => null, 'landing.contact.hours' => null]);
+
+        $html = $this->page();
+
+        $this->assertStringNotContainsString('data-contact-tiles', $html);
+        $this->assertSame(2, substr_count($html, 'data-contact-view '));
     }
 
     public function test_without_a_way_to_send_there_is_no_form(): void
@@ -134,7 +174,7 @@ class ContactPageTest extends TestCase
         foreach (config('locales.landing') as $code) {
             $html = $this->page("/{$code}/contact");
 
-            foreach (['title', 'intro', 'copy', 'copied', 'open_map', 'find', 'form.title', 'form.intro', 'form.name', 'form.whatsapp', 'form.mail', 'form.required', 'form.invalid_email', 'form.done', 'compose.greeting', 'compose.subject'] as $key) {
+            foreach (['title', 'intro', 'call', 'copy', 'copied', 'open_map', 'find', 'form.title', 'form.intro', 'form.name', 'form.whatsapp', 'form.mail', 'form.required', 'form.invalid_email', 'form.done', 'compose.greeting', 'compose.subject'] as $key) {
                 $this->assertNotSame("pages.contact.{$key}", __("pages.contact.{$key}", [], $code));
             }
 

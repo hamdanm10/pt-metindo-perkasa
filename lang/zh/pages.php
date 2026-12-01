@@ -171,6 +171,7 @@ return [
         'phone' => '电话',
         'email' => '邮箱',
         'hours' => '营业时间',
+        'call' => '致电',
         'whatsapp' => '通过 WhatsApp 聊天',
         'empty' => '联系方式即将发布。',
         'write' => '写信给我们',

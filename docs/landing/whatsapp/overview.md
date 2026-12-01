@@ -1,6 +1,6 @@
 # Nomor WhatsApp yang dinamis (L8)
 
-Tombol WhatsApp di pojok kanan bawah landing, dan pilihan penerima di halaman Contact, memakai nomor customer service. Nomor itu sekarang **dikelola admin di dashboard**, bukan lagi dari `.env`. Tampilan tombol dan panelnya ada di [`../ui/design.md`](../ui/design.md) (bagian "Tombol WhatsApp dan chat"). Aturan umum ada di `CLAUDE.md`.
+Tombol WhatsApp di pojok kanan bawah landing, dan tab kontak di halaman Contact, memakai nomor customer service. Nomor itu sekarang **dikelola admin di dashboard**, bukan lagi dari `.env`. Tampilan tombol dan panelnya ada di [`../ui/design.md`](../ui/design.md) (bagian "Tombol WhatsApp dan chat"). Aturan umum ada di `CLAUDE.md`.
 
 ## Keputusan
 
@@ -28,13 +28,13 @@ Menu "WhatsApp numbers" / "Nomor WhatsApp" (ikon `phone`) di grup Content.
 
 Nomor yang sama dipakai sebagai **nomor telepon** di landing. `LANDING_CONTACT_PHONE` dan `landing.contact.phone` dihapus.
 
-- **Telepon:** footer, kartu ajakan, dan halaman Contact menampilkan **semua** nomor aktif (tautan `tel:+<nomor>`, berlabel nama). Halaman Contact punya satu kartu per nomor, dengan tombol Copy.
-- **Pemilih nomor** (`<x-landing.number-picker>`, `resources/js/landing/number-picker.js`): tombol "Enquire on WhatsApp" di detail layanan, serta "Chat on WhatsApp" di hero Contact. Satu nomor: tautan biasa. Dua nomor atau lebih: tombol membuka **dialog** berisi semua nomor (nama, nomor, tombol Chat). Tanpa JavaScript tombol membuka nomor pertama. Tombol "Send on WhatsApp" di formulir Contact sudah memilih nomor lewat pilihan penerima.
+- **Telepon:** footer, kartu ajakan, dan halaman Contact menampilkan **semua** nomor aktif (tautan `tel:+<nomor>`, berlabel nama). Halaman Contact punya **satu tab dan satu view per nomor** (lihat [`../ui/design.md`](../ui/design.md), bagian Halaman Contact), dengan tombol Copy.
+- **Pemilih nomor** (`<x-landing.number-picker>`, `resources/js/landing/number-picker.js`): tombol "Enquire on WhatsApp" di detail layanan, serta "Chat on WhatsApp" di hero Contact. Satu nomor: tautan biasa. Dua nomor atau lebih: tombol membuka **dialog** berisi semua nomor (nama, nomor, tombol Chat). Tanpa JavaScript tombol membuka nomor pertama. Tombol "Send on WhatsApp" di formulir Contact mengikuti tab kontak yang terpilih.
 - Teks dialog ada di `lang/<locale>/chat.php` (`whatsapp.*`, `call.*`) dalam lima bahasa.
 
 ## Di landing
 
-- `App\Services\Landing\LandingContact::agents()` mengembalikan `{name, number, display}` untuk nomor aktif. Dipakai tombol WhatsApp, panel, halaman Contact (pilihan penerima bila lebih dari satu nomor, dan tautan `wa.me` dengan nomor pertama), dan `ContactController`.
+- `App\Services\Landing\LandingContact::agents()` mengembalikan `{name, number, display}` untuk nomor aktif. Dipakai tombol WhatsApp, panel, halaman Contact (tab kontak bila lebih dari satu nomor, dan tautan `wa.me` formulir ke nomor tab terpilih, awalnya nomor pertama), dan `ContactController`.
 - Tombol WhatsApp tampil bila ada minimal satu nomor aktif; tombol chat tampil bila bahasa halaman punya pertanyaan ([`../chat/overview.md`](../chat/overview.md)). Tanpa keduanya, `data-widgets` tidak dirender.
 
 ## Pengujian

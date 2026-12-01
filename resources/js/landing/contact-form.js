@@ -4,6 +4,9 @@
  * greeting, the message, then the name and the email. The app that opens (WhatsApp or the email
  * program) shows it ready to send. Without JavaScript the buttons still open the chat or a blank
  * email.
+ *
+ * WhatsApp goes to the number in the button's `data-wa`, which the contact tabs change
+ * (contact-tabs.js).
  */
 document.querySelectorAll('[data-contact-form]').forEach((form) => {
     const fields = {
@@ -69,9 +72,7 @@ document.querySelectorAll('[data-contact-form]').forEach((form) => {
         }
 
         if (link.dataset.send === 'whatsapp') {
-            const number = form.querySelector('[name="agent"]:checked')?.value ?? link.dataset.wa;
-
-            link.href = `https://wa.me/${number}?text=${encodeURIComponent(text())}`;
+            link.href = `https://wa.me/${link.dataset.wa}?text=${encodeURIComponent(text())}`;
         } else {
             link.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(text())}`;
         }
