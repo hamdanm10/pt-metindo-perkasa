@@ -15,3 +15,4 @@ import './landing/article-views.js';
 import './landing/contact-form.js';
 import './landing/contact-tabs.js';
 import './landing/number-picker.js';
+import './landing/ecommerce-dialog.js';

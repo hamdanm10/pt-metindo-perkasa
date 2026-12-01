@@ -10,12 +10,18 @@ return [
         'title' => 'Metal Expert Indonesia',
         'text' => 'Sebagai spesialis metal finishing dan electroplating di Indonesia, kami menghadirkan pelapisan yang konsisten dan awet beserta bahan kimia pendukung tiap prosesnya.',
         'explore' => 'Jelajahi proses',
-        'contact' => 'Hubungi kami',
+        'ecommerce' => 'E-commerce',
         'bubble' => [
             'Doctors Up All Metals',
             'Dari pembersihan hingga lapis emas, semua proses berjalan di sini.',
             'Butuh pelapisan? Tim kami siap membantu.',
         ],
+    ],
+    'ecommerce' => [
+        'title' => 'Belanja produk kami online',
+        'hint' => 'Bahan kimia kami juga dijual di toko resmi kami. Pilih salah satu untuk membukanya di tab baru.',
+        'visit' => 'Kunjungi toko',
+        'close' => 'Tutup',
     ],
     'video' => [
         'title' => 'Lihat cara kami bekerja',

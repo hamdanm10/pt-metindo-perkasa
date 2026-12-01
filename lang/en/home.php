@@ -10,12 +10,18 @@ return [
         'title' => 'Metal Expert Indonesia',
         'text' => 'As a metal finishing and electroplating specialist in Indonesia, we deliver consistent, durable coatings backed by the chemicals behind every process.',
         'explore' => 'Explore processes',
-        'contact' => 'Contact us',
+        'ecommerce' => 'E-commerce',
         'bubble' => [
             'Doctors Up All Metals',
             'From cleaning to gold plating, every process runs here.',
             'Need a finish? Our team is ready to help.',
         ],
+    ],
+    'ecommerce' => [
+        'title' => 'Shop our products online',
+        'hint' => 'Our chemicals are also sold in our official stores. Choose one to open it in a new tab.',
+        'visit' => 'Visit store',
+        'close' => 'Close',
     ],
     'video' => [
         'title' => 'See how we work',
