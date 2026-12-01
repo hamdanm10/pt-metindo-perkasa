@@ -245,8 +245,8 @@ class LandingArticles
             $like = '%'.addcslashes($word, '\\%_').'%';
 
             $query->where(fn (Builder $inner) => $inner
-                ->where('article_translations.title', 'ilike', $like)
-                ->orWhere('article_translations.excerpt', 'ilike', $like));
+                ->where('article_translations.title', 'like', $like)
+                ->orWhere('article_translations.excerpt', 'like', $like));
         }
 
         return $query;

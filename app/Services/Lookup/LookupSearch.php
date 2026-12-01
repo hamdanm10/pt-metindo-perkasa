@@ -41,8 +41,8 @@ class LookupSearch
             $like = '%'.addcslashes($term, '%_\\').'%';
 
             in_array($source, self::ACCOUNT_SOURCES, true)
-                ? $query->where(fn (Builder $match) => $match->where('name', 'ilike', $like)->orWhere('email', 'ilike', $like))
-                : $query->where('name', 'ilike', $like);
+                ? $query->where(fn (Builder $match) => $match->where('name', 'like', $like)->orWhere('email', 'like', $like))
+                : $query->where('name', 'like', $like);
         }
 
         $rows = $query->orderBy('name')->orderBy('id')->limit(self::LIMIT + 1)->get();

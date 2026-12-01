@@ -19,7 +19,7 @@ class ListUsers
 
         return User::query()
             ->when(trim($search) !== '', fn ($query) => $query->where(
-                fn ($query) => $query->where('name', 'ilike', $term)->orWhere('email', 'ilike', $term),
+                fn ($query) => $query->where('name', 'like', $term)->orWhere('email', 'like', $term),
             ))
             ->where('role', $role->value)
             ->when($status === 'active', fn ($query) => $query->where('is_active', true))

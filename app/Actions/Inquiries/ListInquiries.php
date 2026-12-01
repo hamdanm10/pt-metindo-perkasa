@@ -23,14 +23,14 @@ class ListInquiries
             ->with(['customer:id,name', 'service:id,name', 'processCategory:id,name', 'creator:id,name'])
             ->withCount('images')
             ->when(trim($search) !== '', fn ($query) => $query->where(
-                fn ($match) => $match->where('question', 'ilike', $term)->orWhere('answer', 'ilike', $term),
+                fn ($match) => $match->where('question', 'like', $term)->orWhere('answer', 'like', $term),
             ))
             ->when(! $viewer->role->usesStaffArea(), fn ($query) => $query->where('customer_id', $viewer->id))
             ->when($viewer->role->usesStaffArea() ? $ownerRole : null, fn ($query, Role $role) => $query->whereHas('customer', fn ($owner) => $owner->where('role', $role->value)))
             ->when($viewer->role->usesStaffArea() && $customerId !== null, fn ($query) => $query->where('customer_id', $customerId))
             ->when($serviceId !== null, fn ($query) => $query->where('service_id', $serviceId))
             ->when($processCategoryId !== null, fn ($query) => $query->where('process_category_id', $processCategoryId))
-            ->orderByRaw('asked_at desc nulls last')
+            ->orderByDesc('asked_at')
             ->orderByDesc('id')
             ->paginate(15);
     }

@@ -19,7 +19,7 @@ class ListProcessCategories
         return ProcessCategory::query()
             ->with('translations:id,process_category_id,locale')
             ->withCount('processes')
-            ->when(trim($search) !== '', fn ($query) => $query->where('name', 'ilike', $term))
+            ->when(trim($search) !== '', fn ($query) => $query->where('name', 'like', $term))
             ->orderBy('position')
             ->orderBy('name')
             ->paginate(15);

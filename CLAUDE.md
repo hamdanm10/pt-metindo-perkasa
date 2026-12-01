@@ -106,7 +106,7 @@ Empat peran dengan antarmuka Blade (dashboard nanti mungkin memakai Livewire). B
 - **Validasi lewat Form Request**, jangan validasi langsung di controller.
 - **Typesafe.** Pakai `declare(strict_types=1);`, type hint pada parameter, return type, dan typed property. Hindari `mixed` bila tipe yang lebih spesifik memungkinkan.
 - **Konfigurasi.** Jangan memanggil `env()` di luar `config/*` karena `config:cache` membuatnya `null`.
-- **Hindari N+1.** Relasi yang dipakai view wajib di-`with()` di Action. Kolom yang dicari, disaring, atau diurutkan harus punya index di migration (PostgreSQL tidak membuat index otomatis untuk foreign key).
+- **Hindari N+1.** Relasi yang dipakai view wajib di-`with()` di Action. Kolom yang dicari, disaring, atau diurutkan harus punya index di migration (tulis index secara eksplisit, jangan mengandalkan index otomatis dari foreign key).
 - **Data sensitif.** Token, password, dan nomor telepon tidak boleh masuk log maupun tampil di tempat yang tidak semestinya.
 
 ### Lokasi Berkas
@@ -152,10 +152,10 @@ Empat peran dengan antarmuka Blade (dashboard nanti mungkin memakai Livewire). B
 - Cakup jalur berhasil, jalur gagal (validasi, akses ditolak, tidak terautentikasi), dan kasus batas. Untuk fitur yang punya teks, uji juga locale yang berlaku.
 - Perbaikan bug disertai test yang gagal sebelum perbaikan dan lulus sesudahnya.
 - Semua test harus lulus sebelum commit dan sebelum merge.
-- **Semua test berjalan di PostgreSQL**, jenis database yang sama dengan aplikasi, bukan SQLite. Database test adalah `pt_metindo_perkasa_testing` (diatur paksa di `phpunit.xml`) dan dibangun ulang di setiap run.
+- **Semua test berjalan di MariaDB 10.11**, jenis dan versi database yang sama dengan hosting produksi (cPanel), bukan SQLite. Database test adalah `pt_metindo_perkasa_testing` (diatur paksa di `phpunit.xml`) dan dibangun ulang di setiap run.
 - `tests/TestCase.php` menolak menjalankan test pada database yang namanya tidak berakhiran `_testing`, supaya data asli tidak pernah terhapus. Jangan menghapus pengaman ini.
 - Buat database test sekali di tiap mesin: `create database pt_metindo_perkasa_testing`.
-- Jangan menulis migration atau query yang hanya jalan di SQLite.
+- Jangan menulis migration atau query yang hanya jalan di SQLite atau PostgreSQL (misalnya `ilike`, `nulls last`, `jsonb`). Pencarian memakai `like`, yang sudah tidak membedakan huruf besar kecil lewat collation `utf8mb4_unicode_ci`.
 - Perintah yang menghapus data (`migrate:fresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`) ditolak di luar test. Jangan menjalankannya terhadap database lokal. Menguji migration cukup lewat `composer test`. Untuk sengaja memakainya sekali, set `DB_ALLOW_DESTRUCTIVE_COMMANDS=true` sementara di `.env` (variabel dari shell tidak diteruskan ke kontainer PHP), lalu hapus lagi.
 - Setiap daftar data yang punya relasi wajib punya test yang memastikan jumlah query tidak bertambah saat baris bertambah.
 
