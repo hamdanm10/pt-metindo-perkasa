@@ -12,15 +12,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A chemical or product used in the steps of a process. `name` is one language; the explanation is per language
- * in the translations. Brochure, video, price, and the TDS file are shared by all languages, and the shop links
- * (one per marketplace) are in `links`.
+ * in the translations. The documents (brochure, MSDS, TDS, COA), the video, and the price are shared by all
+ * languages, and so is the photo (`image_path`, an uploaded file). Each document and the video is either an uploaded file (`{kind}_path`) or a link (`{kind}_url`),
+ * never both. The shop links (one per marketplace) are in `links`.
  */
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'brochure_url', 'video_url', 'price', 'tds_path', 'is_active'];
+    /** The downloadable documents, in the order the landing shows them. */
+    public const DOCUMENTS = ['brochure', 'msds', 'tds', 'coa'];
+
+    /** Everything stored as a file or a link: the documents and the video. */
+    public const MEDIA = [...self::DOCUMENTS, 'video'];
+
+    protected $fillable = [
+        'name', 'slug', 'image_path', 'price', 'is_active',
+        'brochure_path', 'brochure_url', 'msds_path', 'msds_url', 'tds_path', 'tds_url', 'coa_path', 'coa_url',
+        'video_path', 'video_url',
+    ];
 
     protected function casts(): array
     {

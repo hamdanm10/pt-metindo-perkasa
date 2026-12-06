@@ -48,16 +48,23 @@ class ProductAdminTest extends TestCase
         $this->actingAs(User::factory()->staff()->create())->get('/app/dashboard')->assertDontSee(route('app.products.index'), false);
     }
 
-    public function test_admin_adds_a_product_with_links_languages_and_a_tds_file(): void
+    public function test_admin_adds_a_product_with_links_languages_documents_and_a_video(): void
     {
         Storage::fake('public');
 
         Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class)
             ->set('form.name', '  Epclen 62  ')
-            ->set('form.brochureUrl', 'https://example.com/brochure')
-            ->set('form.videoUrl', 'https://example.com/video')
             ->set('form.price', '125000')
-            ->set('form.tds', UploadedFile::fake()->create('sheet.pdf', 200, 'application/pdf'))
+            ->set('form.documentSources.brochure', 'url')
+            ->set('form.documentUrls.brochure', 'https://example.com/brochure')
+            ->set('form.documentSources.msds', 'file')
+            ->set('form.documentFiles.msds', UploadedFile::fake()->create('msds.pdf', 200, 'application/pdf'))
+            ->set('form.documentSources.tds', 'file')
+            ->set('form.documentFiles.tds', UploadedFile::fake()->create('sheet.pdf', 200, 'application/pdf'))
+            ->set('form.documentSources.coa', 'url')
+            ->set('form.documentUrls.coa', 'https://example.com/coa.pdf')
+            ->set('form.videoSource', 'url')
+            ->set('form.videoUrl', 'https://youtu.be/dQw4w9WgXcQ')
             ->call('addLink')
             ->set('form.links.0.label', ' Tokopedia ')
             ->set('form.links.0.url', 'https://tokopedia.com/epclen')
@@ -76,8 +83,15 @@ class ProductAdminTest extends TestCase
         $this->assertSame(125000, $product->price);
         $this->assertTrue($product->is_active);
         $this->assertSame('https://example.com/brochure', $product->brochure_url);
+        $this->assertNull($product->brochure_path);
+        $this->assertNotNull($product->msds_path);
+        $this->assertNull($product->msds_url);
         $this->assertNotNull($product->tds_path);
+        Storage::disk('public')->assertExists((string) $product->msds_path);
         Storage::disk('public')->assertExists((string) $product->tds_path);
+        $this->assertSame('https://example.com/coa.pdf', $product->coa_url);
+        $this->assertSame('https://youtu.be/dQw4w9WgXcQ', $product->video_url);
+        $this->assertNull($product->video_path);
         $this->assertSame(['en', 'id'], $product->translations->pluck('locale')->sort()->values()->all());
         $this->assertSame(['Tokopedia', 'Shopee'], $product->links->pluck('label')->all());
         $this->assertSame([0, 1], $product->links->pluck('position')->all());
@@ -93,10 +107,13 @@ class ProductAdminTest extends TestCase
             ->assertHasNoErrors();
 
         $product = Product::query()->with('links')->firstOrFail();
-        $this->assertNull($product->brochure_url);
-        $this->assertNull($product->video_url);
         $this->assertNull($product->price);
-        $this->assertNull($product->tds_path);
+
+        foreach (Product::MEDIA as $kind) {
+            $this->assertNull($product->{"{$kind}_path"});
+            $this->assertNull($product->{"{$kind}_url"});
+        }
+
         $this->assertCount(0, $product->links);
     }
 
@@ -131,10 +148,12 @@ class ProductAdminTest extends TestCase
             ->set('form.name', 'Linked')
             ->set('form.descriptions.en', 'x');
 
-        $component->set('form.brochureUrl', 'http://example.com')->call('save')->assertHasErrors(['form.brochureUrl']);
-        $component->set('form.brochureUrl', 'javascript:alert(1)')->call('save')->assertHasErrors(['form.brochureUrl']);
-        $component->set('form.brochureUrl', '')->set('form.videoUrl', 'not a url')->call('save')->assertHasErrors(['form.videoUrl']);
-        $component->set('form.videoUrl', '')->call('addLink')->set('form.links.0.label', 'Shop')->call('save')->assertHasErrors(['form.links.0.url']);
+        $component->set('form.documentSources.brochure', 'url');
+        $component->set('form.documentUrls.brochure', 'http://example.com')->call('save')->assertHasErrors(['form.documentUrls.brochure']);
+        $component->set('form.documentUrls.brochure', 'javascript:alert(1)')->call('save')->assertHasErrors(['form.documentUrls.brochure']);
+        $component->set('form.documentUrls.brochure', '')->call('save')->assertHasErrors(['form.documentUrls.brochure']);
+        $component->set('form.documentSources.brochure', '')->set('form.videoSource', 'url')->set('form.videoUrl', 'not a url')->call('save')->assertHasErrors(['form.videoUrl']);
+        $component->set('form.videoSource', '')->call('addLink')->set('form.links.0.label', 'Shop')->call('save')->assertHasErrors(['form.links.0.url']);
         $component->set('form.links.0.label', '')->set('form.links.0.url', 'https://x.test')->call('save')->assertHasErrors(['form.links.0.label']);
         $component->set('form.links.0.label', 'Shop')->set('form.links.0.url', 'http://x.test')->call('save')->assertHasErrors(['form.links.0.url']);
         $this->assertSame(0, Product::query()->count());
@@ -158,14 +177,62 @@ class ProductAdminTest extends TestCase
         $component->set('form.price', '12.5')->call('save')->assertHasErrors(['form.price']);
     }
 
-    public function test_the_tds_must_be_a_pdf_within_the_size_limit(): void
+    public function test_each_document_must_be_a_pdf_within_the_size_limit(): void
     {
         Storage::fake('public');
         $component = Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class);
 
-        $component->set('form.tds', UploadedFile::fake()->create('big.pdf', 6000, 'application/pdf'))->assertHasErrors(['form.tds']);
-        $component->set('form.tds', UploadedFile::fake()->create('sheet.txt', 10, 'text/plain'))->assertHasErrors(['form.tds']);
-        $component->set('form.tds', UploadedFile::fake()->create('ok.pdf', 100, 'application/pdf'))->assertHasNoErrors(['form.tds']);
+        foreach (Product::DOCUMENTS as $kind) {
+            $component->set("form.documentSources.{$kind}", 'file');
+            $component->set("form.documentFiles.{$kind}", UploadedFile::fake()->create('big.pdf', 6000, 'application/pdf'))->assertHasErrors(["form.documentFiles.{$kind}"]);
+            $component->set("form.documentFiles.{$kind}", UploadedFile::fake()->create('sheet.txt', 10, 'text/plain'))->assertHasErrors(["form.documentFiles.{$kind}"]);
+            $component->set("form.documentFiles.{$kind}", UploadedFile::fake()->create('ok.pdf', 100, 'application/pdf'))->assertHasNoErrors(["form.documentFiles.{$kind}"]);
+        }
+    }
+
+    public function test_choosing_a_file_source_without_a_file_is_refused(): void
+    {
+        Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class)
+            ->set('form.name', 'No file')
+            ->set('form.descriptions.en', 'x')
+            ->set('form.documentSources.msds', 'file')
+            ->call('save')
+            ->assertHasErrors(['form.documentFiles.msds']);
+
+        $this->assertSame(0, Product::query()->count());
+    }
+
+    public function test_the_product_video_is_an_mp4_or_webm_within_the_limit_or_a_playable_link(): void
+    {
+        Storage::fake('public');
+        $component = Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class)
+            ->set('form.videoSource', 'file');
+
+        $component->set('form.video', UploadedFile::fake()->create('big.mp4', 60000, 'video/mp4'))->assertHasErrors(['form.video']);
+        $component->set('form.video', UploadedFile::fake()->create('clip.pdf', 10, 'application/pdf'))->assertHasErrors(['form.video']);
+        $component->set('form.video', UploadedFile::fake()->create('ok.mp4', 100, 'video/mp4'))->assertHasNoErrors(['form.video']);
+
+        $component->set('form.videoSource', 'url')->set('form.videoUrl', 'https://example.com/page')->call('save')->assertHasErrors(['form.videoUrl']);
+        $component->set('form.videoUrl', 'https://cdn.example.com/clip.webm')->set('form.name', 'Clip')->set('form.descriptions.en', 'x')->call('save')->assertHasNoErrors();
+        $this->assertSame('https://cdn.example.com/clip.webm', Product::query()->firstOrFail()->video_url);
+    }
+
+    public function test_an_uploaded_video_is_stored_and_plays_from_the_public_disk(): void
+    {
+        Storage::fake('public');
+
+        Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class)
+            ->set('form.name', 'Video')
+            ->set('form.descriptions.en', 'x')
+            ->set('form.videoSource', 'file')
+            ->set('form.video', UploadedFile::fake()->create('clip.mp4', 100, 'video/mp4'))
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $product = Product::query()->firstOrFail();
+        $this->assertStringStartsWith('products/video/', (string) $product->video_path);
+        $this->assertNull($product->video_url);
+        Storage::disk('public')->assertExists((string) $product->video_path);
     }
 
     public function test_admin_edits_a_product_replaces_links_and_removes_an_emptied_language(): void
@@ -209,7 +276,7 @@ class ProductAdminTest extends TestCase
             ->call('save')->assertHasNoErrors();
     }
 
-    public function test_a_new_tds_replaces_the_old_file_and_it_can_be_removed(): void
+    public function test_a_new_file_replaces_the_old_one_and_none_removes_it(): void
     {
         Storage::fake('public');
         $admin = User::factory()->admin()->create();
@@ -218,7 +285,7 @@ class ProductAdminTest extends TestCase
         $product->translations()->create(['locale' => 'en', 'description' => 'x']);
 
         Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
-            ->set('form.tds', UploadedFile::fake()->create('new.pdf', 50, 'application/pdf'))
+            ->set('form.documentFiles.tds', UploadedFile::fake()->create('new.pdf', 50, 'application/pdf'))
             ->call('save')->assertHasNoErrors();
 
         $product->refresh();
@@ -227,11 +294,96 @@ class ProductAdminTest extends TestCase
         $newPath = (string) $product->tds_path;
 
         Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
-            ->set('form.removeTds', true)
+            ->set('form.documentSources.tds', '')
             ->call('save')->assertHasNoErrors();
 
         $this->assertNull($product->refresh()->tds_path);
         Storage::disk('public')->assertMissing($newPath);
+    }
+
+    public function test_saving_without_changes_keeps_the_files_and_links(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/msds/a.pdf', 'a');
+        $product = Product::factory()->create(['msds_path' => 'products/msds/a.pdf', 'coa_url' => 'https://example.com/coa.pdf']);
+        $product->translations()->create(['locale' => 'en', 'description' => 'x']);
+
+        Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class, ['product' => $product])
+            ->assertSet('form.documentSources.msds', 'file')
+            ->assertSet('form.documentSources.coa', 'url')
+            ->call('save')->assertHasNoErrors();
+
+        $product->refresh();
+        $this->assertSame('products/msds/a.pdf', $product->msds_path);
+        $this->assertSame('https://example.com/coa.pdf', $product->coa_url);
+        Storage::disk('public')->assertExists('products/msds/a.pdf');
+    }
+
+    public function test_switching_a_document_from_a_file_to_a_link_deletes_the_file(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/brochure/a.pdf', 'a');
+        $product = Product::factory()->create(['brochure_path' => 'products/brochure/a.pdf']);
+        $product->translations()->create(['locale' => 'en', 'description' => 'x']);
+
+        Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class, ['product' => $product])
+            ->set('form.documentSources.brochure', 'url')
+            ->set('form.documentUrls.brochure', 'https://example.com/brochure.pdf')
+            ->call('save')->assertHasNoErrors();
+
+        $product->refresh();
+        $this->assertNull($product->brochure_path);
+        $this->assertSame('https://example.com/brochure.pdf', $product->brochure_url);
+        Storage::disk('public')->assertMissing('products/brochure/a.pdf');
+    }
+
+    public function test_the_photo_is_stored_as_webp_replaced_and_removed(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)->test(Editor::class)
+            ->set('form.name', 'Photo')
+            ->set('form.descriptions.en', 'x')
+            ->set('form.image', UploadedFile::fake()->image('bottle.jpg', 1600, 800))
+            ->call('save')->assertHasNoErrors();
+
+        $product = Product::query()->firstOrFail();
+        $first = (string) $product->image_path;
+        $this->assertMatchesRegularExpression('#^products/images/[A-Za-z0-9]{40}\.webp$#', $first);
+        Storage::disk('public')->assertExists($first);
+        $size = getimagesizefromstring((string) Storage::disk('public')->get($first));
+        $this->assertIsArray($size);
+        $this->assertSame([1200, 600], [$size[0], $size[1]]);
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->set('form.image', UploadedFile::fake()->image('new.png', 400, 400))
+            ->call('save')->assertHasNoErrors();
+
+        $second = (string) $product->refresh()->image_path;
+        $this->assertNotSame($first, $second);
+        Storage::disk('public')->assertMissing($first);
+        Storage::disk('public')->assertExists($second);
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->call('save')->assertHasNoErrors();
+        $this->assertSame($second, $product->refresh()->image_path);
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->set('form.removeImage', true)
+            ->call('save')->assertHasNoErrors();
+        $this->assertNull($product->refresh()->image_path);
+        Storage::disk('public')->assertMissing($second);
+    }
+
+    public function test_the_photo_must_be_an_image_within_the_size_limit(): void
+    {
+        Storage::fake('public');
+        $component = Livewire::actingAs(User::factory()->admin()->create())->test(Editor::class);
+
+        $component->set('form.image', UploadedFile::fake()->create('big.jpg', 3000, 'image/jpeg'))->assertHasErrors(['form.image']);
+        $component->set('form.image', UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf'))->assertHasErrors(['form.image']);
+        $component->set('form.image', UploadedFile::fake()->image('ok.webp', 300, 300))->assertHasNoErrors(['form.image']);
     }
 
     public function test_the_list_searches_by_name_without_regard_to_case(): void

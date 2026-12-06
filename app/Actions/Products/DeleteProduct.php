@@ -6,26 +6,35 @@ namespace App\Actions\Products;
 
 use App\Models\Product;
 use App\Services\Landing\LandingProcesses;
-use App\Services\Products\ProductTdsStore;
+use App\Services\Products\ProductFileStore;
+use App\Services\Products\ProductImageStore;
 
 /**
- * Deletes a product with its translations, shop links, TDS file, and its place in process steps
- * (the database cascades).
+ * Deletes a product with its translations, shop links, uploaded files (photo, documents, and video), and its place in
+ * process steps (the database cascades).
  */
 class DeleteProduct
 {
     public function __construct(
-        private readonly ProductTdsStore $tds,
+        private readonly ProductFileStore $files,
+        private readonly ProductImageStore $images,
         private readonly LandingProcesses $landing,
     ) {}
 
     public function execute(Product $product): void
     {
-        $path = $product->tds_path;
+        $paths = array_map(fn (string $kind): ?string => $product->{"{$kind}_path"}, Product::MEDIA);
+
+        $image = $product->image_path;
 
         $product->delete();
 
-        $this->tds->delete($path);
+        $this->images->delete($image);
+
+        foreach ($paths as $path) {
+            $this->files->delete($path);
+        }
+
         $this->landing->flush();
     }
 }

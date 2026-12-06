@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Landing;
 
 use App\Models\ProcessCategory;
+use App\Models\Product as ProductModel;
 use App\Services\ProcessCategories\ProcessCategoryImageStore;
 use App\Services\Processes\ProcessVideoLink;
 use App\Services\Processes\ProcessVideoStore;
-use App\Services\Products\ProductTdsStore;
+use App\Services\Products\ProductFileStore;
+use App\Services\Products\ProductImageStore;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -16,9 +18,12 @@ use Illuminate\Support\Facades\Cache;
  * processes, the steps of each, and the active products of each step, all in the admin's order. A text without
  * its own translation shows the English one, and stays null when there is none. Cached per language and cleared
  * whenever the admin saves or moves a category, process, or product. The video of a process is a player address
- * (`embed`, YouTube or Vimeo) or a video file the page plays itself (`file`, uploaded or linked).
+ * (`embed`, YouTube or Vimeo) or a video file the page plays itself (`file`, uploaded or linked). A product has
+ * the same kind of video, and four documents (brochure, MSDS, TDS, COA), each an uploaded `file` to download or a
+ * `link` to open, or null when the admin set none.
  *
- * @phpstan-type Product array{slug: string, name: string, description: string|null, brochure_url: string|null, video_url: string|null, price: string|null, tds_url: string|null, links: list<array{label: string, url: string}>}
+ * @phpstan-type Document array{type: 'file'|'link', url: string}
+ * @phpstan-type Product array{slug: string, name: string, description: string|null, image: string|null, documents: array<string, Document|null>, video: Video|null, price: string|null, links: list<array{label: string, url: string}>}
  * @phpstan-type Step array{name: string, animation: string|null, description: string|null, products: list<Product>}
  * @phpstan-type Video array{type: 'embed'|'file', src: string}
  * @phpstan-type Process array{slug: string, name: string, description: string|null, video: Video|null, steps: list<Step>}
@@ -27,7 +32,8 @@ use Illuminate\Support\Facades\Cache;
 class LandingProcesses
 {
     public function __construct(
-        private readonly ProductTdsStore $tds,
+        private readonly ProductFileStore $productFiles,
+        private readonly ProductImageStore $productImages,
         private readonly ProcessCategoryImageStore $images,
         private readonly ProcessVideoStore $videos,
         private readonly ProcessVideoLink $videoLinks,
@@ -54,7 +60,7 @@ class LandingProcesses
     /**
      * The version changes whenever the cached shape changes, so a catalog cached by an older release is never read.
      */
-    private const CACHE_VERSION = 2;
+    private const CACHE_VERSION = 4;
 
     private function key(string $locale): string
     {
@@ -108,10 +114,10 @@ class LandingProcesses
                             'slug' => $product->slug,
                             'name' => $product->name,
                             'description' => $this->text($product->translations->pluck('description', 'locale')->all(), $locale, $default),
-                            'brochure_url' => $product->brochure_url,
-                            'video_url' => $product->video_url,
+                            'image' => $product->image_path === null ? null : $this->productImages->url($product->image_path),
+                            'documents' => $this->documents($product),
+                            'video' => $this->video($this->productFile($product->video_path), $product->video_url),
                             'price' => $product->price === null ? null : 'Rp '.number_format($product->price, 0, ',', '.'),
-                            'tds_url' => $product->tds_path === null ? null : $this->tds->url($product->tds_path),
                             'links' => $links,
                         ];
                     }
@@ -128,7 +134,7 @@ class LandingProcesses
                     'slug' => $process->slug,
                     'name' => $process->name,
                     'description' => $this->text($process->translations->pluck('description', 'locale')->all(), $locale, $default),
-                    'video' => $this->video($process->video_path, $process->video_url),
+                    'video' => $this->video($process->video_path === null ? null : $this->videos->url($process->video_path), $process->video_url),
                     'steps' => $steps,
                 ];
             }
@@ -146,12 +152,38 @@ class LandingProcesses
     }
 
     /**
-     * @return array{type: 'embed'|'file', src: string}|null
+     * @return array<string, Document|null>
      */
-    private function video(?string $path, ?string $url): ?array
+    private function documents(ProductModel $product): array
     {
-        if ($path !== null) {
-            return ['type' => 'file', 'src' => $this->videos->url($path)];
+        $documents = [];
+
+        foreach (ProductModel::DOCUMENTS as $kind) {
+            $path = $product->{"{$kind}_path"};
+            $url = $product->{"{$kind}_url"};
+
+            $documents[$kind] = $path !== null
+                ? ['type' => 'file', 'url' => $this->productFiles->url($path)]
+                : ($url !== null ? ['type' => 'link', 'url' => $url] : null);
+        }
+
+        return $documents;
+    }
+
+    private function productFile(?string $path): ?string
+    {
+        return $path === null ? null : $this->productFiles->url($path);
+    }
+
+    /**
+     * The video from the address of an uploaded file, else from a link.
+     *
+     * @return Video|null
+     */
+    private function video(?string $fileUrl, ?string $url): ?array
+    {
+        if ($fileUrl !== null) {
+            return ['type' => 'file', 'src' => $fileUrl];
         }
 
         if ($url === null) {
