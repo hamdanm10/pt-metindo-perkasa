@@ -135,6 +135,15 @@
         <x-dashboard.card class="max-w-2xl">
             <h2 class="text-xl font-bold">{{ __('products.fields.links') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('products.hints.links') }}</p>
+
+            <div class="mt-3">
+                <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
+                    <input type="checkbox" wire:model="form.showShopLinks" class="size-5 rounded border-ink/50 accent-brand-600">
+                    {{ __('products.fields.show_shop_links') }}
+                </label>
+                <p class="text-sm text-muted">{{ __('products.hints.show_shop_links') }}</p>
+            </div>
+
             @error('form.links')
                 <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
             @enderror

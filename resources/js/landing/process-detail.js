@@ -177,6 +177,8 @@ document.querySelectorAll('[data-material-open]').forEach((button) => {
 
         fill('ecommerce', (product.links ?? []).map((link) => safeLink(link.url, link.label)).filter(Boolean).flatMap((anchor, index) => (index === 0 ? [anchor] : [document.createTextNode(' · '), anchor])));
 
+        materialDialog.querySelector('[data-material-block="ecommerce"]').hidden = product.shops === false;
+
         fill('price', product.price ? [document.createTextNode(product.price)] : [requestLink()]);
 
         materialDialog.showModal();
