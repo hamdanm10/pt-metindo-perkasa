@@ -222,4 +222,33 @@ class ContactPageTest extends TestCase
             $this->assertStringContainsString(__('pages.contact.form.title', [], $code), $html);
         }
     }
+
+    public function test_a_contact_page_shows_the_description_in_its_language_with_english_as_the_fallback(): void
+    {
+        WhatsappAgent::query()->where('slug', 'sales')->firstOrFail()->update(['descriptions' => ['en' => 'To register, contact us on WhatsApp below.', 'id' => 'Untuk mendaftar, hubungi WhatsApp di bawah ini.']]);
+
+        $this->assertStringContainsString('To register, contact us on WhatsApp below.', $this->page('/en/contact/sales'));
+        $this->assertStringContainsString('Untuk mendaftar, hubungi WhatsApp di bawah ini.', $this->page('/id/contact/sales'));
+        $this->assertStringNotContainsString('To register', $this->page('/id/contact/sales'));
+        // A language without its own text shows the English one.
+        $this->assertStringContainsString('To register, contact us on WhatsApp below.', $this->page('/ja/contact/sales'));
+    }
+
+    public function test_a_contact_without_a_description_shows_no_empty_paragraph(): void
+    {
+        $this->assertStringNotContainsString('data-contact-description', $this->page('/en/contact/sales'));
+    }
+
+    public function test_the_description_is_not_on_the_list_of_contacts_and_changes_clear_the_cache(): void
+    {
+        $agent = WhatsappAgent::query()->where('slug', 'sales')->firstOrFail();
+        $agent->update(['descriptions' => ['en' => 'First text']]);
+
+        $this->assertStringContainsString('First text', $this->page('/en/contact/sales'));
+        $this->assertStringNotContainsString('First text', $this->page('/en/contact'));
+
+        $agent->update(['descriptions' => ['en' => 'Second text']]);
+
+        $this->assertStringContainsString('Second text', $this->page('/en/contact/sales'));
+    }
 }

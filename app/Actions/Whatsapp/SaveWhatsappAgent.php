@@ -13,7 +13,10 @@ use Illuminate\Support\Str;
  */
 class SaveWhatsappAgent
 {
-    public function execute(?WhatsappAgent $agent, string $name, string $number): WhatsappAgent
+    /**
+     * @param  array<string, string>  $descriptions  The text of the contact's page per language; blank ones are dropped.
+     */
+    public function execute(?WhatsappAgent $agent, string $name, string $number, array $descriptions = []): WhatsappAgent
     {
         if ($agent === null) {
             $last = WhatsappAgent::query()->max('position');
@@ -25,7 +28,11 @@ class SaveWhatsappAgent
             ]);
         }
 
-        $agent->fill(['name' => $name, 'number' => $number])->save();
+        $agent->fill([
+            'name' => $name,
+            'number' => $number,
+            'descriptions' => array_filter($descriptions, fn (string $text): bool => $text !== '') ?: null,
+        ])->save();
 
         return $agent;
     }

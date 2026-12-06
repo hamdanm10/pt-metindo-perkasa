@@ -31,6 +31,9 @@
                         <span class="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true"></span>
                         <p class="relative text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-white/60">{{ __('pages.contact.phone') }}</p>
                         <h2 class="relative mt-2 text-[clamp(1.6rem,2.4vw,3rem)] font-black uppercase leading-[0.95] tracking-tight">{{ $agent['name'] }}</h2>
+                        @if ($agent['description'])
+                            <p data-contact-description class="relative mt-[clamp(1.4rem,2vw,2.5rem)] max-w-[32em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-white/85" dir="auto">{{ $agent['description'] }}</p>
+                        @endif
                         <div class="relative mt-[clamp(1.25rem,2vw,2.5rem)] flex flex-wrap items-center gap-x-4 gap-y-2">
                             <a href="tel:+{{ $agent['number'] }}" class="text-[clamp(1.25rem,1.9vw,2.4rem)] font-black leading-tight tracking-tight hover:text-brand-300" dir="ltr">{{ $agent['display'] }}</a>
                             <button type="button" data-copy-link="{{ $agent['display'] }}" data-copied="{{ __('pages.contact.copied') }}" class="inline-flex min-h-9 items-center rounded-full border border-white/30 px-3 text-xs font-bold transition-colors hover:bg-white hover:text-ink"><span data-copy-label>{{ __('pages.contact.copy') }}</span></button>

@@ -18,6 +18,9 @@ class Editor extends Component
 
     public WhatsappAgentForm $form;
 
+    /** The language tab that is open. All tabs stay in the page, so what was typed in a hidden one is kept. */
+    public string $activeLocale = 'en';
+
     public function mount(?WhatsappAgent $agent = null): void
     {
         if ($agent?->exists) {
@@ -26,6 +29,16 @@ class Editor extends Component
             $this->form->setAgent($agent);
         } else {
             $this->authorize('create', WhatsappAgent::class);
+            $this->form->fillDescriptions();
+        }
+
+        $this->activeLocale = config()->string('locales.default');
+    }
+
+    public function selectLocale(string $locale): void
+    {
+        if (in_array($locale, config()->array('locales.landing'), true)) {
+            $this->activeLocale = $locale;
         }
     }
 
@@ -38,7 +51,7 @@ class Editor extends Component
         $this->form->normalize();
         $this->form->validate();
 
-        $saveWhatsappAgent->execute($this->agent, $this->form->name, $this->form->number);
+        $saveWhatsappAgent->execute($this->agent, $this->form->name, $this->form->number, $this->form->descriptions);
 
         session()->flash('status', __($this->agent === null ? 'whatsapp_manager.messages.created' : 'whatsapp_manager.messages.updated'));
 
@@ -47,7 +60,7 @@ class Editor extends Component
 
     public function render(): View
     {
-        return view('livewire.whatsapp.editor')
+        return view('livewire.whatsapp.editor', ['languages' => config()->array('locales.landing')])
             ->layout('components.dashboard.layout', [
                 'title' => __($this->agent === null ? 'whatsapp_manager.create_title' : 'whatsapp_manager.edit_title'),
             ]);
