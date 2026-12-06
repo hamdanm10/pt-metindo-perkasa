@@ -25,8 +25,11 @@ return [
         'name' => 'Nama',
         'number' => 'Nomor WhatsApp',
         'status' => 'Status',
+        'description' => 'Teks di halaman kontak',
     ],
+    'filled' => 'terisi',
     'hints' => [
+        'description' => 'Tampil di halaman kontak ini, di atas nomor, misalnya ajakan untuk mendaftar. Boleh dikosongkan. Bahasa yang kosong memakai teks bahasa Inggris.',
         'number' => 'Dengan kode negara, misalnya +62 812-0000-0001. Spasi, strip, dan tanda plus diabaikan.',
     ],
     'status' => [

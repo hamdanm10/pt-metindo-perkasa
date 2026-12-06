@@ -14,6 +14,7 @@ Tombol WhatsApp di pojok kanan bawah landing, dan halaman Contact (satu pilihan 
 | 6 | **Hanya admin** yang mengelola (`WhatsappAgentPolicy`), di grup Content. Staf, customer, dan distributor mendapat 403 | Konten landing hanya untuk admin |
 | 7 | Daftar nomor aktif disimpan di cache (`landing.whatsapp`) dan dibersihkan otomatis lewat event model (`saved` dan `deleted`) setiap nomor berubah | Sesuai aturan cache konten landing |
 | 8 | **Setiap nomor aktif adalah satu halaman kontak** di `/{locale}/contact/{slug}`, dan `/{locale}/contact` berisi pilihannya (keputusan client, Des 2026). `slug` dibuat sekali dari nama saat nomor ditambahkan (huruf kecil, tanda hubung; nama tanpa huruf Latin menjadi `contact`; bentrok diberi akhiran `-2`, `-3`) dan **tidak berubah saat nama diganti**, supaya tautan yang sudah dibagikan tetap berlaku. Nomor yang dimatikan atau dihapus menghasilkan 404 | Halaman terpisah per kontak, jumlahnya mengikuti data admin |
+| 9 | Tiap nomor punya **teks halaman kontak** opsional (`descriptions`, kolom JSON `locale => teks`, maks 500 karakter per bahasa), misalnya ajakan "Jika ingin mendaftar, hubungi WhatsApp di bawah ini". Diisi admin di formulir nomor dengan tab lima bahasa landing (bahasa kosong tidak disimpan). Tampil di kartu kontak halaman `/contact/{slug}`, di atas nomor dan tombol, dalam bahasa halaman dengan cadangan `en`. Kosong di semua bahasa: tidak ada paragraf. Tidak tampil di daftar `/contact` | Tiap jenis kontak (pemasok, distributor, customer) butuh ajakan yang berbeda |
 
 ## Halaman admin
 
@@ -22,7 +23,7 @@ Menu "WhatsApp numbers" / "Nomor WhatsApp" (ikon `phone`) di grup Content.
 | Halaman | Alamat | Isi |
 | --- | --- | --- |
 | Daftar | `/app/whatsapp` | Nama, nomor, status (On/Off), dan aksi: Ubah, Nyalakan/Matikan, Naik, Turun, Hapus (dengan dialog konfirmasi). Tanpa paginasi karena jumlahnya sedikit |
-| Tambah | `/app/whatsapp/create` | Nama dan nomor |
+| Tambah | `/app/whatsapp/create` | Nama, nomor, dan teks halaman kontak per bahasa (tab Inggris, Indonesia, Mandarin, Arab, Jepang; dengan penanda bahasa yang terisi) |
 | Ubah | `/app/whatsapp/{id}/edit` | Sama. Nomor sendiri tidak dianggap kembar |
 
 ## Nomor telepon dan pemilih nomor
@@ -35,12 +36,12 @@ Nomor yang sama dipakai sebagai **nomor telepon** di landing. `LANDING_CONTACT_P
 
 ## Di landing
 
-- `App\Services\Landing\LandingContact::agents()` mengembalikan `{name, slug, number, display}` untuk nomor aktif, dan `find($slug)` mencari satu nomor aktif (tidak ada: 404). Dipakai tombol WhatsApp, panel, halaman Contact (`ContactController::index` untuk daftar, `show` untuk satu kontak), dan `ContactController`.
+- `App\Services\Landing\LandingContact::agents()` mengembalikan `{name, slug, number, display, description}` (`description` sudah dipilih untuk bahasa halaman, cadangan `en`, atau null) untuk nomor aktif, dan `find($slug)` mencari satu nomor aktif (tidak ada: 404). Dipakai tombol WhatsApp, panel, halaman Contact (`ContactController::index` untuk daftar, `show` untuk satu kontak), dan `ContactController`.
 - Tombol WhatsApp tampil bila ada minimal satu nomor aktif; tombol chat tampil bila bahasa halaman punya pertanyaan ([`../chat/overview.md`](../chat/overview.md)). Tanpa keduanya, `data-widgets` tidak dirender.
 
 ## Pengujian
 
-`tests/Feature/Whatsapp/WhatsappAgentTest.php`: akses per peran, menyimpan angka saja di urutan terakhir, validasi (nama wajib, format, kembar), mengubah dengan nomor sendiri, naik-turun dan nyala-mati, hapus, staf ditolak di komponen, tombol di landing mengikuti aksi admin (tampil, mati, hapus), jumlah query daftar tetap, dan teks tersedia di en dan id. `tests/Feature/Landing/NumberPickerTest.php` (semua nomor di tombol dan telepon, satu nomor, tanpa nomor, lima bahasa, jumlah query), `ContactWidgetsTest.php` dan `ContactPageTest.php` untuk urutan, cache, daftar pilihan, halaman per kontak (isi, 404, lima bahasa, jumlah query), serta `WhatsappAgentTest` untuk pembuatan dan kestabilan slug.
+`tests/Feature/Whatsapp/WhatsappAgentTest.php`: akses per peran, menyimpan angka saja di urutan terakhir, validasi (nama wajib, format, kembar), mengubah dengan nomor sendiri, naik-turun dan nyala-mati, hapus, staf ditolak di komponen, tombol di landing mengikuti aksi admin (tampil, mati, hapus), jumlah query daftar tetap, dan teks tersedia di en dan id. `tests/Feature/Landing/NumberPickerTest.php` (semua nomor di tombol dan telepon, satu nomor, tanpa nomor, lima bahasa, jumlah query), `ContactWidgetsTest.php` dan `ContactPageTest.php` untuk urutan, cache, daftar pilihan, halaman per kontak (isi, 404, lima bahasa, jumlah query), serta `WhatsappAgentTest` untuk pembuatan dan kestabilan slug dan penyimpanan teks per bahasa (dipangkas, kosong dibuang, batas 500, bahasa tak dikenal diabaikan).
 
 ## Ditunda
 

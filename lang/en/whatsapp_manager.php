@@ -25,8 +25,11 @@ return [
         'name' => 'Name',
         'number' => 'WhatsApp number',
         'status' => 'Status',
+        'description' => 'Text on the contact page',
     ],
+    'filled' => 'filled in',
     'hints' => [
+        'description' => 'Shown on this contact\'s page, above the number, for example an invitation to register. Optional. A language left empty shows the English text.',
         'number' => 'With the country code, for example +62 812-0000-0001. Spaces, dashes and the plus sign are ignored.',
     ],
     'status' => [

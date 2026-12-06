@@ -73,6 +73,54 @@ class WhatsappAgentTest extends TestCase
         $this->assertSame('supplier-distributor', $first->fresh()?->slug);
     }
 
+    public function test_the_description_is_saved_per_language_and_blank_ones_are_dropped(): void
+    {
+        $admin = $this->admin();
+
+        Livewire::actingAs($admin)->test(Editor::class)
+            ->set('form.name', 'Prospective Supplier')
+            ->set('form.number', '+62 812-0000-0001')
+            ->set('form.descriptions.en', '  To register, contact us below.  ')
+            ->set('form.descriptions.id', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $agent = WhatsappAgent::query()->firstOrFail();
+
+        $this->assertSame(['en' => 'To register, contact us below.'], $agent->descriptions);
+
+        Livewire::actingAs($admin)->test(Editor::class, ['agent' => $agent])
+            ->assertSet('form.descriptions.en', 'To register, contact us below.')
+            ->assertSet('form.descriptions.ja', '')
+            ->set('form.descriptions.en', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull($agent->fresh()?->descriptions);
+    }
+
+    public function test_the_description_has_a_length_limit_and_only_landing_languages(): void
+    {
+        Livewire::actingAs($this->admin())->test(Editor::class)
+            ->set('form.name', 'Sales')
+            ->set('form.number', '+62 812-0000-0001')
+            ->set('form.descriptions.en', str_repeat('a', 501))
+            ->set('form.descriptions.xx', 'unknown language')
+            ->call('save')
+            ->assertHasErrors(['form.descriptions.en' => 'max']);
+
+        $this->assertSame(0, WhatsappAgent::query()->count());
+
+        Livewire::actingAs($this->admin())->test(Editor::class)
+            ->set('form.name', 'Sales')
+            ->set('form.number', '+62 812-0000-0001')
+            ->set('form.descriptions.xx', 'unknown language')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull(WhatsappAgent::query()->firstOrFail()->descriptions);
+    }
+
     public function test_the_name_and_a_complete_unique_number_are_required(): void
     {
         WhatsappAgent::factory()->create(['number' => '6281200000001']);
