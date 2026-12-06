@@ -38,8 +38,6 @@ class ProductForm extends Form
 
     public bool $isActive = true;
 
-    public bool $showShopLinks = true;
-
     public string $price = '';
 
     public ?TemporaryUploadedFile $image = null;
@@ -61,7 +59,7 @@ class ProductForm extends Form
 
     public string $videoUrl = '';
 
-    /** @var array<int, array{label: string, url: string}> */
+    /** @var array<int, array{label: string, url: string, active: bool}> */
     public array $links = [];
 
     /** @var array<string, string> */
@@ -72,7 +70,6 @@ class ProductForm extends Form
         $this->product = $product;
         $this->name = $product->name ?? '';
         $this->isActive = $product->is_active ?? true;
-        $this->showShopLinks = $product->show_shop_links ?? true;
         $this->price = $product?->price === null ? '' : (string) $product->price;
         $this->image = null;
         $this->removeImage = false;
@@ -91,7 +88,7 @@ class ProductForm extends Form
         $this->videoUrl = $product->video_url ?? '';
         $this->links = $product === null
             ? []
-            : $product->links->map(fn ($link): array => ['label' => $link->label, 'url' => $link->url])->values()->all();
+            : $product->links->map(fn ($link): array => ['label' => $link->label, 'url' => $link->url, 'active' => $link->is_active])->values()->all();
         $this->descriptions = [];
 
         foreach (config()->array('locales.landing') as $locale) {
@@ -137,13 +134,13 @@ class ProductForm extends Form
                 },
             ],
             'isActive' => ['boolean'],
-            'showShopLinks' => ['boolean'],
             'price' => ['nullable', 'integer', 'min:0', 'max:9999999999'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB],
             'removeImage' => ['boolean'],
             'links' => ['array', 'max:'.self::MAX_LINKS],
             'links.*.label' => ['required', 'string', 'max:100'],
             'links.*.url' => ['required', 'string', 'max:2048', 'url:https'],
+            'links.*.active' => ['boolean'],
             'descriptions' => [function (string $attribute, mixed $value, Closure $fail) use ($default): void {
                 if (! in_array($default, $this->activeLocales(), true)) {
                     $fail(__('products.messages.default_language_required', ['language' => config()->string("locales.locales.{$default}.name")]));
@@ -195,7 +192,6 @@ class ProductForm extends Form
         $attributes = [
             'name' => __('products.fields.name'),
             'isActive' => __('products.fields.active'),
-            'showShopLinks' => __('products.fields.show_shop_links'),
             'price' => __('products.fields.price'),
             'image' => __('products.fields.image'),
             'videoSource' => __('products.fields.video'),
@@ -204,6 +200,7 @@ class ProductForm extends Form
             'links' => __('products.fields.links'),
             'links.*.label' => __('products.fields.link_label'),
             'links.*.url' => __('products.fields.link_url'),
+            'links.*.active' => __('products.fields.link_active'),
             'descriptions' => __('products.fields.languages'),
         ];
 
@@ -235,7 +232,7 @@ class ProductForm extends Form
         }
 
         $this->links = array_values(array_filter(
-            array_map(fn (array $link): array => ['label' => trim($link['label']), 'url' => trim($link['url'])], $this->links),
+            array_map(fn (array $link): array => ['label' => trim($link['label']), 'url' => trim($link['url']), 'active' => (bool) $link['active']], $this->links),
             fn (array $link): bool => $link['label'] !== '' || $link['url'] !== '',
         ));
     }
@@ -260,7 +257,7 @@ class ProductForm extends Form
     }
 
     /**
-     * @return array{price: int|null, is_active: bool, show_shop_links: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
      */
     public function payload(): array
     {
@@ -273,8 +270,7 @@ class ProductForm extends Form
         return [
             'price' => $this->price !== '' ? (int) $this->price : null,
             'is_active' => $this->isActive,
-            'show_shop_links' => $this->showShopLinks,
-            'links' => array_values($this->links),
+            'links' => array_map(fn (array $link): array => ['label' => $link['label'], 'url' => $link['url'], 'is_active' => $link['active']], array_values($this->links)),
             'descriptions' => $descriptions,
         ];
     }

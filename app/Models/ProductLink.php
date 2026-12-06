@@ -9,7 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductLink extends Model
 {
-    protected $fillable = ['product_id', 'label', 'url', 'position'];
+    protected $fillable = ['product_id', 'label', 'url', 'is_active', 'position'];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
 
     /**
      * @return BelongsTo<Product, $this>

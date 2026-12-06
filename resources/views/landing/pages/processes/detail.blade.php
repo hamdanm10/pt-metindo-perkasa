@@ -78,7 +78,6 @@
                                                         'documents' => $product['documents'],
                                                         'video' => $product['video'],
                                                         'price' => $product['price'],
-                                                        'shops' => $product['shops'],
                                                         'links' => $product['links'],
                                                     ];
                                                 @endphp
