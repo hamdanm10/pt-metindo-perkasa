@@ -8,11 +8,11 @@ use App\Models\WhatsappAgent;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The customer service numbers of the landing (WhatsApp buttons and every phone line), as the admin set them in the
+ * The customer service numbers of the landing (WhatsApp buttons, every phone line, and one contact page each), as the admin set them in the
  * dashboard: active numbers only, in the admin's order. No numbers, no button. Cached and cleared
  * whenever a number changes (see `WhatsappAgent`).
  *
- * @phpstan-type Agent array{name: string, number: string, display: string}
+ * @phpstan-type Agent array{name: string, slug: string, number: string, display: string}
  */
 class LandingContact
 {
@@ -28,11 +28,27 @@ class LandingContact
             ->where('is_active', true)
             ->orderBy('position')
             ->orderBy('id')
-            ->get(['name', 'number'])
-            ->map(fn (WhatsappAgent $agent): array => ['name' => $agent->name, 'number' => $agent->number, 'display' => $this->display($agent->number)])
+            ->get(['name', 'slug', 'number'])
+            ->map(fn (WhatsappAgent $agent): array => ['name' => $agent->name, 'slug' => $agent->slug, 'number' => $agent->number, 'display' => $this->display($agent->number)])
             ->all());
 
         return $agents;
+    }
+
+    /**
+     * The active contact with this address, or null when there is none (the page is then a 404).
+     *
+     * @return Agent|null
+     */
+    public function find(string $slug): ?array
+    {
+        foreach ($this->agents() as $agent) {
+            if ($agent['slug'] === $slug) {
+                return $agent;
+            }
+        }
+
+        return null;
     }
 
     public function flush(): void

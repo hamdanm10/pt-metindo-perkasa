@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\WhatsappAgent;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<WhatsappAgent>
@@ -17,8 +18,11 @@ class WhatsappAgentFactory extends Factory
      */
     public function definition(): array
     {
+        $name = fake()->unique()->firstName();
+
         return [
-            'name' => fake()->unique()->firstName(),
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.fake()->unique()->numerify('####'),
             'number' => '62812'.fake()->unique()->numerify('#######'),
             'position' => 0,
             'is_active' => true,

@@ -56,6 +56,23 @@ class WhatsappAgentTest extends TestCase
         $this->assertTrue($agent->is_active);
     }
 
+    public function test_the_contact_address_comes_from_the_name_once_and_stays_when_renamed(): void
+    {
+        $admin = $this->admin();
+
+        foreach ([['Supplier / Distributor', '+62 812-0000-0001'], ['Supplier Distributor', '+62 812-0000-0002'], ['客户', '+62 812-0000-0003']] as [$name, $number]) {
+            Livewire::actingAs($admin)->test(Editor::class)->set('form.name', $name)->set('form.number', $number)->call('save')->assertHasNoErrors();
+        }
+
+        $this->assertSame(['supplier-distributor', 'supplier-distributor-2', 'contact'], WhatsappAgent::query()->orderBy('id')->pluck('slug')->all());
+
+        $first = WhatsappAgent::query()->orderBy('id')->firstOrFail();
+
+        Livewire::actingAs($admin)->test(Editor::class, ['agent' => $first])->set('form.name', 'Suppliers')->call('save')->assertHasNoErrors();
+
+        $this->assertSame('supplier-distributor', $first->fresh()?->slug);
+    }
+
     public function test_the_name_and_a_complete_unique_number_are_required(): void
     {
         WhatsappAgent::factory()->create(['number' => '6281200000001']);

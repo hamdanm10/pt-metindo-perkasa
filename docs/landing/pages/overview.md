@@ -13,7 +13,7 @@ Seperti beranda, **halaman L3 tidak dirilis ke production** sebelum data anak pe
 | 3 | **Mode konten contoh dihapus** (`landing.sample_content`, `LANDING_SAMPLE_CONTENT`, `SampleArticles`, kotak placeholder foto, dan catatan "sample"). Landing hanya menampilkan data asli: artikel, layanan, dan nomor WhatsApp dari dashboard, serta logo dan foto dari berkas. Bagian tanpa data tidak tampil | Konten contoh tidak boleh ikut rilis, jadi tidak perlu penanda |
 | 4 | Sertifikasi (ISO 9001 dan ISO 14001) **tidak ditampilkan** | Di prototipe tampak contoh dan belum terverifikasi. Klaim sertifikasi tidak boleh dikarang |
 | 5 | Anak perusahaan (enam kota, tautan Google Maps) dibaca dari `config/landing.php` (`subsidiaries`) dan tampil di About, Contact, dan footer. **Datanya masih dari prototipe dan belum dikonfirmasi**; ganti atau kosongkan sebelum rilis | Pengelolaan dari admin belum ada |
-| 6 | Contact hanya menampilkan data yang diisi di konfigurasi: alamat, email, dan jam kerja dari konfigurasi, serta telepon dan WhatsApp dari nomor aktif di dashboard admin (semuanya tampil). Tanpa formulir pesan | Formulir dikerjakan di L5. Tidak ada kontrol yang tidak berfungsi |
+| 6 | Contact dipisah per kontak (Des 2026): `/contact` memilih, `/contact/{slug}` menampilkan satu nomor aktif dari dashboard admin ([`../whatsapp/overview.md`](../whatsapp/overview.md), keputusan 8). Alamat, email, dan jam kerja dari konfigurasi hanya tampil bila diisi. Formulir pesan membuka WhatsApp atau email (L5 belum menyimpan pesan) | Formulir dikerjakan di L5. Tidak ada kontrol yang tidak berfungsi |
 | 7 | Menu: Home, About Us, Processes, Services, Articles & News (hanya di bahasa yang punya artikel terbit), Contact. Footer memakai daftar yang sama | Semua tujuan sekarang ada |
 | 8 | Filter artikel "All / Article / News" lewat parameter `?type=` di URL, tanpa JavaScript | Berfungsi, bisa dibagikan, dan tetap terbaca mesin pencari |
 | 8a | **Pencarian artikel** lewat parameter `?q=` (form GET di bagian pembuka daftar, tanpa JavaScript): mencari judul dan ringkasan di bahasa aktif, tanpa membedakan huruf besar kecil (`LIKE` dengan collation `utf8mb4_unicode_ci`), dan semua kata harus ada. Digabung dengan `?type=` dan pagination; jumlah di tiap filter ikut menghitung pencarian. Tanpa hasil, halaman tetap 200 dengan pesan kosong (bukan 404). Hasil pencarian `noindex, follow` dan canonical-nya ke daftar polos | Mudah dipakai dan dibagikan, tidak membuat halaman hasil yang terindeks |
@@ -37,7 +37,8 @@ Seperti beranda, **halaman L3 tidak dirilis ke production** sebelum data anak pe
 | Detail layanan | `/{locale}/services/{slug}` | Slug dari database (diisi admin di dashboard). Kepala dengan jejak remah "Services / Service detail", penanda urutan, ringkasan, tombol, dan gambar layanan, lalu deskripsi, kartu "What's included", "Good fit for" (bagian yang kosong tidak tampil), kartu "Talk to our team" (tombol WhatsApp dari nomor aktif pertama yang dikelola admin, tersembunyi bila tidak ada nomor, dan tombol Contact us), "How we work", kartu layanan lain (gambar, judul, ringkasan, Learn more), dan ajakan. Slug tidak dikenal atau layanan nonaktif menghasilkan 404, dan bagian "layanan lain" tidak tampil bila hanya ada satu layanan. Teks layanan dari database per bahasa dengan cadangan `en`. Label tetap (judul bagian, tombol) di `lang/<locale>/pages.php` (`services.detail`), lima bahasa |
 | Articles | `/{locale}/articles` | Daftar artikel terbit di bahasa itu: satu artikel terbaru besar, kartu untuk sisanya, dan filter jenis dengan jumlah, serta kolom pencarian (`?q=`). 404 bila bahasa itu belum punya artikel terbit |
 | Artikel | `/{locale}/articles/{slug}` | **Halaman baca ala Medium** (kolom 680 px): judul, jenis, tanggal, waktu baca, gambar, isi, tombol bagikan, jumlah view (mulai 10), dan artikel terkait |
-| Contact | `/{locale}/contact` | Kartu data kontak (satu kartu telepon per nomor admin, email, alamat, jam) dengan tombol salin, tombol WhatsApp, **formulir pesan yang membuka WhatsApp atau email dengan pesan sudah tertulis** (situs tidak menyimpan apa pun), dan peta lokasi (dari config). Lihat [`../ui/design.md`](../ui/design.md), bagian Contact |
+| Contact | `/{locale}/contact` | Daftar pilihan kontak: satu kartu per nomor aktif dari admin, tiga langkah "How it works", kartu email, alamat, dan jam, serta peta lokasi (dari config). Lihat [`../ui/design.md`](../ui/design.md), bagian Contact |
+| Detail kontak | `/{locale}/contact/{slug}` | Satu halaman per nomor aktif admin (jumlah halaman mengikuti data): kartu kontak dengan tombol salin, WhatsApp, dan telepon, kartu email, alamat, dan jam, **formulir pesan yang membuka WhatsApp kontak itu atau email dengan pesan sudah tertulis** (situs tidak menyimpan apa pun), dan peta. Slug tidak dikenal atau nomor nonaktif menghasilkan 404 |
 
 Setiap halaman memakai komponen kepala halaman (judul, ringkasan, jejak remah bila perlu) dan diakhiri ajakan menghubungi yang sama seperti beranda. Tautan kategori, layanan, dan artikel di beranda diaktifkan di fase ini.
 
@@ -58,7 +59,7 @@ Setiap halaman memakai komponen kepala halaman (judul, ringkasan, jejak remah bi
 
 ## Struktur kode
 
-- Controller invokable atau resource di `app/Http/Controllers/Landing`: `AboutController`, `ProcessController` (`index`, `show`), `ProcessDetailController` (`show`), `ServiceController`, `ArticleController` (`index`, `show`), `ContactController`.
+- Controller invokable atau resource di `app/Http/Controllers/Landing`: `AboutController`, `ProcessController` (`index`, `show`), `ProcessDetailController` (`show`), `ServiceController`, `ArticleController` (`index`, `show`), `ContactController` (`index`, `show`).
 - Route di `routes/landing/{about,processes,services,articles,contact}.php`. Resource dipakai untuk processes, services (`landing.services.index` dan `landing.services.show`), dan articles. Controller kategori: `ProcessController`.
 - `config/landing.php` ditambah: `subsidiaries`, `contact.address`, `contact.hours` (env `LANDING_CONTACT_ADDRESS`, `LANDING_CONTACT_HOURS`). Nomor WhatsApp tidak lagi di konfigurasi: dikelola admin ([`../whatsapp/overview.md`](../whatsapp/overview.md)).
 - `app/Services/Landing/LandingServices.php`: layanan aktif dengan alamat dan teks `en` untuk satu bahasa, cache per bahasa yang dibersihkan `SaveService`.
@@ -77,7 +78,7 @@ Test (feature) yang harus ada:
 - Kunci `lang/*/pages.php` dan `articles.php` identik di kelima bahasa.
 - Kategori yang tidak dikenal menghasilkan 404, semua kategori aktif dan prosesnya menghasilkan 200 dan menampilkan prosesnya.
 - Artikel: pencarian `?q=` (judul dan ringkasan, besar kecil huruf, semua kata, `%` dan `_` apa adanya, per bahasa, digabung filter dan pagination, tanpa hasil tetap 200, `noindex`, jumlah query tetap, batas 60 pencarian per menit) dan filter `?type=` menyaring, slug tidak dikenal 404, dan tanpa artikel terbit route artikel 404 serta menu tidak memuatnya.
-- Contact: elemen hanya muncul bila konfigurasinya diisi, dan tautan WhatsApp berbentuk `wa.me`.
+- Contact: elemen hanya muncul bila konfigurasinya diisi, dan tautan WhatsApp berbentuk `wa.me`. Daftar dan halaman per kontak diuji di `ContactPageTest`.
 - Sertifikasi tidak muncul di About, dan anak perusahaan muncul dari config.
 - Menu memuat tautan ke semua halaman yang ada dan tanda halaman aktif (`aria-current`).
 
