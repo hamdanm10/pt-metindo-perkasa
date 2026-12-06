@@ -23,6 +23,7 @@ class DashboardMenu
         'clients' => ['label' => 'dashboard.nav.parents.clients', 'icon' => 'users'],
         'qa' => ['label' => 'dashboard.nav.parents.qa', 'icon' => 'chat'],
         'purchases' => ['label' => 'dashboard.nav.parents.purchases', 'icon' => 'document'],
+        'histories' => ['label' => 'dashboard.nav.parents.histories', 'icon' => 'clock'],
     ];
 
     /**
@@ -44,13 +45,18 @@ class DashboardMenu
             ['route' => 'app.distributors.index', 'label' => 'dashboard.nav.distributors', 'active' => 'app.distributors.*', 'icon' => 'truck', 'group' => 'users', 'parent' => 'clients', 'roles' => [Role::Admin]],
             ['route' => 'app.customer-inquiries.index', 'label' => 'dashboard.nav.customer_inquiries', 'active' => 'app.customer-inquiries.*', 'icon' => 'chat', 'group' => 'support', 'parent' => 'qa', 'roles' => Role::staffArea()],
             ['route' => 'app.distributor-inquiries.index', 'label' => 'dashboard.nav.distributor_inquiries', 'active' => 'app.distributor-inquiries.*', 'icon' => 'chat', 'group' => 'support', 'parent' => 'qa', 'roles' => Role::staffArea()],
+            ['route' => 'app.customer-histories.index', 'label' => 'dashboard.nav.customer_histories', 'active' => 'app.customer-histories.*', 'icon' => 'clock', 'group' => 'support', 'parent' => 'histories', 'roles' => Role::staffArea()],
+            ['route' => 'app.distributor-histories.index', 'label' => 'dashboard.nav.distributor_histories', 'active' => 'app.distributor-histories.*', 'icon' => 'clock', 'group' => 'support', 'parent' => 'histories', 'roles' => Role::staffArea()],
+            ['route' => 'app.history-types.index', 'label' => 'dashboard.nav.history_types', 'active' => 'app.history-types.*', 'icon' => 'clock', 'group' => 'support', 'parent' => 'histories', 'roles' => [Role::Admin]],
             ['route' => 'app.customer-purchases.index', 'label' => 'dashboard.nav.customer_purchases', 'active' => 'app.customer-purchases.*', 'icon' => 'document', 'group' => 'sales', 'parent' => 'purchases', 'roles' => Role::staffArea()],
             ['route' => 'app.distributor-purchases.index', 'label' => 'dashboard.nav.distributor_purchases', 'active' => 'app.distributor-purchases.*', 'icon' => 'document', 'group' => 'sales', 'parent' => 'purchases', 'roles' => Role::staffArea()],
             ['route' => 'customer.dashboard', 'label' => 'dashboard.nav.home', 'active' => 'customer.dashboard', 'icon' => 'home', 'group' => 'menu', 'parent' => null, 'roles' => [Role::Customer]],
             ['route' => 'customer.inquiries.index', 'label' => 'dashboard.nav.inquiries', 'active' => 'customer.inquiries.*', 'icon' => 'chat', 'group' => 'support', 'parent' => null, 'roles' => [Role::Customer]],
+            ['route' => 'customer.histories.index', 'label' => 'dashboard.nav.histories', 'active' => 'customer.histories.*', 'icon' => 'clock', 'group' => 'support', 'parent' => null, 'roles' => [Role::Customer]],
             ['route' => 'customer.purchases.index', 'label' => 'dashboard.nav.purchases', 'active' => 'customer.purchases.*', 'icon' => 'document', 'group' => 'sales', 'parent' => null, 'roles' => [Role::Customer]],
             ['route' => 'distributor.dashboard', 'label' => 'dashboard.nav.home', 'active' => 'distributor.dashboard', 'icon' => 'home', 'group' => 'menu', 'parent' => null, 'roles' => [Role::Distributor]],
             ['route' => 'distributor.inquiries.index', 'label' => 'dashboard.nav.inquiries', 'active' => 'distributor.inquiries.*', 'icon' => 'chat', 'group' => 'support', 'parent' => null, 'roles' => [Role::Distributor]],
+            ['route' => 'distributor.histories.index', 'label' => 'dashboard.nav.histories', 'active' => 'distributor.histories.*', 'icon' => 'clock', 'group' => 'support', 'parent' => null, 'roles' => [Role::Distributor]],
             ['route' => 'distributor.purchases.index', 'label' => 'dashboard.nav.purchases', 'active' => 'distributor.purchases.*', 'icon' => 'document', 'group' => 'sales', 'parent' => null, 'roles' => [Role::Distributor]],
         ];
     }

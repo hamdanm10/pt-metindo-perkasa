@@ -210,6 +210,7 @@ Dokumen rancangan ada di `docs/`, per area dan per fitur, dengan satu `implement
 | [`docs/shared/implementation-plan.md`](docs/shared/implementation-plan.md) | Indeks lintas peran: fondasi dashboard, akun dan login |
 | [`docs/shared/auth/overview.md`](docs/shared/auth/overview.md) | Rancangan akun, peran, dan login (D1) |
 | [`docs/shared/dashboard/overview.md`](docs/shared/dashboard/overview.md) | Rancangan kerangka dashboard: tata letak, menu, pemilih bahasa (D2) |
+| [`docs/shared/histories/overview.md`](docs/shared/histories/overview.md) | Rancangan Riwayat: catatan kronologis customer dan distributor dengan pertanyaan dan jawaban serta berkas, dibaca akun pemiliknya (D5) |
 | [`docs/landing/implementation-plan.md`](docs/landing/implementation-plan.md) | Indeks landing page: fase dan status |
 | [`docs/shared/inquiries/overview.md`](docs/shared/inquiries/overview.md) | Rancangan Tanya Jawab: arsip pertanyaan customer, ditulis admin dan staf, dibaca customer (D3) |
 | [`docs/landing/chat/overview.md`](docs/landing/chat/overview.md) | Rancangan chat berbasis aturan yang dinamis: pohon pertanyaan per bahasa, dikelola admin (L7) |
