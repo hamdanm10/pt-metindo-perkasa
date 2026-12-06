@@ -386,33 +386,34 @@ class ProductAdminTest extends TestCase
         $component->set('form.image', UploadedFile::fake()->image('ok.webp', 300, 300))->assertHasNoErrors(['form.image']);
     }
 
-    public function test_shop_links_are_on_by_default_and_can_be_turned_off_without_losing_them(): void
+    public function test_each_shop_link_is_on_by_default_and_can_be_turned_off_on_its_own(): void
     {
         $admin = User::factory()->admin()->create();
 
         Livewire::actingAs($admin)->test(Editor::class)
-            ->assertSet('form.showShopLinks', true)
             ->set('form.name', 'Shop')
             ->set('form.descriptions.en', 'x')
             ->call('addLink')
+            ->assertSet('form.links.0.active', true)
             ->set('form.links.0.label', 'Tokopedia')
             ->set('form.links.0.url', 'https://tokopedia.com/shop')
+            ->call('addLink')
+            ->set('form.links.1.label', 'Shopee')
+            ->set('form.links.1.url', 'https://shopee.co.id/shop')
+            ->set('form.links.1.active', false)
             ->call('save')->assertHasNoErrors();
 
         $product = Product::query()->firstOrFail();
-        $this->assertTrue($product->show_shop_links);
+        $this->assertSame(['Tokopedia' => true, 'Shopee' => false], $product->links()->pluck('is_active', 'label')->all());
 
         Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
-            ->assertSet('form.showShopLinks', true)
-            ->set('form.showShopLinks', false)
+            ->assertSet('form.links.0.active', true)
+            ->assertSet('form.links.1.active', false)
+            ->set('form.links.0.active', false)
+            ->set('form.links.1.active', true)
             ->call('save')->assertHasNoErrors();
 
-        $product->refresh();
-        $this->assertFalse($product->show_shop_links);
-        $this->assertSame(['Tokopedia'], $product->links()->pluck('label')->all());
-
-        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
-            ->assertSet('form.showShopLinks', false);
+        $this->assertSame(['Tokopedia' => false, 'Shopee' => true], $product->links()->pluck('is_active', 'label')->all());
     }
 
     public function test_the_list_searches_by_name_without_regard_to_case(): void

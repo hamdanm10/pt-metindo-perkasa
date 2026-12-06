@@ -84,7 +84,7 @@ class Editor extends Component
     public function addLink(): void
     {
         if (count($this->form->links) < self::MAX_LINKS) {
-            $this->form->links[] = ['label' => '', 'url' => ''];
+            $this->form->links[] = ['label' => '', 'url' => '', 'active' => true];
         }
     }
 

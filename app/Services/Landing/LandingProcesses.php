@@ -20,11 +20,11 @@ use Illuminate\Support\Facades\Cache;
  * whenever the admin saves or moves a category, process, or product. The video of a process is a player address
  * (`embed`, YouTube or Vimeo) or a video file the page plays itself (`file`, uploaded or linked). A product has
  * the same kind of video, and four documents (brochure, MSDS, TDS, COA), each an uploaded `file` to download or a
- * `link` to open, or null when the admin set none. A product with its shop links turned off (`shops` false) sends
- * no links, and the dialog hides the E-commerce part.
+ * `link` to open, or null when the admin set none. Only the shop links the admin left on are sent, and the
+ * dialog hides the E-commerce part when there are none.
  *
  * @phpstan-type Document array{type: 'file'|'link', url: string}
- * @phpstan-type Product array{slug: string, name: string, description: string|null, image: string|null, documents: array<string, Document|null>, video: Video|null, price: string|null, shops: bool, links: list<array{label: string, url: string}>}
+ * @phpstan-type Product array{slug: string, name: string, description: string|null, image: string|null, documents: array<string, Document|null>, video: Video|null, price: string|null, links: list<array{label: string, url: string}>}
  * @phpstan-type Step array{name: string, animation: string|null, description: string|null, products: list<Product>}
  * @phpstan-type Video array{type: 'embed'|'file', src: string}
  * @phpstan-type Process array{slug: string, name: string, description: string|null, video: Video|null, steps: list<Step>}
@@ -61,7 +61,7 @@ class LandingProcesses
     /**
      * The version changes whenever the cached shape changes, so a catalog cached by an older release is never read.
      */
-    private const CACHE_VERSION = 5;
+    private const CACHE_VERSION = 6;
 
     private function key(string $locale): string
     {
@@ -107,7 +107,7 @@ class LandingProcesses
                     foreach ($step->products as $product) {
                         $links = [];
 
-                        foreach ($product->links as $link) {
+                        foreach ($product->links->where('is_active', true) as $link) {
                             $links[] = ['label' => $link->label, 'url' => $link->url];
                         }
 
@@ -119,8 +119,7 @@ class LandingProcesses
                             'documents' => $this->documents($product),
                             'video' => $this->video($this->productFile($product->video_path), $product->video_url),
                             'price' => $product->price === null ? null : 'Rp '.number_format($product->price, 0, ',', '.'),
-                            'shops' => $product->show_shop_links,
-                            'links' => $product->show_shop_links ? $links : [],
+                            'links' => $links,
                         ];
                     }
 

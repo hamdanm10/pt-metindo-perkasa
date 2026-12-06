@@ -184,24 +184,34 @@ class ProcessCatalogTest extends TestCase
         $this->assertLessThan(strpos($html, 'data-material-video-wrap'), strpos($html, 'data-material-image-wrap'));
     }
 
-    public function test_turning_the_shop_links_off_hides_the_e_commerce_part_of_the_dialog(): void
+    public function test_only_the_shop_links_left_on_are_sent_and_an_empty_e_commerce_part_is_hidden(): void
     {
         $data = $this->catalog();
+        $data['product']->links()->create(['label' => 'Shopee', 'url' => 'https://shopee.co.id/epclen', 'position' => 1]);
+        app(LandingProcesses::class)->flush();
 
-        $on = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
-        $this->assertStringContainsString('"shops":true', $on);
-        $this->assertStringContainsString('https://tokopedia.com/epclen', $on);
-        $this->assertStringContainsString('data-material-block="ecommerce"', $on);
+        $both = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+        $this->assertStringContainsString('https://tokopedia.com/epclen', $both);
+        $this->assertStringContainsString('https://shopee.co.id/epclen', $both);
+        $this->assertStringContainsString('data-material-block="ecommerce"', $both);
 
-        app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => true, 'show_shop_links' => false,
-            'links' => [['label' => 'Tokopedia', 'url' => 'https://tokopedia.com/epclen']], 'descriptions' => ['en' => 'x'],
+        $save = fn (bool $tokopedia, bool $shopee) => app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
+            'price' => null, 'is_active' => true, 'descriptions' => ['en' => 'x'],
+            'links' => [
+                ['label' => 'Tokopedia', 'url' => 'https://tokopedia.com/epclen', 'is_active' => $tokopedia],
+                ['label' => 'Shopee', 'url' => 'https://shopee.co.id/epclen', 'is_active' => $shopee],
+            ],
         ]);
 
-        $off = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
-        $this->assertStringContainsString('"shops":false,"links":[]', $off);
-        $this->assertStringNotContainsString('https://tokopedia.com/epclen', $off);
-        $this->assertSame(1, $data['product']->links()->count());
+        $save(true, false);
+        $one = html_entity_decode((string) $this->get('/en/process/custom-flow')->getContent());
+        $this->assertStringContainsString('https://tokopedia.com/epclen', $one);
+        $this->assertStringNotContainsString('https://shopee.co.id/epclen', $one);
+
+        $save(false, false);
+        $none = html_entity_decode((string) $this->get('/en/process/custom-flow')->getContent());
+        $this->assertStringContainsString('"links":[]', $none);
+        $this->assertSame(2, $data['product']->links()->count());
     }
 
     public function test_a_product_without_a_photo_sends_null(): void
@@ -245,7 +255,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $data['product']->translations()->delete();
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => [],
+            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()
@@ -257,7 +267,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $data['product']->translations()->where('locale', 'en')->update(['description' => '<script>alert(1)</script>']);
         app(SaveProduct::class)->execute($data['product']->refresh(), 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
+            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
@@ -275,7 +285,7 @@ class ProcessCatalogTest extends TestCase
         $this->get('/en/processes/custom-category')->assertDontSee('Second Flow');
 
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => false, 'show_shop_links' => true, 'links' => [], 'descriptions' => ['en' => 'x'],
+            'price' => null, 'is_active' => false, 'links' => [], 'descriptions' => ['en' => 'x'],
         ]);
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('Epclen 62');
 
@@ -341,7 +351,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $count = function () use ($data): int {
             app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-                'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => [],
+                'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
             ]);
 
             DB::enableQueryLog();

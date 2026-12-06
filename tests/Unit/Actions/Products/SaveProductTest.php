@@ -16,15 +16,14 @@ class SaveProductTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @return array{price: int|null, is_active: bool, show_shop_links: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
      */
     private function data(): array
     {
         return [
             'price' => null,
             'is_active' => true,
-            'show_shop_links' => true,
-            'links' => [['label' => 'A', 'url' => 'https://a.test'], ['label' => 'B', 'url' => 'https://b.test']],
+            'links' => [['label' => 'A', 'url' => 'https://a.test', 'is_active' => true], ['label' => 'B', 'url' => 'https://b.test', 'is_active' => true]],
             'descriptions' => ['en' => 'English'],
         ];
     }
@@ -44,7 +43,7 @@ class SaveProductTest extends TestCase
         $product = $action->execute(null, 'Epclen', 'epclen', $this->data());
 
         $data = $this->data();
-        $data['links'] = [['label' => 'C', 'url' => 'https://c.test']];
+        $data['links'] = [['label' => 'C', 'url' => 'https://c.test', 'is_active' => true]];
         $data['descriptions'] = ['id' => 'Indonesia'];
         $again = $action->execute($product, 'Epclen 2', 'epclen', $data);
 
@@ -96,17 +95,17 @@ class SaveProductTest extends TestCase
         $this->assertNull($product->price);
     }
 
-    public function test_it_saves_whether_the_shop_links_are_shown(): void
+    public function test_it_saves_whether_each_shop_link_is_shown(): void
     {
         $action = app(SaveProduct::class);
-        $product = $action->execute(null, 'Epclen', 'epclen', $this->data());
-        $this->assertTrue($product->show_shop_links);
-
         $data = $this->data();
-        $data['show_shop_links'] = false;
-        $action->execute($product, 'Epclen', 'epclen', $data);
+        $data['links'] = [
+            ['label' => 'A', 'url' => 'https://a.test', 'is_active' => true],
+            ['label' => 'B', 'url' => 'https://b.test', 'is_active' => false],
+        ];
 
-        $this->assertFalse($product->refresh()->show_shop_links);
-        $this->assertSame(2, $product->links()->count());
+        $product = $action->execute(null, 'Epclen', 'epclen', $data);
+
+        $this->assertSame([true, false], $product->links()->pluck('is_active')->all());
     }
 }

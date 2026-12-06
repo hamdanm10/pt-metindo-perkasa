@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * and a kind missing from `$media` is not touched. A new `$image` replaces the photo, and `$removeImage` takes it
  * away. Replaced files are deleted from the disk.
  *
- * @phpstan-type ProductInput array{price: int|null, is_active: bool, show_shop_links: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+ * @phpstan-type ProductInput array{price: int|null, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
  * @phpstan-type MediaChange array{file: UploadedFile|null, url: string|null, remove: bool}
  */
 class SaveProduct
@@ -53,7 +53,6 @@ class SaveProduct
                 'slug' => $slug,
                 'price' => $data['price'],
                 'is_active' => $data['is_active'],
-                'show_shop_links' => $data['show_shop_links'],
             ]);
 
             if ($newImage !== null || $removeImage) {
@@ -81,7 +80,7 @@ class SaveProduct
             $product->links()->delete();
 
             foreach ($data['links'] as $position => $link) {
-                $product->links()->create(['label' => $link['label'], 'url' => $link['url'], 'position' => $position]);
+                $product->links()->create(['label' => $link['label'], 'url' => $link['url'], 'is_active' => $link['is_active'], 'position' => $position]);
             }
 
             return $product;

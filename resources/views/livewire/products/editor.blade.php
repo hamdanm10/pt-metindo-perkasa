@@ -136,23 +136,19 @@
             <h2 class="text-xl font-bold">{{ __('products.fields.links') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('products.hints.links') }}</p>
 
-            <div class="mt-3">
-                <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
-                    <input type="checkbox" wire:model="form.showShopLinks" class="size-5 rounded border-ink/50 accent-brand-600">
-                    {{ __('products.fields.show_shop_links') }}
-                </label>
-                <p class="text-sm text-muted">{{ __('products.hints.show_shop_links') }}</p>
-            </div>
-
             @error('form.links')
                 <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
             @enderror
 
             <ul class="mt-4 space-y-4">
                 @foreach ($form->links as $index => $link)
-                    <li wire:key="link-{{ $index }}" class="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-start">
+                    <li wire:key="link-{{ $index }}" class="grid gap-3 sm:grid-cols-[1fr_2fr_auto_auto] sm:items-start">
                         <x-dashboard.field :name="'form.links.'.$index.'.label'" :label="__('products.fields.link_label')" wire:model="form.links.{{ $index }}.label" autocomplete="off" />
                         <x-dashboard.field :name="'form.links.'.$index.'.url'" :label="__('products.fields.link_url')" type="url" wire:model="form.links.{{ $index }}.url" autocomplete="off" />
+                        <label class="inline-flex min-h-11 items-center gap-2 font-semibold sm:mt-8">
+                            <input type="checkbox" wire:model="form.links.{{ $index }}.active" class="size-5 rounded border-ink/50 accent-brand-600">
+                            {{ __('products.fields.link_active') }}<span class="sr-only"> {{ $index + 1 }}</span>
+                        </label>
                         <div class="sm:pt-8">
                             <button type="button" wire:click="removeLink({{ $index }})" class="row-action">{{ __('products.link_remove') }}<span class="sr-only"> {{ $index + 1 }}</span></button>
                         </div>
