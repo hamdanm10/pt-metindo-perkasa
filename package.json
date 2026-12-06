@@ -21,6 +21,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@lottiefiles/dotlottie-web": "^0.83.2",
         "@tiptap/core": "^3.33.0",
         "@tiptap/extension-link": "^3.33.0",
         "@tiptap/starter-kit": "^3.33.0",
