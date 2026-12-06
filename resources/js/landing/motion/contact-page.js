@@ -3,16 +3,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { all, root } from './shared.js';
 
 /**
- * The contact page. The contact tabs, the contact view, and the detail tiles rise in rows as they come into view (0.9 seconds,
+ * The contact pages. The contact choices, the contact view, and the detail tiles rise in rows as they come into view (0.9 seconds,
  * `expo.out`), the message card opens from the side the tiles are on while its fields follow one
  * after another, and the map section uses the same entrance as the About page. Focus on a field
  * and the hover of a tile are CSS.
  */
 export const contactPage = () => {
     const tiles = document.querySelector('[data-contact-tiles]');
-    // The tabs and the contact view on show rise with the tiles; contact-tabs.js animates the views it switches to.
     const items = [
-        ...all('[data-contact-tablist]:not([hidden]), [data-contact-view]:not([hidden])'),
+        ...all('[data-contact-choice], [data-contact-view], [data-contact-step]'),
         ...(tiles ? Array.from(tiles.children) : []),
     ];
 

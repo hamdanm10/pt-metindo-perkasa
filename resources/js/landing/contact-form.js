@@ -5,8 +5,7 @@
  * program) shows it ready to send. Without JavaScript the buttons still open the chat or a blank
  * email.
  *
- * WhatsApp goes to the number in the button's `data-wa`, which the contact tabs change
- * (contact-tabs.js).
+ * WhatsApp goes to the number in the button's `data-wa`, the number of the contact whose page this is.
  */
 document.querySelectorAll('[data-contact-form]').forEach((form) => {
     const fields = {

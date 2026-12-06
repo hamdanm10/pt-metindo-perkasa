@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A customer service number of the WhatsApp button on the landing. `number` is digits only, with the
+ * A customer service number of the WhatsApp button on the landing, and one contact page of the Contact section (`slug` is its
+ * address, made from the name when the number is created and kept when it is renamed). `number` is digits only, with the
  * country code and no plus sign. Any change clears the cached list the landing reads.
  */
 class WhatsappAgent extends Model
@@ -18,7 +19,7 @@ class WhatsappAgent extends Model
     /** @use HasFactory<WhatsappAgentFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'number', 'position', 'is_active'];
+    protected $fillable = ['name', 'slug', 'number', 'position', 'is_active'];
 
     protected function casts(): array
     {
