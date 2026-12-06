@@ -259,6 +259,30 @@ document.addEventListener(
     true,
 );
 
+// A button with data-dialog-open="id" opens that dialog, and a click on the dimmed backdrop of a dialog marked
+// data-dialog closes it. Closing from inside is a form with method="dialog".
+document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const trigger = event.target.closest('[data-dialog-open]');
+
+    if (trigger) {
+        const dialog = document.getElementById(trigger.dataset.dialogOpen ?? '');
+
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+            dialog.showModal();
+        }
+
+        return;
+    }
+
+    if (event.target instanceof HTMLDialogElement && event.target.hasAttribute('data-dialog')) {
+        event.target.close();
+    }
+});
+
 // Sidebar dropdowns slide open and closed. A plain <details> jumps, so the click is taken over here.
 document.querySelectorAll('.nav-dropdown').forEach((details) => {
     const summary = details.querySelector('summary');

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Landing;
 
 use App\Models\ProcessCategory;
-use App\Models\Product as ProductModel;
 use App\Services\ProcessCategories\ProcessCategoryImageStore;
 use App\Services\Processes\ProcessVideoLink;
 use App\Services\Processes\ProcessVideoStore;
+use App\Services\Products\ProductDocuments;
 use App\Services\Products\ProductFileStore;
 use App\Services\Products\ProductImageStore;
 use Illuminate\Support\Facades\Cache;
@@ -35,6 +35,7 @@ class LandingProcesses
     public function __construct(
         private readonly ProductFileStore $productFiles,
         private readonly ProductImageStore $productImages,
+        private readonly ProductDocuments $documents,
         private readonly ProcessCategoryImageStore $images,
         private readonly ProcessVideoStore $videos,
         private readonly ProcessVideoLink $videoLinks,
@@ -116,7 +117,7 @@ class LandingProcesses
                             'name' => $product->name,
                             'description' => $this->text($product->translations->pluck('description', 'locale')->all(), $locale, $default),
                             'image' => $product->image_path === null ? null : $this->productImages->url($product->image_path),
-                            'documents' => $this->documents($product),
+                            'documents' => $this->documents->of($product),
                             'video' => $this->video($this->productFile($product->video_path), $product->video_url),
                             'price' => $product->price === null ? null : 'Rp '.number_format($product->price, 0, ',', '.'),
                             'links' => $links,
@@ -150,25 +151,6 @@ class LandingProcesses
         }
 
         return $result;
-    }
-
-    /**
-     * @return array<string, Document|null>
-     */
-    private function documents(ProductModel $product): array
-    {
-        $documents = [];
-
-        foreach (ProductModel::DOCUMENTS as $kind) {
-            $path = $product->{"{$kind}_path"};
-            $url = $product->{"{$kind}_url"};
-
-            $documents[$kind] = $path !== null
-                ? ['type' => 'file', 'url' => $this->productFiles->url($path)]
-                : ($url !== null ? ['type' => 'link', 'url' => $url] : null);
-        }
-
-        return $documents;
     }
 
     private function productFile(?string $path): ?string
