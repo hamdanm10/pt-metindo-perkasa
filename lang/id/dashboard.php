@@ -38,6 +38,7 @@ return [
             'clients' => 'Klien',
             'qa' => 'Tanya Jawab',
             'purchases' => 'Pembelian',
+            'histories' => 'Riwayat',
         ],
         'home' => 'Dasbor',
         'staff' => 'Staf',
@@ -56,6 +57,10 @@ return [
         'purchases' => 'Pembelian',
         'customer_purchases' => 'Pembelian Customer',
         'distributor_purchases' => 'Pembelian Distributor',
+        'histories' => 'Riwayat',
+        'customer_histories' => 'Riwayat Customer',
+        'distributor_histories' => 'Riwayat Distributor',
+        'history_types' => 'Jenis riwayat',
     ],
     'home' => [
         'title' => 'Beranda',

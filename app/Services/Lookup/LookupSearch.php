@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Lookup;
 
 use App\Enums\Role;
+use App\Models\HistoryType;
 use App\Models\ProcessCategory;
 use App\Models\Product;
 use App\Models\Service;
@@ -21,7 +22,7 @@ class LookupSearch
 {
     public const LIMIT = 20;
 
-    public const SOURCES = ['customer', 'distributor', 'service', 'process_category', 'product'];
+    public const SOURCES = ['customer', 'distributor', 'service', 'process_category', 'product', 'history_type'];
 
     /** Sources only the staff area may search: the accounts, and the product master data. */
     public const STAFF_SOURCES = ['customer', 'distributor', 'product'];
@@ -40,12 +41,18 @@ class LookupSearch
         if ($term !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';
 
-            in_array($source, self::ACCOUNT_SOURCES, true)
-                ? $query->where(fn (Builder $match) => $match->where('name', 'like', $like)->orWhere('email', 'like', $like))
-                : $query->where('name', 'like', $like);
+            match (true) {
+                in_array($source, self::ACCOUNT_SOURCES, true) => $query->where(fn (Builder $match) => $match->where('name', 'like', $like)->orWhere('email', 'like', $like)),
+                // JSON text compares as binary, so it is given the table's collation to ignore the case like every other search.
+                $source === 'history_type' => $query->whereRaw("(json_unquote(json_extract(names, '\$.en')) collate utf8mb4_unicode_ci like ? or json_unquote(json_extract(names, '\$.id')) collate utf8mb4_unicode_ci like ?)", [$like, $like]),
+                default => $query->where('name', 'like', $like),
+            };
         }
 
-        $rows = $query->orderBy('name')->orderBy('id')->limit(self::LIMIT + 1)->get();
+        // History types keep the order the admin gave them; the others are alphabetical.
+        $source === 'history_type' ? $query->orderBy('position') : $query->orderBy('name');
+
+        $rows = $query->orderBy('id')->limit(self::LIMIT + 1)->get();
 
         return [
             'items' => array_values($rows->take(self::LIMIT)->map(fn ($row): array => $this->item($source, $row))->all()),
@@ -64,7 +71,7 @@ class LookupSearch
     }
 
     /**
-     * @return Builder<User>|Builder<Service>|Builder<ProcessCategory>|Builder<Product>
+     * @return Builder<User>|Builder<Service>|Builder<ProcessCategory>|Builder<Product>|Builder<HistoryType>
      */
     private function query(string $source): Builder
     {
@@ -74,6 +81,7 @@ class LookupSearch
             'service' => Service::query()->select(['id', 'name']),
             'process_category' => ProcessCategory::query()->select(['id', 'name']),
             'product' => Product::query()->select(['id', 'name']),
+            'history_type' => HistoryType::query()->select(['id', 'key', 'names', 'position']),
             default => throw new \InvalidArgumentException("Unknown lookup source [{$source}]."),
         };
     }
@@ -81,11 +89,11 @@ class LookupSearch
     /**
      * @return Item
      */
-    private function item(string $source, User|Service|ProcessCategory|Product $row): array
+    private function item(string $source, User|Service|ProcessCategory|Product|HistoryType $row): array
     {
         return [
             'id' => $row->id,
-            'label' => $row->name,
+            'label' => $row instanceof HistoryType ? $row->label() : $row->name,
             'hint' => $row instanceof User ? $row->email : null,
         ];
     }

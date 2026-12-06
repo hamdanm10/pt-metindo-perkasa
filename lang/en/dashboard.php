@@ -38,6 +38,7 @@ return [
             'clients' => 'Clients',
             'qa' => 'Q&A',
             'purchases' => 'Purchases',
+            'histories' => 'History',
         ],
         'home' => 'Dashboard',
         'staff' => 'Staff',
@@ -56,6 +57,10 @@ return [
         'purchases' => 'Purchases',
         'customer_purchases' => 'Customer purchases',
         'distributor_purchases' => 'Distributor purchases',
+        'histories' => 'History',
+        'customer_histories' => 'Customer history',
+        'distributor_histories' => 'Distributor history',
+        'history_types' => 'History types',
     ],
     'home' => [
         'title' => 'Home',
