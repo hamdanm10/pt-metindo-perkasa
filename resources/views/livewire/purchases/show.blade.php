@@ -31,6 +31,9 @@
                     <tr>
                         <th scope="col">{{ __('purchases.fields.product') }}</th>
                         <th scope="col" class="text-end">{{ __('purchases.fields.quantity') }}</th>
+                        @unless ($staffArea)
+                            <th scope="col" class="text-end"><span class="sr-only">{{ __('purchases.product_dialog.title') }}</span></th>
+                        @endunless
                     </tr>
                 </thead>
                 <tbody>
@@ -38,6 +41,13 @@
                         <tr wire:key="item-{{ $item->id }}">
                             <td class="font-semibold">{{ $item->product_name }}</td>
                             <td class="text-end">{{ number_format($item->quantity) }}</td>
+                            @unless ($staffArea)
+                                <td class="text-end">
+                                    @if (isset($documents[$item->id]))
+                                        <button type="button" data-dialog-open="product-dialog-{{ $item->id }}" class="row-action">{{ __('purchases.product_dialog.open') }}<span class="sr-only"> {{ $item->product_name }}</span></button>
+                                    @endif
+                                </td>
+                            @endunless
                         </tr>
                     @endforeach
                 </tbody>
@@ -62,6 +72,34 @@
                 </ul>
             @endif
         </div>
+
+        @foreach ($documents as $itemId => $files)
+            @php($item = $purchase->items->firstWhere('id', $itemId))
+            <dialog id="product-dialog-{{ $itemId }}" data-dialog aria-labelledby="product-dialog-{{ $itemId }}-title" class="m-auto w-[min(34rem,calc(100vw-2rem))] max-w-none rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+                <form method="dialog" class="flex items-start justify-between gap-4 border-b border-ink/15 p-5">
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('purchases.product_dialog.title') }}</p>
+                        <h2 id="product-dialog-{{ $itemId }}-title" class="mt-1 break-words text-xl font-black">{{ $item->product_name }}</h2>
+                    </div>
+                    <button type="submit" class="row-action shrink-0">{{ __('purchases.product_dialog.close') }}</button>
+                </form>
+                <ul class="divide-y divide-ink/10 px-5">
+                    @foreach ($files as $kind => $document)
+                        <li class="flex min-h-14 items-center justify-between gap-3 py-2">
+                            <span class="font-bold">{{ __("purchases.product_dialog.documents.{$kind}") }}</span>
+                            @if ($document === null)
+                                <span class="text-sm text-muted">{{ __('purchases.product_dialog.unavailable') }}</span>
+                            @elseif ($document['type'] === 'file')
+                                <a href="{{ $document['url'] }}" download="{{ $item->product->slug }}-{{ $kind }}.pdf" class="row-action">{{ __('purchases.download') }}<span class="sr-only"> {{ __("purchases.product_dialog.documents.{$kind}") }}</span></a>
+                            @else
+                                <a href="{{ $document['url'] }}" target="_blank" rel="noopener noreferrer" class="row-action">{{ __('purchases.product_dialog.open_document') }}<span class="sr-only"> {{ __("purchases.product_dialog.documents.{$kind}") }}</span></a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="h-3"></div>
+            </dialog>
+        @endforeach
 
         @if ($staffArea)
             <p class="mt-8 text-sm text-muted">{{ __('purchases.added_by', ['name' => $purchase->creator?->name ?? __('purchases.unknown_author')]) }}</p>
