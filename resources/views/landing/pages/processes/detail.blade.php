@@ -78,6 +78,7 @@
                                                         'documents' => $product['documents'],
                                                         'video' => $product['video'],
                                                         'price' => $product['price'],
+                                                        'shops' => $product['shops'],
                                                         'links' => $product['links'],
                                                     ];
                                                 @endphp
@@ -202,7 +203,7 @@
                 </div>
                 <dl class="grid gap-5 sm:grid-cols-2">
                     @foreach (['ecommerce', 'price'] as $field)
-                        <div><dt class="text-xs font-extrabold uppercase text-ink/60">{{ __("pages.process.{$field}") }}</dt><dd data-material-{{ $field }} class="mt-1 text-ink/60">–</dd></div>
+                        <div data-material-block="{{ $field }}"><dt class="text-xs font-extrabold uppercase text-ink/60">{{ __("pages.process.{$field}") }}</dt><dd data-material-{{ $field }} class="mt-1 text-ink/60">–</dd></div>
                     @endforeach
                 </dl>
             </div>

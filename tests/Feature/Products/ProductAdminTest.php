@@ -386,6 +386,35 @@ class ProductAdminTest extends TestCase
         $component->set('form.image', UploadedFile::fake()->image('ok.webp', 300, 300))->assertHasNoErrors(['form.image']);
     }
 
+    public function test_shop_links_are_on_by_default_and_can_be_turned_off_without_losing_them(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)->test(Editor::class)
+            ->assertSet('form.showShopLinks', true)
+            ->set('form.name', 'Shop')
+            ->set('form.descriptions.en', 'x')
+            ->call('addLink')
+            ->set('form.links.0.label', 'Tokopedia')
+            ->set('form.links.0.url', 'https://tokopedia.com/shop')
+            ->call('save')->assertHasNoErrors();
+
+        $product = Product::query()->firstOrFail();
+        $this->assertTrue($product->show_shop_links);
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->assertSet('form.showShopLinks', true)
+            ->set('form.showShopLinks', false)
+            ->call('save')->assertHasNoErrors();
+
+        $product->refresh();
+        $this->assertFalse($product->show_shop_links);
+        $this->assertSame(['Tokopedia'], $product->links()->pluck('label')->all());
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->assertSet('form.showShopLinks', false);
+    }
+
     public function test_the_list_searches_by_name_without_regard_to_case(): void
     {
         Product::factory()->create(['name' => 'Epclen 62', 'slug' => 'epclen-62']);

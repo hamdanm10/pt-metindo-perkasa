@@ -184,6 +184,26 @@ class ProcessCatalogTest extends TestCase
         $this->assertLessThan(strpos($html, 'data-material-video-wrap'), strpos($html, 'data-material-image-wrap'));
     }
 
+    public function test_turning_the_shop_links_off_hides_the_e_commerce_part_of_the_dialog(): void
+    {
+        $data = $this->catalog();
+
+        $on = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+        $this->assertStringContainsString('"shops":true', $on);
+        $this->assertStringContainsString('https://tokopedia.com/epclen', $on);
+        $this->assertStringContainsString('data-material-block="ecommerce"', $on);
+
+        app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
+            'price' => null, 'is_active' => true, 'show_shop_links' => false,
+            'links' => [['label' => 'Tokopedia', 'url' => 'https://tokopedia.com/epclen']], 'descriptions' => ['en' => 'x'],
+        ]);
+
+        $off = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+        $this->assertStringContainsString('"shops":false,"links":[]', $off);
+        $this->assertStringNotContainsString('https://tokopedia.com/epclen', $off);
+        $this->assertSame(1, $data['product']->links()->count());
+    }
+
     public function test_a_product_without_a_photo_sends_null(): void
     {
         $this->catalog();
@@ -225,7 +245,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $data['product']->translations()->delete();
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
+            'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => [],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()
@@ -237,7 +257,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $data['product']->translations()->where('locale', 'en')->update(['description' => '<script>alert(1)</script>']);
         app(SaveProduct::class)->execute($data['product']->refresh(), 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
+            'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
@@ -255,7 +275,7 @@ class ProcessCatalogTest extends TestCase
         $this->get('/en/processes/custom-category')->assertDontSee('Second Flow');
 
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'price' => null, 'is_active' => false, 'links' => [], 'descriptions' => ['en' => 'x'],
+            'price' => null, 'is_active' => false, 'show_shop_links' => true, 'links' => [], 'descriptions' => ['en' => 'x'],
         ]);
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('Epclen 62');
 
@@ -321,7 +341,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $count = function () use ($data): int {
             app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-                'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
+                'price' => null, 'is_active' => true, 'show_shop_links' => true, 'links' => [], 'descriptions' => [],
             ]);
 
             DB::enableQueryLog();

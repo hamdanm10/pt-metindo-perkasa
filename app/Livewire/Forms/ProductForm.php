@@ -38,6 +38,8 @@ class ProductForm extends Form
 
     public bool $isActive = true;
 
+    public bool $showShopLinks = true;
+
     public string $price = '';
 
     public ?TemporaryUploadedFile $image = null;
@@ -70,6 +72,7 @@ class ProductForm extends Form
         $this->product = $product;
         $this->name = $product->name ?? '';
         $this->isActive = $product->is_active ?? true;
+        $this->showShopLinks = $product->show_shop_links ?? true;
         $this->price = $product?->price === null ? '' : (string) $product->price;
         $this->image = null;
         $this->removeImage = false;
@@ -134,6 +137,7 @@ class ProductForm extends Form
                 },
             ],
             'isActive' => ['boolean'],
+            'showShopLinks' => ['boolean'],
             'price' => ['nullable', 'integer', 'min:0', 'max:9999999999'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB],
             'removeImage' => ['boolean'],
@@ -191,6 +195,7 @@ class ProductForm extends Form
         $attributes = [
             'name' => __('products.fields.name'),
             'isActive' => __('products.fields.active'),
+            'showShopLinks' => __('products.fields.show_shop_links'),
             'price' => __('products.fields.price'),
             'image' => __('products.fields.image'),
             'videoSource' => __('products.fields.video'),
@@ -255,7 +260,7 @@ class ProductForm extends Form
     }
 
     /**
-     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+     * @return array{price: int|null, is_active: bool, show_shop_links: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
      */
     public function payload(): array
     {
@@ -268,6 +273,7 @@ class ProductForm extends Form
         return [
             'price' => $this->price !== '' ? (int) $this->price : null,
             'is_active' => $this->isActive,
+            'show_shop_links' => $this->showShopLinks,
             'links' => array_values($this->links),
             'descriptions' => $descriptions,
         ];

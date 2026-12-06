@@ -16,13 +16,14 @@ class SaveProductTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+     * @return array{price: int|null, is_active: bool, show_shop_links: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
      */
     private function data(): array
     {
         return [
             'price' => null,
             'is_active' => true,
+            'show_shop_links' => true,
             'links' => [['label' => 'A', 'url' => 'https://a.test'], ['label' => 'B', 'url' => 'https://b.test']],
             'descriptions' => ['en' => 'English'],
         ];
@@ -93,5 +94,19 @@ class SaveProductTest extends TestCase
         ]);
 
         $this->assertNull($product->price);
+    }
+
+    public function test_it_saves_whether_the_shop_links_are_shown(): void
+    {
+        $action = app(SaveProduct::class);
+        $product = $action->execute(null, 'Epclen', 'epclen', $this->data());
+        $this->assertTrue($product->show_shop_links);
+
+        $data = $this->data();
+        $data['show_shop_links'] = false;
+        $action->execute($product, 'Epclen', 'epclen', $data);
+
+        $this->assertFalse($product->refresh()->show_shop_links);
+        $this->assertSame(2, $product->links()->count());
     }
 }

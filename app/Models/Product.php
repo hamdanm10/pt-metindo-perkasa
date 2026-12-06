@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * A chemical or product used in the steps of a process. `name` is one language; the explanation is per language
  * in the translations. The documents (brochure, MSDS, TDS, COA), the video, and the price are shared by all
  * languages, and so is the photo (`image_path`, an uploaded file). Each document and the video is either an uploaded file (`{kind}_path`) or a link (`{kind}_url`),
- * never both. The shop links (one per marketplace) are in `links`.
+ * never both. The shop links (one per marketplace) are in `links`, and `show_shop_links` turns their E-commerce part of the landing dialog on or off without deleting them.
  */
 class Product extends Model
 {
@@ -28,14 +28,14 @@ class Product extends Model
     public const MEDIA = [...self::DOCUMENTS, 'video'];
 
     protected $fillable = [
-        'name', 'slug', 'image_path', 'price', 'is_active',
+        'name', 'slug', 'image_path', 'price', 'is_active', 'show_shop_links',
         'brochure_path', 'brochure_url', 'msds_path', 'msds_url', 'tds_path', 'tds_url', 'coa_path', 'coa_url',
         'video_path', 'video_url',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'price' => 'integer'];
+        return ['is_active' => 'boolean', 'show_shop_links' => 'boolean', 'price' => 'integer'];
     }
 
     /**
