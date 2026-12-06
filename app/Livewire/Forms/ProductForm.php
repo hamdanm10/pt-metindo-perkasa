@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Forms;
 
 use App\Models\Product;
+use App\Services\Processes\ProcessVideoLink;
 use Closure;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -14,10 +15,22 @@ use Livewire\Form;
 /**
  * The product form: shared fields, the shop links, and one description per landing language. A language
  * is only saved when it has text, and English is required because it is the fallback for the others.
+ *
+ * Each document (brochure, MSDS, TDS, COA) and the video is optional and is either an uploaded file or a link,
+ * chosen with its source (`file`, `url`, or empty for none).
  */
 class ProductForm extends Form
 {
     private const MAX_LINKS = 10;
+
+    /** The largest photo upload, in kilobytes (2 MB). */
+    public const MAX_IMAGE_KB = 2048;
+
+    /** The largest document upload, in kilobytes (5 MB). */
+    public const MAX_DOCUMENT_KB = 5120;
+
+    /** The largest video upload, in kilobytes (50 MB). */
+    public const MAX_VIDEO_KB = 51200;
 
     public ?Product $product = null;
 
@@ -25,15 +38,26 @@ class ProductForm extends Form
 
     public bool $isActive = true;
 
-    public string $brochureUrl = '';
-
-    public string $videoUrl = '';
-
     public string $price = '';
 
-    public ?TemporaryUploadedFile $tds = null;
+    public ?TemporaryUploadedFile $image = null;
 
-    public bool $removeTds = false;
+    public bool $removeImage = false;
+
+    /** @var array<string, string> where each document comes from: `file`, `url`, or empty for none */
+    public array $documentSources = [];
+
+    /** @var array<string, string> */
+    public array $documentUrls = [];
+
+    /** @var array<string, TemporaryUploadedFile|null> */
+    public array $documentFiles = [];
+
+    public string $videoSource = '';
+
+    public ?TemporaryUploadedFile $video = null;
+
+    public string $videoUrl = '';
 
     /** @var array<int, array{label: string, url: string}> */
     public array $links = [];
@@ -46,10 +70,22 @@ class ProductForm extends Form
         $this->product = $product;
         $this->name = $product->name ?? '';
         $this->isActive = $product->is_active ?? true;
-        $this->brochureUrl = $product->brochure_url ?? '';
-        $this->videoUrl = $product->video_url ?? '';
         $this->price = $product?->price === null ? '' : (string) $product->price;
-        $this->removeTds = false;
+        $this->image = null;
+        $this->removeImage = false;
+        $this->documentSources = [];
+        $this->documentUrls = [];
+        $this->documentFiles = [];
+
+        foreach (Product::DOCUMENTS as $kind) {
+            $this->documentSources[$kind] = $this->sourceOf($product, $kind);
+            $this->documentUrls[$kind] = $product->{"{$kind}_url"} ?? '';
+            $this->documentFiles[$kind] = null;
+        }
+
+        $this->videoSource = $this->sourceOf($product, 'video');
+        $this->video = null;
+        $this->videoUrl = $product->video_url ?? '';
         $this->links = $product === null
             ? []
             : $product->links->map(fn ($link): array => ['label' => $link->label, 'url' => $link->url])->values()->all();
@@ -58,6 +94,11 @@ class ProductForm extends Form
         foreach (config()->array('locales.landing') as $locale) {
             $this->descriptions[$locale] = $product?->translations->firstWhere('locale', $locale)->description ?? '';
         }
+    }
+
+    private function sourceOf(?Product $product, string $kind): string
+    {
+        return $product?->{"{$kind}_path"} !== null ? 'file' : ($product?->{"{$kind}_url"} !== null ? 'url' : '');
     }
 
     /**
@@ -93,11 +134,9 @@ class ProductForm extends Form
                 },
             ],
             'isActive' => ['boolean'],
-            'brochureUrl' => ['nullable', 'string', 'max:2048', 'url:https'],
-            'videoUrl' => ['nullable', 'string', 'max:2048', 'url:https'],
             'price' => ['nullable', 'integer', 'min:0', 'max:9999999999'],
-            'tds' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
-            'removeTds' => ['boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB],
+            'removeImage' => ['boolean'],
             'links' => ['array', 'max:'.self::MAX_LINKS],
             'links.*.label' => ['required', 'string', 'max:100'],
             'links.*.url' => ['required', 'string', 'max:2048', 'url:https'],
@@ -106,6 +145,35 @@ class ProductForm extends Form
                     $fail(__('products.messages.default_language_required', ['language' => config()->string("locales.locales.{$default}.name")]));
                 }
             }],
+        ];
+
+        foreach (Product::DOCUMENTS as $kind) {
+            $rules["documentSources.{$kind}"] = ['nullable', Rule::in(['file', 'url'])];
+            $rules["documentFiles.{$kind}"] = [
+                Rule::excludeIf(($this->documentSources[$kind] ?? '') !== 'file'),
+                Rule::requiredIf($this->product?->{"{$kind}_path"} === null),
+                'nullable', 'file', 'mimes:pdf', 'max:'.self::MAX_DOCUMENT_KB,
+            ];
+            $rules["documentUrls.{$kind}"] = [
+                Rule::excludeIf(($this->documentSources[$kind] ?? '') !== 'url'),
+                'required', 'string', 'max:2048', 'url:https',
+            ];
+        }
+
+        $rules['videoSource'] = ['nullable', Rule::in(['file', 'url'])];
+        $rules['video'] = [
+            Rule::excludeIf($this->videoSource !== 'file'),
+            Rule::requiredIf($this->product?->video_path === null),
+            'nullable', 'file', 'mimes:mp4,webm', 'max:'.self::MAX_VIDEO_KB,
+        ];
+        $rules['videoUrl'] = [
+            Rule::excludeIf($this->videoSource !== 'url'),
+            'required', 'string', 'max:2048', 'url:https',
+            function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && ! app(ProcessVideoLink::class)->isPlayable($value)) {
+                    $fail(__('products.messages.video_url_unplayable'));
+                }
+            },
         ];
 
         foreach ($this->activeLocales() as $locale) {
@@ -123,15 +191,22 @@ class ProductForm extends Form
         $attributes = [
             'name' => __('products.fields.name'),
             'isActive' => __('products.fields.active'),
-            'brochureUrl' => __('products.fields.brochure_url'),
-            'videoUrl' => __('products.fields.video_url'),
             'price' => __('products.fields.price'),
-            'tds' => __('products.fields.tds'),
+            'image' => __('products.fields.image'),
+            'videoSource' => __('products.fields.video'),
+            'video' => __('products.fields.video_file'),
+            'videoUrl' => __('products.fields.video_url'),
             'links' => __('products.fields.links'),
             'links.*.label' => __('products.fields.link_label'),
             'links.*.url' => __('products.fields.link_url'),
             'descriptions' => __('products.fields.languages'),
         ];
+
+        foreach (Product::DOCUMENTS as $kind) {
+            $attributes["documentSources.{$kind}"] = __("products.documents.{$kind}");
+            $attributes["documentFiles.{$kind}"] = __("products.documents.{$kind}");
+            $attributes["documentUrls.{$kind}"] = __("products.documents.{$kind}");
+        }
 
         foreach (array_keys($this->descriptions) as $locale) {
             $attributes["descriptions.{$locale}"] = __('products.fields.description').' ('.config()->string("locales.locales.{$locale}.name").')';
@@ -146,8 +221,8 @@ class ProductForm extends Form
     public function normalize(): void
     {
         $this->name = trim($this->name);
-        $this->brochureUrl = trim($this->brochureUrl);
         $this->videoUrl = trim($this->videoUrl);
+        $this->documentUrls = array_map('trim', $this->documentUrls);
         $this->price = trim($this->price);
 
         foreach ($this->descriptions as $locale => $text) {
@@ -180,7 +255,7 @@ class ProductForm extends Form
     }
 
     /**
-     * @return array{brochure_url: string|null, video_url: string|null, price: int|null, is_active: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
+     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string}>, descriptions: array<string, string>}
      */
     public function payload(): array
     {
@@ -191,12 +266,39 @@ class ProductForm extends Form
         }
 
         return [
-            'brochure_url' => $this->brochureUrl !== '' ? $this->brochureUrl : null,
-            'video_url' => $this->videoUrl !== '' ? $this->videoUrl : null,
             'price' => $this->price !== '' ? (int) $this->price : null,
             'is_active' => $this->isActive,
             'links' => array_values($this->links),
             'descriptions' => $descriptions,
         ];
+    }
+
+    /**
+     * What to do with each document and the video: a new upload, a link, or taking it away. A source that
+     * stays on `file` with no new upload keeps the file the product already has.
+     *
+     * @return array<string, array{file: TemporaryUploadedFile|null, url: string|null, remove: bool}>
+     */
+    public function media(): array
+    {
+        $media = [];
+
+        foreach (Product::DOCUMENTS as $kind) {
+            $source = $this->documentSources[$kind] ?? '';
+
+            $media[$kind] = [
+                'file' => $source === 'file' ? ($this->documentFiles[$kind] ?? null) : null,
+                'url' => $source === 'url' ? ($this->documentUrls[$kind] ?? '') : null,
+                'remove' => $source === '',
+            ];
+        }
+
+        $media['video'] = [
+            'file' => $this->videoSource === 'file' ? $this->video : null,
+            'url' => $this->videoSource === 'url' ? $this->videoUrl : null,
+            'remove' => $this->videoSource === '',
+        ];
+
+        return $media;
     }
 }

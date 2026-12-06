@@ -1,6 +1,7 @@
 import './landing/buttons.js';
 import './landing/intro.js';
 import './landing/motion.js';
+import './landing/professor.js';
 import './landing/header-state.js';
 import './landing/menus.js';
 import './landing/video-player.js';

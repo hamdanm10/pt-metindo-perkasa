@@ -152,12 +152,80 @@ class ProcessCatalogTest extends TestCase
         $this->assertStringContainsString('/storage/products/tds/a.pdf', $html);
     }
 
+    public function test_the_product_dialog_carries_the_documents_and_the_video(): void
+    {
+        $data = $this->catalog();
+        $data['product']->update([
+            'msds_path' => 'products/msds/m.pdf',
+            'coa_url' => 'https://example.com/coa.pdf',
+            'video_url' => 'https://youtu.be/dQw4w9WgXcQ',
+        ]);
+        app(LandingProcesses::class)->flush();
+
+        $html = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+
+        $this->assertStringContainsString('"msds":{"type":"file","url":"/storage/products/msds/m.pdf"}', $html);
+        $this->assertStringContainsString('"coa":{"type":"link","url":"https://example.com/coa.pdf"}', $html);
+        $this->assertStringContainsString('"brochure":{"type":"link","url":"https://example.com/b.pdf"}', $html);
+        $this->assertStringContainsString('"tds":{"type":"file","url":"/storage/products/tds/a.pdf"}', $html);
+        $this->assertStringContainsString('"video":{"type":"embed","src":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"}', $html);
+    }
+
+    public function test_the_product_dialog_carries_the_photo_and_has_a_place_for_it_before_the_video(): void
+    {
+        $data = $this->catalog();
+        $data['product']->update(['image_path' => 'products/images/p.webp']);
+        app(LandingProcesses::class)->flush();
+
+        $response = $this->get('/en/process/custom-flow')->assertOk();
+        $html = (string) $response->getContent();
+
+        $this->assertStringContainsString('"image":"/storage/products/images/p.webp"', html_entity_decode($html));
+        $this->assertLessThan(strpos($html, 'data-material-video-wrap'), strpos($html, 'data-material-image-wrap'));
+    }
+
+    public function test_a_product_without_a_photo_sends_null(): void
+    {
+        $this->catalog();
+
+        $this->assertStringContainsString('"image":null', html_entity_decode((string) $this->get('/en/process/custom-flow')->getContent()));
+    }
+
+    public function test_an_uploaded_or_direct_product_video_is_played_as_a_file_and_a_page_link_is_not_played(): void
+    {
+        $data = $this->catalog();
+        $data['product']->update(['video_path' => 'products/video/v.mp4']);
+        app(LandingProcesses::class)->flush();
+        $this->assertStringContainsString('"video":{"type":"file","src":"/storage/products/video/v.mp4"}', html_entity_decode((string) $this->get('/en/process/custom-flow')->getContent()));
+
+        $data['product']->update(['video_path' => null, 'video_url' => 'https://example.com/watch']);
+        app(LandingProcesses::class)->flush();
+        $this->assertStringContainsString('"video":null', html_entity_decode((string) $this->get('/en/process/custom-flow')->getContent()));
+    }
+
+    public function test_the_product_dialog_is_wide_and_its_texts_exist_in_every_landing_language(): void
+    {
+        $this->catalog();
+
+        foreach (config()->array('locales.landing') as $locale) {
+            $response = $this->get("/{$locale}/process/custom-flow")->assertOk();
+
+            foreach (['msds', 'coa', 'documents', 'download'] as $key) {
+                $this->assertNotSame("pages.process.{$key}", __("pages.process.{$key}", [], $locale));
+            }
+
+            $response->assertSee('data-download-label="'.__('pages.process.download', [], $locale).'"', false);
+        }
+
+        $this->get('/en/process/custom-flow')->assertSee('data-material-dialog', false)->assertSee('w-[min(64rem,', false);
+    }
+
     public function test_a_product_without_a_description_gets_the_generic_usage_text(): void
     {
         $data = $this->catalog();
         $data['product']->translations()->delete();
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'brochure_url' => null, 'video_url' => null, 'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
+            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()
@@ -169,7 +237,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $data['product']->translations()->where('locale', 'en')->update(['description' => '<script>alert(1)</script>']);
         app(SaveProduct::class)->execute($data['product']->refresh(), 'Epclen 62', 'epclen-62', [
-            'brochure_url' => null, 'video_url' => null, 'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
+            'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => ['en' => '<script>alert(1)</script>'],
         ]);
 
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
@@ -187,7 +255,7 @@ class ProcessCatalogTest extends TestCase
         $this->get('/en/processes/custom-category')->assertDontSee('Second Flow');
 
         app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-            'brochure_url' => null, 'video_url' => null, 'price' => null, 'is_active' => false, 'links' => [], 'descriptions' => ['en' => 'x'],
+            'price' => null, 'is_active' => false, 'links' => [], 'descriptions' => ['en' => 'x'],
         ]);
         $this->get('/en/process/custom-flow')->assertOk()->assertDontSee('Epclen 62');
 
@@ -253,7 +321,7 @@ class ProcessCatalogTest extends TestCase
         $data = $this->catalog();
         $count = function () use ($data): int {
             app(SaveProduct::class)->execute($data['product'], 'Epclen 62', 'epclen-62', [
-                'brochure_url' => null, 'video_url' => null, 'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
+                'price' => null, 'is_active' => true, 'links' => [], 'descriptions' => [],
             ]);
 
             DB::enableQueryLog();

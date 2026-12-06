@@ -7,15 +7,20 @@ namespace App\Livewire\Products;
 use App\Actions\Products\SaveProduct;
 use App\Livewire\Forms\ProductForm;
 use App\Models\Product;
-use App\Services\Products\ProductTdsStore;
+use App\Services\Products\ProductFileStore;
+use App\Services\Products\ProductImageStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _uploadErrored as private failUpload;
+    }
 
     private const MAX_LINKS = 10;
 
@@ -40,9 +45,33 @@ class Editor extends Component
         $this->activeLocale = config()->string('locales.default');
     }
 
-    public function updatedFormTds(): void
+    /**
+     * A chosen file is checked as soon as it is picked, so the admin sees a wrong type or size before saving.
+     */
+    public function updatedForm(mixed $value, string $key): void
     {
-        $this->form->validateOnly('tds');
+        if ($key === 'video' || $key === 'image' || (str_starts_with($key, 'documentFiles.') && in_array(substr($key, 14), Product::DOCUMENTS, true))) {
+            $this->form->validateOnly($key);
+        }
+    }
+
+    /**
+     * Livewire calls this when the server refuses a temporary upload, often because the file is larger than PHP
+     * accepts. Its own message names the raw property ("form.video"), so a file of the form gets one that says the limit.
+     */
+    public function _uploadErrored(string $name, ?string $errorsInJson, bool $isMultiple): void
+    {
+        if (! str_starts_with($name, 'form.')) {
+            $this->failUpload($name, $errorsInJson, $isMultiple);
+
+            return;
+        }
+
+        $this->dispatch('upload:errored', name: $name)->self();
+
+        throw ValidationException::withMessages([$name => __('products.messages.upload_failed', [
+            'size' => (int) floor(UploadedFile::getMaxFilesize() / 1048576),
+        ])]);
     }
 
     public function selectLocale(string $locale): void
@@ -79,8 +108,9 @@ class Editor extends Component
             $this->form->name,
             $this->form->slug(),
             $this->form->payload(),
-            $this->form->tds,
-            $this->form->removeTds,
+            $this->form->media(),
+            $this->form->image,
+            $this->form->removeImage,
         );
 
         session()->flash('status', __($this->product === null ? 'products.messages.created' : 'products.messages.updated'));
@@ -88,13 +118,18 @@ class Editor extends Component
         $this->redirectRoute('app.products.index');
     }
 
-    public function render(ProductTdsStore $tds): View
+    public function render(ProductFileStore $files, ProductImageStore $images): View
     {
-        $path = $this->product?->tds_path;
+        $current = [];
 
-        return view('livewire.products.editor', [
-            'currentTds' => $path === null ? null : $tds->url($path),
-        ])->layout('components.dashboard.layout', [
+        foreach (Product::MEDIA as $kind) {
+            $path = $this->product?->{"{$kind}_path"};
+            $current[$kind] = $path === null ? null : $files->url($path);
+        }
+
+        $image = $this->product?->image_path;
+
+        return view('livewire.products.editor', ['current' => $current, 'currentImage' => $image === null ? null : $images->url($image)])->layout('components.dashboard.layout', [
             'title' => __($this->product === null ? 'products.create_title' : 'products.edit_title'),
         ]);
     }

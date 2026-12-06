@@ -83,7 +83,7 @@ class LandingContent
     /**
      * One process with its category, steps, products, and the other processes of that category.
      *
-     * @return array{slug: string, name: string, description: string, video: array{type: 'embed'|'file', src: string}|null, category: array{slug: string, name: string}, steps: list<array{name: string, animation: string|null, description: string, products: list<array{slug: string, name: string, description: string|null, brochure_url: string|null, video_url: string|null, price: string|null, tds_url: string|null, links: list<array{label: string, url: string}>}>}>, products: int, others: list<array{slug: string, name: string, description: string}>}|null
+     * @return array{slug: string, name: string, description: string, video: array{type: 'embed'|'file', src: string}|null, category: array{slug: string, name: string}, steps: list<array{name: string, animation: string|null, description: string, products: list<array{slug: string, name: string, description: string|null, image: string|null, documents: array<string, array{type: 'file'|'link', url: string}|null>, video: array{type: 'embed'|'file', src: string}|null, price: string|null, links: list<array{label: string, url: string}>}>}>, products: int, others: list<array{slug: string, name: string, description: string}>}|null
      */
     public function process(string $slug): ?array
     {

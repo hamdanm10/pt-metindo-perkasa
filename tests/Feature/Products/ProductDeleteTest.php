@@ -21,8 +21,11 @@ class ProductDeleteTest extends TestCase
     public function test_admin_deletes_a_product_and_the_files(): void
     {
         Storage::fake('public');
-        Storage::disk('public')->put('tds/a.pdf', 'x');
-        $product = Product::factory()->create(['tds_path' => 'tds/a.pdf']);
+        Storage::disk('public')->put('products/tds/a.pdf', 'x');
+        Storage::disk('public')->put('products/msds/b.pdf', 'x');
+        Storage::disk('public')->put('products/video/c.mp4', 'x');
+        Storage::disk('public')->put('products/images/d.webp', 'x');
+        $product = Product::factory()->create(['tds_path' => 'products/tds/a.pdf', 'msds_path' => 'products/msds/b.pdf', 'video_path' => 'products/video/c.mp4', 'image_path' => 'products/images/d.webp']);
 
         Livewire::actingAs(User::factory()->admin()->create())
             ->test(Index::class)
@@ -30,7 +33,10 @@ class ProductDeleteTest extends TestCase
             ->assertSee(__('products.messages.deleted'));
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
-        Storage::disk('public')->assertMissing('tds/a.pdf');
+        Storage::disk('public')->assertMissing('products/tds/a.pdf');
+        Storage::disk('public')->assertMissing('products/msds/b.pdf');
+        Storage::disk('public')->assertMissing('products/video/c.mp4');
+        Storage::disk('public')->assertMissing('products/images/d.webp');
     }
 
     public function test_staff_cannot_delete_a_product(): void

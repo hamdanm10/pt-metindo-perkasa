@@ -73,10 +73,11 @@
                                                     $detail = [
                                                         'name' => $product['name'],
                                                         'usage' => $product['description'] ?? __('pages.process.usage_text', ['name' => $product['name'], 'step' => mb_strtolower($step['name'])]),
-                                                        'brochure' => $product['brochure_url'],
-                                                        'video' => $product['video_url'],
+                                                        'slug' => $product['slug'],
+                                                        'image' => $product['image'],
+                                                        'documents' => $product['documents'],
+                                                        'video' => $product['video'],
                                                         'price' => $product['price'],
-                                                        'tds' => $product['tds_url'],
                                                         'links' => $product['links'],
                                                     ];
                                                 @endphp
@@ -164,19 +165,47 @@
         </dialog>
     @endif
 
-    <dialog data-material-dialog data-open-label="{{ __('pages.process.open') }}" data-request-label="{{ __('pages.process.request') }}" data-contact-url="{{ route('landing.contact') }}" aria-labelledby="material-title" class="m-auto w-[min(32rem,calc(100vw-2rem))] max-w-none rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
-        <div class="flex items-start justify-between gap-4 border-b border-ink/15 p-5">
+    <dialog data-material-dialog data-open-label="{{ __('pages.process.open') }}" data-download-label="{{ __('pages.process.download') }}" data-request-label="{{ __('pages.process.request') }}" data-contact-url="{{ route('landing.contact') }}" aria-labelledby="material-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(64rem,calc(100vw-2rem))] max-w-none overflow-y-auto rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+        <div class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-ink/15 bg-white p-5 sm:px-8 sm:py-6">
             <div>
                 <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('pages.process.material_detail') }}</p>
-                <h2 id="material-title" data-material-name class="mt-1 text-xl font-black" lang="en" dir="ltr"></h2>
+                <h2 id="material-title" data-material-name class="mt-1 text-[clamp(1.5rem,2.4vw,2.25rem)] font-black leading-tight" lang="en" dir="ltr"></h2>
             </div>
             <button type="button" data-dialog-close class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-brand-600">{{ __('pages.process.close') }}</button>
         </div>
-        <dl class="divide-y divide-ink/10 p-5">
-            <div class="py-3"><dt class="text-xs font-extrabold uppercase text-ink/60">{{ __('pages.process.usage') }}</dt><dd data-material-usage class="mt-1 whitespace-pre-line"></dd></div>
-            @foreach (['brochure', 'video', 'ecommerce', 'tds', 'price'] as $field)
-                <div class="py-3"><dt class="text-xs font-extrabold uppercase text-ink/60">{{ __("pages.process.{$field}") }}</dt><dd data-material-{{ $field }} class="mt-1 text-ink/60">–</dd></div>
-            @endforeach
-        </dl>
+        <div data-material-body class="grid gap-6 p-5 sm:p-8 lg:data-[media]:grid-cols-[1.1fr_1fr] lg:data-[media]:gap-8">
+            <div data-material-media class="min-w-0 space-y-5" hidden>
+                <figure data-material-image-wrap hidden class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-lavender p-4">
+                    <img data-material-image src="" alt="" class="max-h-full max-w-full object-contain">
+                </figure>
+                <div data-material-video-wrap hidden>
+                    <p class="text-xs font-extrabold uppercase text-ink/60">{{ __('pages.process.video') }}</p>
+                    <div data-material-video class="mt-2 aspect-video overflow-hidden rounded-lg bg-ink"></div>
+                </div>
+            </div>
+
+            <div class="min-w-0 space-y-6">
+                <div>
+                    <p class="text-xs font-extrabold uppercase text-ink/60">{{ __('pages.process.usage') }}</p>
+                    <p data-material-usage class="mt-1 whitespace-pre-line leading-relaxed"></p>
+                </div>
+                <div>
+                    <p class="text-xs font-extrabold uppercase text-ink/60">{{ __('pages.process.documents') }}</p>
+                    <ul class="mt-2 divide-y divide-ink/10 rounded-lg border border-ink/15">
+                        @foreach (\App\Models\Product::DOCUMENTS as $kind)
+                            <li data-material-doc="{{ $kind }}" class="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                                <span class="font-bold">{{ __("pages.process.{$kind}") }}</span>
+                                <span data-material-doc-action class="text-sm"></span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                <dl class="grid gap-5 sm:grid-cols-2">
+                    @foreach (['ecommerce', 'price'] as $field)
+                        <div><dt class="text-xs font-extrabold uppercase text-ink/60">{{ __("pages.process.{$field}") }}</dt><dd data-material-{{ $field }} class="mt-1 text-ink/60">–</dd></div>
+                    @endforeach
+                </dl>
+            </div>
+        </div>
     </dialog>
 @endsection

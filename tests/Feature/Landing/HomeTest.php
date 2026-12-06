@@ -441,17 +441,15 @@ class HomeTest extends TestCase
         $this->assertStringNotContainsString('bg-lavender', $hero);
         $this->assertStringNotContainsString('images/brand/logo.svg', $hero);
 
-        // Every part the animation looks up must exist in the artwork.
-        $script = (string) file_get_contents(resource_path('js/landing/motion/professor.js'));
-        preg_match_all("/'([a-z]+(?:-[a-z0-9]+)*)'/", (string) preg_replace('/^\s*(import|\/\/|\*|\/\*).*$/m', '', $script), $found);
-        $required = ['carriage', 'rope', 'rack', 'plated', 'lever', 'clipboard', 'arm-left-edge', 'arm-left-sleeve', 'arm-left-cuff', 'hand-left', 'arm-right-edge', 'arm-right-sleeve', 'arm-right-cuff', 'hand-right', 'head', 'eye-left', 'eye-right', 'pupil-left', 'pupil-right', 'needle', 'light-a', 'light-b', 'light-c', 'lamp-left', 'lamp-right', 'dial-left', 'dial-right', 'current-1', 'current-2', 'bubbles-1', 'bubbles-2'];
+        // The canvas plays the dotLottie file; there is no poster image behind it (the canvas is transparent).
+        $this->assertStringNotContainsString('<img', substr($hero, (int) strpos($hero, 'data-professor-scene'), (int) strpos($hero, '</canvas>') - (int) strpos($hero, 'data-professor-scene')));
+        $this->assertStringContainsString('data-professor-canvas', $hero);
+        $this->assertStringContainsString('animations/professor.lottie', $hero);
+        $this->assertFileExists(public_path('animations/professor.lottie'));
 
-        foreach ($required as $name) {
-            $this->assertStringContainsString('data-part="'.$name.'"', $hero, $name);
-            $this->assertContains($name, $found[1], $name);
-        }
-
-        $this->assertStringContainsString('data-part="spark"', $hero);
+        // A dotLottie file is a zip archive, and it is not too heavy for the hero.
+        $this->assertSame('PK', substr((string) file_get_contents(public_path('animations/professor.lottie'), false, null, 0, 2), 0, 2));
+        $this->assertLessThan(150 * 1024, filesize(public_path('animations/professor.lottie')));
     }
 
     public function test_the_home_page_has_no_scrolling_type_bands(): void
