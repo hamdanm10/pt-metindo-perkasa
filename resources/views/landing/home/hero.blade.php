@@ -19,7 +19,7 @@
             <x-landing.professor-scene class="size-full" />
             @if ($professorMessages !== [])
                 {{-- What the professor says, beside his head. The bubble fits the line it shows (up to 40% of the panel); motion/professor-bubble.js shows the lines in turn and resizes it, otherwise only the first shows. --}}
-                <div data-professor-bubble class="absolute bottom-[62%] start-[58%] w-max max-w-[40%] origin-bottom-left rounded-[1.25em] bg-white px-[1em] py-[0.75em] text-[clamp(0.75rem,3.3cqi,1.3rem)] font-bold leading-snug text-ink shadow-[0_0.6em_1.6em_-0.6em_rgb(0_0_0/0.45)] rtl:origin-bottom-right">
+                <div data-professor-bubble class="absolute bottom-[64%] start-[62%] w-max max-w-[36%] origin-bottom-left rounded-[1.25em] bg-white px-[1em] py-[0.75em] text-[clamp(0.75rem,3.3cqi,1.3rem)] font-bold leading-snug text-ink shadow-[0_0.6em_1.6em_-0.6em_rgb(0_0_0/0.45)] rtl:origin-bottom-right">
                     <p>
                         @foreach ($professorMessages as $message)
                             <span data-bubble-message @class(['block', 'hidden' => ! $loop->first])>{{ $message }}</span>
