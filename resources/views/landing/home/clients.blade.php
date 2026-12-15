@@ -12,7 +12,7 @@
         <div class="container-site section-y">
             <h2 data-anim="heading" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase">{{ __('home.clients.eyebrow') }}</h2>
 
-            <div class="mt-[2.8vw] text-[clamp(3rem,9vw,11rem)] font-black uppercase leading-[0.9] tracking-tight">
+            <div class="mt-[2.8vw] text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight">
                 {{-- "Our", the word of the current slide (clients or partners, it slides and its width follows), and the trailing word. --}}
                 <div class="flex flex-wrap items-baseline gap-x-[0.25em]">
                     @if (__('home.clients.lead') !== '')

@@ -11,7 +11,7 @@
     {{-- Opening: the headline, the intro, and a jump link to each service. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.services.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.services.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
                 <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.services.intro') }}</p>
                 <nav data-anim="hero-item" aria-label="{{ __('pages.services.jump') }}">
@@ -36,7 +36,7 @@
         <section id="service-{{ $slug }}" class="scroll-mt-[calc(var(--header-h)+1rem)] overflow-x-clip {{ $loop->odd ? 'bg-lavender' : 'bg-white' }} text-ink">
             <div class="container-site section-y grid items-center gap-10 lg:grid-cols-2 lg:gap-[5vw]">
                 <div class="relative {{ $loop->even ? 'lg:order-2' : '' }}">
-                    <span class="pointer-events-none absolute -top-[3vw] end-0 select-none text-[clamp(7rem,17vw,21rem)] font-black leading-none text-ink/[0.05] max-lg:-top-6" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <span class="pointer-events-none absolute -top-[3vw] end-0 select-none text-[clamp(5.95rem,14.45vw,17.85rem)] font-black leading-none text-ink/[0.05] max-lg:-top-6" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                     <div class="relative">
                         <p data-anim="heading" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-600">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ $total }}</p>
                         <h2 data-anim="grow" class="mt-[1.2vw] text-balance text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight max-lg:mt-3">{{ $service['title'] }}</h2>

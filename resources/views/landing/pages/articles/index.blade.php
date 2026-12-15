@@ -26,7 +26,7 @@
     {{-- Opening: the headline, the intro, and the filter. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.articles.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.articles.title') }}</h1>
             <p data-anim="hero-item" class="mt-[3vw] max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85 max-lg:mt-8">{{ __('pages.articles.intro') }}</p>
 
             {{-- Toolbar: the type filter on one side, the search on the other (the search comes first on a phone). --}}

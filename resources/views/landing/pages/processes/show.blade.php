@@ -11,7 +11,7 @@
 
     {{-- Opening: breadcrumb, the category name, its text, and how many processes it holds. --}}
     <section class="relative overflow-hidden bg-ink text-white" style="--focus-ring: #ffffff">
-        <span class="pointer-events-none absolute -bottom-[0.18em] end-[2vw] select-none text-[clamp(10rem,32vw,36rem)] font-black leading-none text-white/[0.04]" aria-hidden="true">{{ $number }}</span>
+        <span class="pointer-events-none absolute -bottom-[0.18em] end-[2vw] select-none text-[clamp(8.5rem,27.2vw,30.6rem)] font-black leading-none text-white/[0.04]" aria-hidden="true">{{ $number }}</span>
         <div class="container-site relative pb-[clamp(3rem,6.67vw,8rem)] pt-10 sm:pt-14 lg:pt-20">
             <nav aria-label="{{ __('pages.processes.title') }}" class="mb-6 flex flex-wrap items-center gap-x-2 text-white">
                 <a href="{{ route('landing.processes.index') }}" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ __('landing.nav.processes') }}</a>
@@ -19,11 +19,11 @@
                 <span aria-current="page" lang="en" dir="ltr">{{ $category['name'] }}</span>
             </nav>
             <p data-anim="hero-item" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-300">{{ __('pages.processes.position', ['number' => $number, 'total' => $total]) }}</p>
-            <h1 data-anim="hero-title" class="mt-3 max-w-[12em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight" lang="en" dir="ltr">{{ $category['name'] }}</h1>
+            <h1 data-anim="hero-title" class="mt-3 max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight" lang="en" dir="ltr">{{ $category['name'] }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
                 <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ $category['description'] }}</p>
                 <p data-anim="hero-item" class="flex items-end gap-[1vw] max-lg:gap-3">
-                    <span class="text-[clamp(3.5rem,7vw,9rem)] font-black leading-[0.85] text-brand-300">{{ count($processes) }}</span>
+                    <span class="text-[clamp(2.98rem,5.95vw,7.65rem)] font-black leading-[0.85] text-brand-300">{{ count($processes) }}</span>
                     <span class="pb-[0.4vw] text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase max-lg:pb-1">{{ __('pages.processes.list') }}</span>
                 </p>
             </div>

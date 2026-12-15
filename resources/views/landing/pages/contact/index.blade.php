@@ -13,7 +13,7 @@
     <section class="relative overflow-hidden bg-ink text-white" style="--focus-ring: #ffffff">
         <span class="pointer-events-none absolute -end-[10vw] -top-[14vw] size-[44vw] rounded-full bg-brand-600/25 blur-3xl" aria-hidden="true"></span>
         <div class="container-site relative pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.contact.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.contact.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
                 <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.contact.intro') }}</p>
                 @if (isset($contact['email']) || isset($contact['hours']))
@@ -52,7 +52,7 @@
                             <span class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1.5 {{ $accent['bar'] }}" aria-hidden="true"></span>
                             <span class="pointer-events-none absolute -end-16 -top-16 -z-10 size-56 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150 {{ $accent['glow'] }}" aria-hidden="true"></span>
                             <span class="pointer-events-none absolute inset-0 -z-10 translate-y-full bg-brand-600 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-within:translate-y-0" aria-hidden="true"></span>
-                            <span class="pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 select-none text-[clamp(8rem,13vw,17rem)] font-black leading-none text-transparent transition-[-webkit-text-stroke-color] duration-500 [-webkit-text-stroke:1.5px_rgb(255_255_255/0.16)] group-hover:[-webkit-text-stroke-color:rgb(255_255_255/0.35)]" aria-hidden="true" dir="ltr">{{ sprintf('%02d', $loop->iteration) }}</span>
+                            <span class="pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 select-none text-[clamp(6.8rem,11.05vw,14.45rem)] font-black leading-none text-transparent transition-[-webkit-text-stroke-color] duration-500 [-webkit-text-stroke:1.5px_rgb(255_255_255/0.16)] group-hover:[-webkit-text-stroke-color:rgb(255_255_255/0.35)]" aria-hidden="true" dir="ltr">{{ sprintf('%02d', $loop->iteration) }}</span>
 
                             <p class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-white/70" dir="ltr">{{ sprintf('%02d', $loop->iteration) }} / {{ sprintf('%02d', $loop->count) }}</p>
 
