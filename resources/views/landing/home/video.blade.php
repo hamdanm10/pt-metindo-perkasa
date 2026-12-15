@@ -11,12 +11,9 @@
                     {{ __('home.video.text') }}
                 </p>
 
-                {{-- Decorative chips in the style of the About headline graphics. --}}
-                <div class="mt-10 grid max-w-xl grid-cols-[1fr_1fr_auto] grid-rows-[repeat(2,var(--chip-h))] gap-3" style="--chip-h: clamp(2.5rem,3.6vw,4.5rem)" aria-hidden="true">
-                    <x-landing.chip kind="bands" class="col-span-2 size-full" />
-                    <x-landing.chip kind="rings" class="row-span-2 h-full w-[calc(var(--chip-h)*2_+_0.75rem)]" />
-                    <x-landing.chip kind="chart" class="size-full" />
-                    <x-landing.chip kind="hexagons" class="size-full" />
+                {{-- Decorative plating scene, free-standing: no box behind it. --}}
+                <div class="mt-10 max-w-xl" aria-hidden="true">
+                    <x-landing.plating-scene class="h-auto w-full" />
                 </div>
             </div>
 

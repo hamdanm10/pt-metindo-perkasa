@@ -11,12 +11,12 @@ const hoverArt = () => {
 
     all('[data-about-art]').forEach((art) => {
         const chart = art.querySelector('[data-art-chart]');
-        const bands = art.querySelector('[data-art-bar]');
+        const bands = art.querySelectorAll('[data-art-bar]');
         const hexes = art.querySelector('[data-art-hex]');
 
         /** The area under the line has its two bottom corners at `edge`; at 92 it sits below the line, at 0 above it. */
         const flip = { edge: 92 };
-        const draw = () => chart?.setAttribute('d', `M0 ${flip.edge}V84L85 62H250L340 30H420L481 8V${flip.edge}Z`);
+        const draw = () => chart?.setAttribute('d', `M0 ${flip.edge}V80C110 80 150 52 240 52S380 14 481 10V${flip.edge}Z`);
         const hexList = hexes ? Array.from(hexes.children) : [];
 
         const to = (open) => {
@@ -27,13 +27,13 @@ const hoverArt = () => {
                 gsap.to(flip, { edge: open ? 0 : 92, duration, ease, onUpdate: draw, overwrite: true });
             }
 
-            if (bands) {
+            if (bands.length > 0) {
                 gsap.to(bands, { x: open ? 290 : 0, duration: open ? 1.2 : 0.9, ease, overwrite: true });
             }
 
             if (hexes) {
                 gsap.to(hexes, { x: open ? -64 : 0, duration, ease, overwrite: true });
-                gsap.to(hexList, { rotation: open ? -7 : 0, transformOrigin: '50% 50%', duration, ease, overwrite: 'auto' });
+                gsap.to(hexList, { rotation: (index) => (open ? (index % 2 === 0 ? -7 : 7) : 0), transformOrigin: '50% 50%', duration, ease, overwrite: 'auto' });
             }
         };
 

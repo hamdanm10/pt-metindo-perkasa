@@ -14,6 +14,9 @@
     --color-muted: #545d61;
     --color-accent-blue: #1f4fb5;
     --color-accent-indigo: #6d5bd0;
+    --color-plating-gold: #f2b53a;
+    --color-plating-silver: #d3d6ee;
+    --color-plating-copper: #d9895a;
 
     --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
