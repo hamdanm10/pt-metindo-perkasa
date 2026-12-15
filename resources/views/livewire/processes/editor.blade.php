@@ -100,7 +100,7 @@
                                     @endforeach
                                 </x-dashboard.select>
                             </div>
-                            <div class="flex h-24 w-32 shrink-0 items-center justify-center rounded-lg bg-lavender" wire:key="step-{{ $index }}-preview-{{ $step['animation'] }}">
+                            <div class="flex aspect-[4/3] w-44 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-lavender" wire:key="step-{{ $index }}-preview-{{ $step['animation'] }}">
                                 @if ($step['animation'] !== '')
                                     <x-process.step-animation :name="$step['animation']" class="size-full" />
                                     <span class="sr-only">{{ __('processes.animations.preview') }}</span>

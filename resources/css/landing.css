@@ -1007,3 +1007,8 @@ html[dir='rtl'] .field__control::after {
         }
     }
 }
+
+/* A modal dialog owns the wheel: the page behind it does not scroll. */
+html:has(dialog[open]:modal) {
+    overflow: hidden;
+}

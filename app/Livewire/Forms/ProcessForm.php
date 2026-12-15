@@ -24,7 +24,7 @@ use Livewire\Form;
  */
 class ProcessForm extends Form
 {
-    public const MAX_STEPS = 30;
+    public const MAX_STEPS = 50;
 
     public const MAX_PRODUCTS = 30;
 
@@ -156,8 +156,8 @@ class ProcessForm extends Form
             }],
             'steps' => ['array', 'max:'.self::MAX_STEPS],
             'steps.*.name' => ['required', 'string', 'max:255'],
-            'steps.*.animation' => ['nullable', Rule::enum(StepAnimation::class)],
             'steps.*.descriptions.*' => ['nullable', 'string', 'max:1000'],
+            'steps.*.animation' => ['nullable', Rule::enum(StepAnimation::class)],
             'steps.*.products' => ['array', 'max:'.self::MAX_PRODUCTS],
             'steps.*.products.*' => ['integer', 'distinct', Rule::exists('products', 'id')],
         ];
@@ -184,8 +184,8 @@ class ProcessForm extends Form
             'descriptions' => __('processes.fields.languages'),
             'steps' => __('processes.fields.steps'),
             'steps.*.name' => __('processes.fields.step_name'),
-            'steps.*.animation' => __('processes.fields.step_animation'),
             'steps.*.descriptions.*' => __('processes.fields.step_description'),
+            'steps.*.animation' => __('processes.fields.step_animation'),
             'steps.*.products' => __('processes.fields.step_products'),
             'steps.*.products.*' => __('processes.fields.step_products'),
         ];

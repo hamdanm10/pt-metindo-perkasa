@@ -16,3 +16,4 @@ import './landing/article-views.js';
 import './landing/contact-form.js';
 import './landing/number-picker.js';
 import './landing/ecommerce-dialog.js';
+import './landing/step-animation.js';

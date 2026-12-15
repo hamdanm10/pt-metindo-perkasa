@@ -48,22 +48,22 @@ class ProcessCatalogTest extends TestCase
     {
         $this->withoutVite();
         $data = $this->catalog();
-        $data['process']->steps()->firstOrFail()->update(['animation' => 'degreasing']);
+        $data['process']->steps()->firstOrFail()->update(['animation' => 'soak_clean']);
         $data['process']->steps()->create(['name' => 'Plain', 'position' => 1]);
         app(LandingProcesses::class)->flush();
 
         $response = $this->get('/en/process/custom-flow')->assertOk();
 
-        $response->assertSee('data-step-animation="degreasing"', false);
-        // Only the diagram dialog has the cartoons, and none for the step without an animation.
+        $response->assertSee('data-step-animation="soak_clean"', false);
+        // Only the diagram dialog has the drawings, and none for the step without an animation.
         $this->assertSame(1, substr_count((string) $response->getContent(), 'data-step-animation='));
     }
 
-    public function test_the_step_list_has_scroll_hooks_and_no_cartoon(): void
+    public function test_the_step_list_has_scroll_hooks_and_no_drawing(): void
     {
         $this->withoutVite();
         $data = $this->catalog();
-        $data['process']->steps()->firstOrFail()->update(['animation' => 'degreasing']);
+        $data['process']->steps()->firstOrFail()->update(['animation' => 'soak_clean']);
         app(LandingProcesses::class)->flush();
 
         $html = (string) $this->get('/en/process/custom-flow')->assertOk()->getContent();

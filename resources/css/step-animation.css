@@ -1,106 +1,1022 @@
-/* Cartoon animations of the process steps (components/process/step-animation.blade.php). Shared by the landing diagram and the dashboard preview. */
-.step-anim * {
+/*
+ * Animations of the plating-line stations (components/process/step-animation.blade.php). Shared by the landing diagram and the dashboard preview.
+ *
+ * Every scene runs one 6 s loop (--d): the part waits, goes down into the bath, the bath does its work, and the part comes out changed.
+ * The resting state written in the markup is the finished picture, so it is also what shows when the visitor prefers reduced motion.
+ * Only transform, opacity, stroke and fill change, so the browser can run it without re-laying out the page.
+ */
+.sa {
+    --d: 6s;
+    display: block;
+    overflow: hidden;
+}
+
+.sa :is([class^='sa-'], [class*=' sa-']) {
     transform-box: fill-box;
     transform-origin: center;
 }
 
-.sa-drop {
-    animation: sa-fall 1.1s ease-in infinite;
+/* The part and its rope: 58 units down into the bath and back. */
+.sa-hang {
+    transform: translateY(58px);
+    animation: sa-lower var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
 }
 
-.sa-drop:nth-of-type(2n) {
-    animation-delay: 0.35s;
+.sa-rope {
+    transform: scaleY(3.9);
+    transform-origin: 50% 0;
+    animation: sa-rope var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
 }
 
-.sa-drop:nth-of-type(3n) {
-    animation-delay: 0.7s;
+.sa-hover {
+    transform: translateY(6px);
+    animation-name: sa-hover;
 }
 
-.sa-bubble {
-    animation: sa-rise 1.6s ease-in infinite;
+.sa-hover ~ .sa-rope,
+.sa-drag-out .sa-rope {
+    transform: scaleY(1.3);
+    animation-name: sa-rope-hover;
 }
 
-.sa-bubble:nth-of-type(2n) {
-    animation-delay: 0.5s;
+@keyframes sa-lower {
+    0%,
+    8% {
+        transform: translateY(0);
+    }
+    30%,
+    70% {
+        transform: translateY(58px);
+    }
+    92%,
+    100% {
+        transform: translateY(0);
+    }
 }
 
-.sa-bubble:nth-of-type(3n) {
-    animation-delay: 1s;
+@keyframes sa-rope {
+    0%,
+    8% {
+        transform: scaleY(1);
+    }
+    30%,
+    70% {
+        transform: scaleY(3.9);
+    }
+    92%,
+    100% {
+        transform: scaleY(1);
+    }
 }
 
-.sa-dip {
-    animation: sa-dip 2.4s ease-in-out infinite;
+@keyframes sa-hover {
+    0%,
+    4% {
+        transform: translateY(58px);
+    }
+    24%,
+    80% {
+        transform: translateY(6px);
+    }
+    100% {
+        transform: translateY(58px);
+    }
 }
 
-.sa-wave {
-    animation: sa-wave 1.4s ease-in-out infinite;
+@keyframes sa-rope-hover {
+    0%,
+    4% {
+        transform: scaleY(3.9);
+    }
+    24%,
+    80% {
+        transform: scaleY(1.3);
+    }
+    100% {
+        transform: scaleY(3.9);
+    }
 }
 
-.sa-wave:nth-of-type(2n) {
-    animation-delay: 0.4s;
+/* What happens while the part is in the bath. */
+.sa-fx {
+    animation: sa-fx var(--d) linear infinite;
+}
+
+@keyframes sa-fx {
+    0%,
+    26% {
+        opacity: 0;
+    }
+    34%,
+    66% {
+        opacity: 1;
+    }
+    74%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.sa-reveal {
+    animation: sa-reveal var(--d) ease-in-out infinite;
+}
+
+.sa-fade {
+    opacity: 0;
+    animation: sa-fade var(--d) ease-in-out infinite;
+}
+
+@keyframes sa-reveal {
+    0%,
+    34% {
+        opacity: 0;
+    }
+    68%,
+    94% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes sa-fade {
+    0%,
+    34% {
+        opacity: 1;
+    }
+    68%,
+    94% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* The shine that sweeps over the part as it comes out, and the sparkles after it. */
+.sa-sweep {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation: sa-sweep var(--d) ease-in-out infinite;
+}
+
+.sa-sweep-loop {
+    animation-duration: 3s;
+}
+
+@keyframes sa-sweep {
+    0%,
+    74% {
+        transform: skewX(-18deg) translateX(0);
+    }
+    92%,
+    100% {
+        transform: skewX(-18deg) translateX(66px);
+    }
+}
+
+.sa-finish,
+.sa-check {
+    opacity: 0;
+    animation: sa-finish var(--d) ease-out infinite;
+}
+
+.sa-check {
+    opacity: 1;
+}
+
+@keyframes sa-finish {
+    0%,
+    72% {
+        opacity: 0;
+    }
+    82%,
+    92% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
 }
 
 .sa-spark {
-    animation: sa-spark 0.7s steps(2, end) infinite;
+    animation: sa-twinkle 1.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.35s);
 }
 
-.sa-glow {
-    animation: sa-glow 1.8s ease-in-out infinite;
+@keyframes sa-twinkle {
+    0%,
+    100% {
+        transform: scale(0.3) rotate(0deg);
+        opacity: 0.25;
+    }
+    50% {
+        transform: scale(1) rotate(45deg);
+        opacity: 1;
+    }
 }
 
-.sa-scan {
-    animation: sa-scan 2.2s ease-in-out infinite;
-}
-
-.sa-shine {
-    animation: sa-shine 2.2s ease-in-out infinite;
-}
-
-@keyframes sa-fall {
-    0% { transform: translateY(-14px); opacity: 0; }
-    20% { opacity: 1; }
-    100% { transform: translateY(18px); opacity: 0; }
+/* Bubbles, drops and ripples. */
+.sa-b {
+    animation: sa-rise 2.2s ease-in infinite;
+    animation-delay: calc(var(--i, 0) * -0.37s);
 }
 
 @keyframes sa-rise {
-    0% { transform: translateY(8px) scale(0.6); opacity: 0; }
-    30% { opacity: 1; }
-    100% { transform: translateY(-22px) scale(1); opacity: 0; }
+    0% {
+        transform: translateY(6px) scale(0.5);
+        opacity: 0;
+    }
+    18% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-30px) scale(1.1);
+        opacity: 0;
+    }
 }
 
-@keyframes sa-dip {
-    0%, 100% { transform: translateY(-16px); }
-    50% { transform: translateY(8px); }
+.sa-oil {
+    animation: sa-float 3s ease-in infinite;
+    animation-delay: calc(var(--i, 0) * -0.7s);
+}
+
+@keyframes sa-float {
+    0% {
+        transform: translateY(4px) scale(0.6);
+        opacity: 0;
+    }
+    20% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(-22px) scale(1.2);
+        opacity: 0;
+    }
+}
+
+.sa-film {
+    animation: sa-reveal var(--d) ease-in-out infinite;
+}
+
+.sa-flake {
+    animation: sa-flake 2.6s ease-in infinite;
+    animation-delay: calc(var(--i, 0) * -0.6s);
+}
+
+@keyframes sa-flake {
+    0% {
+        transform: translateY(-4px) rotate(0deg);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(26px) rotate(160deg);
+        opacity: 0;
+    }
+}
+
+.sa-ripple {
+    animation: sa-ring 2s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.5s);
+}
+
+@keyframes sa-ring {
+    0% {
+        transform: scale(0.3);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+.sa-wave {
+    animation: sa-wave 2.4s linear infinite;
 }
 
 @keyframes sa-wave {
-    0% { transform: translateY(6px); opacity: 0; }
-    50% { opacity: 1; }
-    100% { transform: translateY(-10px); opacity: 0; }
+    to {
+        transform: translateX(-40px);
+    }
 }
 
-@keyframes sa-spark {
-    0% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0.2; transform: scale(0.6); }
+.sa-flow {
+    stroke-dasharray: 4 9;
+    animation: sa-dash 0.7s linear infinite;
+}
+
+.sa-spray {
+    stroke-dasharray: 5 7;
+    animation-duration: 0.45s;
+    animation-delay: calc(var(--i, 0) * -0.09s);
+}
+
+@keyframes sa-dash {
+    to {
+        stroke-dashoffset: -13;
+    }
+}
+
+.sa-air {
+    stroke-dasharray: 10 14;
+    animation-duration: 0.6s;
+    animation-delay: calc(var(--i, 0) * -0.13s);
+}
+
+.sa-steam {
+    animation: sa-steam 2.8s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.7s);
+}
+
+@keyframes sa-steam {
+    0% {
+        transform: translateY(10px) scaleY(0.6);
+        opacity: 0;
+    }
+    30% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(-14px) scaleY(1.1);
+        opacity: 0;
+    }
+}
+
+/* Plating: ions travel to the part, the metal grows on it, and the current marches between the plates. */
+.sa-ion {
+    animation: sa-ion 2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.33s);
+}
+
+@keyframes sa-ion {
+    0% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    15%,
+    85% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(var(--dx, 30px));
+        opacity: 0;
+    }
+}
+
+.sa-grow {
+    stroke-width: var(--w, 3px);
+    animation: sa-grow var(--d) ease-in-out infinite;
+}
+
+@keyframes sa-grow {
+    0%,
+    32% {
+        stroke-width: 0;
+        fill-opacity: 0;
+        stroke-opacity: 0;
+    }
+    70%,
+    94% {
+        stroke-width: var(--w, 3px);
+        fill-opacity: 1;
+        stroke-opacity: 1;
+    }
+    100% {
+        stroke-width: 0;
+        fill-opacity: 0;
+        stroke-opacity: 0;
+    }
+}
+
+.sa-layer {
+    animation: sa-layer var(--d) ease-in-out infinite;
+    transform-origin: 50% 100%;
+}
+
+@keyframes sa-layer {
+    0%,
+    6% {
+        transform: scaleY(1);
+    }
+    20%,
+    30% {
+        transform: scaleY(0.02);
+    }
+    68%,
+    100% {
+        transform: scaleY(1);
+    }
+}
+
+.sa-drop-in {
+    animation: sa-drop-in 1.4s ease-in infinite;
+    animation-delay: calc(var(--i, 0) * -0.35s);
+}
+
+@keyframes sa-drop-in {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(8px);
+        opacity: 0;
+    }
+}
+
+/* Catalyst and crystal dots, and the activation glow. */
+.sa-dot {
+    animation: sa-dot var(--d) ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.08s);
+}
+
+@keyframes sa-dot {
+    0%,
+    34% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    46% {
+        transform: scale(1.3);
+        opacity: 1;
+    }
+    52%,
+    94% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+.sa-glow {
+    animation: sa-glow 1.2s ease-in-out infinite;
 }
 
 @keyframes sa-glow {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
+    0%,
+    100% {
+        transform: scale(0.92);
+        opacity: 0.2;
+    }
+    50% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
 }
 
-@keyframes sa-scan {
-    0%, 100% { transform: translateX(-26px); }
-    50% { transform: translateX(26px); }
+/* Ultrasonic waves and cavitation. */
+.sa-wavefront {
+    animation: sa-wavefront 1.8s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.6s);
+    transform-origin: 50% 100%;
 }
 
-@keyframes sa-shine {
-    0%, 60%, 100% { opacity: 0; }
-    75% { opacity: 1; }
+@keyframes sa-wavefront {
+    0% {
+        transform: translateY(6px) scale(0.5);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(-26px) scale(1.15);
+        opacity: 0;
+    }
+}
+
+.sa-cavity {
+    animation: sa-cavity 1.1s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.23s);
+}
+
+@keyframes sa-cavity {
+    0% {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+    40% {
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+.sa-sound {
+    animation: sa-blink 0.8s ease-in-out infinite;
+}
+
+/* Heated baths and the thermometer. */
+.sa-coil {
+    animation: sa-coil 1.6s ease-in-out infinite;
+}
+
+@keyframes sa-coil {
+    0%,
+    100% {
+        stroke: #e8505f;
+        filter: drop-shadow(0 0 1px rgb(232 80 95 / 0.2));
+    }
+    50% {
+        stroke: #ff9a62;
+        filter: drop-shadow(0 0 3px rgb(255 154 98 / 0.9));
+    }
+}
+
+.sa-mercury {
+    transform-origin: 50% 100%;
+    animation: sa-mercury var(--d) ease-in-out infinite;
+}
+
+@keyframes sa-mercury {
+    0%,
+    10% {
+        transform: scaleY(0.35);
+    }
+    36%,
+    90% {
+        transform: scaleY(1);
+    }
+    100% {
+        transform: scaleY(0.35);
+    }
+}
+
+/* Drag-out: the drops that fall from the part. */
+.sa-hang-drop {
+    animation: sa-reveal var(--d) ease-in-out infinite;
+}
+
+.sa-fall {
+    animation: sa-fall 1.1s ease-in infinite;
+    animation-delay: calc(var(--i, 0) * -0.22s);
+}
+
+@keyframes sa-fall {
+    0% {
+        transform: translateY(0) scale(0.6);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+        transform: translateY(2px) scale(1);
+    }
+    100% {
+        transform: translateY(11px) scale(1);
+        opacity: 0;
+    }
+}
+
+.sa-nudge {
+    animation: sa-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes sa-nudge {
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: translateX(-3px);
+    }
+    50% {
+        opacity: 1;
+        transform: translateX(3px);
+    }
+}
+
+/* Passivation, coloring and sealing. */
+.sa-dye {
+    fill: #e8505f;
+    animation: sa-dye 12s linear infinite;
+}
+
+.sa-dye.sa-reveal {
+    animation: sa-dye 12s linear infinite, sa-reveal var(--d) ease-in-out infinite;
+}
+
+@keyframes sa-dye {
+    0%,
+    100% {
+        fill: #e8505f;
+    }
+    33% {
+        fill: #4f46e5;
+    }
+    66% {
+        fill: #f2b53c;
+    }
+}
+
+.sa-pore {
+    transform-origin: 50% 100%;
+    animation: sa-pore var(--d) ease-in-out infinite, sa-dye 12s linear infinite;
+    animation-delay: calc(var(--i, 0) * 0.1s), 0s;
+}
+
+@keyframes sa-pore {
+    0%,
+    30% {
+        transform: scaleY(0);
+    }
+    70%,
+    94% {
+        transform: scaleY(1);
+    }
+    100% {
+        transform: scaleY(0);
+    }
+}
+
+.sa-cap {
+    transform-origin: 50% 0;
+    animation: sa-cap var(--d) ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.1s);
+}
+
+@keyframes sa-cap {
+    0%,
+    30% {
+        transform: scaleY(0);
+        opacity: 0;
+    }
+    70%,
+    94% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scaleY(0);
+        opacity: 0;
+    }
+}
+
+.sa-turn {
+    animation: sa-turn var(--d) ease-in-out infinite;
+}
+
+.sa-turn-dot {
+    animation: sa-turn-dot var(--d) ease-in-out infinite;
+}
+
+@keyframes sa-turn {
+    0%,
+    30% {
+        opacity: 0.4;
+    }
+    70%,
+    94% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 0.4;
+    }
+}
+
+@keyframes sa-turn-dot {
+    0%,
+    30% {
+        fill: #f5a3b8;
+    }
+    70%,
+    94% {
+        fill: #5fd39a;
+    }
+    100% {
+        fill: #f5a3b8;
+    }
+}
+
+/* Spin dryer and drying. */
+.sa-spin {
+    animation: sa-spin var(--t, 1s) linear infinite;
+}
+
+@keyframes sa-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.sa-whirl {
+    animation: sa-blink 0.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.25s);
+}
+
+.sa-spray-drop {
+    animation: sa-spray-drop 1.2s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.1s);
+}
+
+@keyframes sa-spray-drop {
+    0% {
+        transform: translate(0, 0) scale(0.5);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--tx), var(--ty)) scale(1);
+        opacity: 0;
+    }
+}
+
+.sa-sway {
+    transform-box: view-box;
+    transform-origin: 160px 18px;
+    animation: sa-sway 3s ease-in-out infinite;
+}
+
+@keyframes sa-sway {
+    0%,
+    100% {
+        transform: rotate(-2deg);
+    }
+    50% {
+        transform: rotate(2deg);
+    }
+}
+
+.sa-bead {
+    animation: sa-bead 3s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.5s);
+}
+
+@keyframes sa-bead {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    80%,
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* Loading and unloading: the trolley brings the rack, the rack lowers and rises, the parts follow. */
+.sa-trolley-load {
+    animation: sa-trolley-load var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-trolley-unload {
+    animation: sa-trolley-unload var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-rack {
+    transform: translateY(0);
+}
+
+.sa-rack-load {
+    animation: sa-rack-load var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-rack-unload {
+    animation: sa-rack-unload var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-rope-load {
+    animation: sa-rope-load var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-rope-unload {
+    animation: sa-rope-unload var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-rope-load,
+.sa-rope-unload {
+    transform: scaleY(1);
+}
+
+.sa-part-o {
+    animation: sa-part-o var(--d) cubic-bezier(0.55, 0, 0.25, 1) infinite;
+}
+
+.sa-hung-unload {
+    opacity: 0;
+    animation: sa-hung-unload var(--d) linear infinite;
+}
+
+.sa-bench-load {
+    opacity: 0;
+    animation: sa-bench-load var(--d) linear infinite;
+}
+
+.sa-bench-parts:not(.sa-bench-load) {
+    animation: sa-bench-unload var(--d) linear infinite;
+}
+
+@keyframes sa-trolley-load {
+    0% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    4%,
+    64% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    88% {
+        transform: translateX(58px);
+        opacity: 1;
+    }
+    97% {
+        transform: translateX(58px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+}
+
+@keyframes sa-trolley-unload {
+    0% {
+        transform: translateX(58px);
+        opacity: 0;
+    }
+    4% {
+        transform: translateX(58px);
+        opacity: 1;
+    }
+    22%,
+    76% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    92% {
+        transform: translateX(58px);
+        opacity: 1;
+    }
+    97%,
+    100% {
+        transform: translateX(58px);
+        opacity: 0;
+    }
+}
+
+@keyframes sa-rack-load {
+    0%,
+    6% {
+        transform: translateY(0);
+    }
+    26%,
+    36% {
+        transform: translateY(50px);
+    }
+    58%,
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes sa-rack-unload {
+    0%,
+    24% {
+        transform: translateY(0);
+    }
+    44%,
+    52% {
+        transform: translateY(50px);
+    }
+    72%,
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes sa-rope-load {
+    0%,
+    6% {
+        transform: scaleY(1);
+    }
+    26%,
+    36% {
+        transform: scaleY(2.92);
+    }
+    58%,
+    100% {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes sa-rope-unload {
+    0%,
+    24% {
+        transform: scaleY(1);
+    }
+    44%,
+    52% {
+        transform: scaleY(2.92);
+    }
+    72%,
+    100% {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes sa-part-o {
+    0%,
+    6% {
+        transform: translateY(50px);
+    }
+    26%,
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes sa-hung-unload {
+    0%,
+    47% {
+        opacity: 1;
+    }
+    47.5%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes sa-bench-load {
+    0%,
+    26% {
+        opacity: 1;
+    }
+    26.5%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes sa-bench-unload {
+    0%,
+    47% {
+        opacity: 0;
+    }
+    47.5%,
+    94% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Small indicators. */
+.sa-led {
+    animation: sa-blink 1.2s steps(2, jump-none) infinite;
+}
+
+.sa-needle {
+    transform-origin: 0% 100%;
+    animation: sa-needle 3s ease-in-out infinite;
+}
+
+.sa-hand {
+    transform-origin: 50% 100%;
+    animation: sa-spin 6s linear infinite;
+}
+
+@keyframes sa-blink {
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes sa-needle {
+    0%,
+    100% {
+        transform: rotate(-12deg);
+    }
+    50% {
+        transform: rotate(18deg);
+    }
+}
+
+/* Paused while off screen (resources/js/landing/step-animation.js). */
+.sa.is-paused :is(*, ::before, ::after) {
+    animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .step-anim * {
+    .sa,
+    .sa * {
         animation: none !important;
     }
 }
