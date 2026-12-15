@@ -462,55 +462,66 @@ class HomeTest extends TestCase
         }
     }
 
-    public function test_the_only_chips_on_the_home_page_are_in_the_video_section_and_are_hidden_from_assistive_technology(): void
+    public function test_the_plating_scene_is_only_in_the_video_section_and_is_hidden_from_assistive_technology(): void
     {
         $html = (string) $this->get('/en')->getContent();
 
-        preg_match_all('/<svg[^>]*data-chip="[a-z]+"[^>]*>/', $html, $chips);
-        $this->assertCount(4, $chips[0]);
-        foreach ($chips[0] as $chip) {
-            $this->assertStringContainsString('aria-hidden="true"', $chip);
-            $this->assertStringContainsString('focusable="false"', $chip);
-        }
+        preg_match_all('/<svg[^>]*data-plating-scene[^>]*>/', $html, $scenes);
+        $this->assertCount(1, $scenes[0]);
+        $this->assertStringContainsString('aria-hidden="true"', $scenes[0][0]);
+        $this->assertStringContainsString('focusable="false"', $scenes[0][0]);
 
-        // All four sit between the hero and the catalog (the video section), nowhere else.
+        // It sits between the hero and the catalog (the video section), nowhere else.
         $heroEnd = (int) strpos($html, '</section>', (int) strpos($html, '<section data-hero'));
         $catalog = (int) strpos($html, 'id="catalog"');
-        $this->assertSame(4, substr_count(substr($html, $heroEnd, $catalog - $heroEnd), 'data-chip='));
-        $this->assertSame(0, substr_count(substr($html, 0, $heroEnd), 'data-chip='));
-        $this->assertSame(0, substr_count(substr($html, $catalog), 'data-chip='));
+        $this->assertSame(1, substr_count(substr($html, $heroEnd, $catalog - $heroEnd), 'data-plating-scene'));
+        $this->assertSame(0, substr_count(substr($html, 0, $heroEnd), 'data-plating-scene'));
+        $this->assertSame(0, substr_count(substr($html, $catalog), 'data-plating-scene'));
     }
 
-    public function test_every_chip_kind_draws_in_brand_colours_without_text(): void
+    public function test_the_plating_scene_has_no_text_and_no_box_behind_it(): void
     {
-        foreach (['bands', 'chart', 'hexagons', 'pills', 'grid', 'rings', 'stripes'] as $kind) {
-            foreach ([false, true] as $dark) {
-                $svg = Blade::render('<x-landing.chip :kind="$kind" :dark="$dark" class="size-10" />', ['kind' => $kind, 'dark' => $dark]);
+        $svg = Blade::render('<x-landing.plating-scene />');
 
-                $this->assertStringContainsString('data-chip="'.$kind.'"', $svg, $kind);
-                $this->assertStringContainsString('var(--color-', $svg, $kind);
-                $this->assertStringContainsString('preserveAspectRatio="xMidYMid slice"', $svg, $kind);
+        $this->assertStringContainsString('var(--color-plating-gold)', $svg);
+        $this->assertStringContainsString('var(--color-plating-copper)', $svg);
+        $this->assertStringNotContainsString('<text', $svg);
+        $this->assertStringNotContainsString('<image', $svg);
+        $this->assertStringNotContainsString('viewBox="0 0 560 230" fill="#', $svg);
+    }
+
+    public function test_the_about_graphics_are_plating_scenes_that_keep_their_motion_hooks(): void
+    {
+        $hooks = ['bar' => 'data-art-bar', 'chart' => 'data-art-chart', 'hexagons' => 'data-art-hex'];
+
+        foreach ($hooks as $kind => $hook) {
+            foreach ([false, true] as $onBrand) {
+                $svg = Blade::render('<x-landing.about-art :kind="$kind" :on-brand="$onBrand" />', ['kind' => $kind, 'onBrand' => $onBrand]);
+
+                $this->assertStringContainsString('data-about-art', $svg, $kind);
+                $this->assertStringContainsString($hook, $svg, $kind);
+                $this->assertStringContainsString('var(--color-plating-gold)', $svg, $kind);
+                $this->assertStringContainsString('aria-hidden="true"', $svg, $kind);
                 $this->assertStringNotContainsString('<text', $svg, $kind);
-                $this->assertMatchesRegularExpression('/<(path|rect|polygon|circle)\b/', $svg, $kind);
+                $this->assertStringNotContainsString('<polygon', $svg, $kind);
             }
         }
 
-        // The dark chips never draw the ink colour, which would vanish on the ink sections.
-        foreach (['bands', 'pills', 'grid', 'rings'] as $kind) {
-            $svg = Blade::render('<x-landing.chip :kind="$kind" dark />', ['kind' => $kind]);
-            $this->assertStringNotContainsString('var(--color-ink)', $svg, $kind);
-        }
+        // The gears are the children the hover turns: eight of them, each with a real hole (even-odd).
+        $svg = Blade::render('<x-landing.about-art kind="hexagons" />');
+        $this->assertSame(8, substr_count($svg, 'fill-rule="evenodd"'));
     }
 
     public function test_ornament_motion_is_transform_only_and_stops_with_reduced_motion(): void
     {
         $css = (string) file_get_contents(resource_path('css/landing.css'));
         $part = substr($css, (int) strpos($css, '/* Ornaments on the home page'));
+        $part = substr($part, 0, (int) strpos($part, '/* A modal dialog'));
 
         $this->assertStringStartsWith('/* Ornaments on the home page', $part);
         $this->assertStringContainsString('@media (prefers-reduced-motion: no-preference)', $part);
 
-        foreach (['.chip-slide-bands', '.chip-slide-hex', '.chip-slide-stripes', '.chip-pill'] as $selector) {
+        foreach (['.plating-dip', '.plating-wave', '.plating-bubble', '.plating-spark'] as $selector) {
             $this->assertStringContainsString($selector.' {', $part, $selector);
         }
 
