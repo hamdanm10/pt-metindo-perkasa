@@ -6,7 +6,7 @@
     {{-- Opening: a large headline, the intro, and two ways on. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[14em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.about.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[14em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.about.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
                 <p data-anim="hero-item" class="max-w-[38.9vw] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85 max-lg:max-w-2xl">{{ __('pages.about.intro') }}</p>
                 <div data-anim="hero-item" class="flex flex-wrap gap-4">
@@ -46,14 +46,14 @@
     <section class="bg-lavender pb-[clamp(3rem,6.67vw,8rem)] text-white" aria-label="{{ __('pages.about.vision.title') }} / {{ __('pages.about.mission.title') }}">
         <div class="container-site grid gap-[1.5vw] max-lg:gap-5 lg:grid-cols-2">
             <article data-anim="card" class="group flex min-h-[clamp(18rem,26vw,34rem)] flex-col justify-between rounded-lg bg-brand-600 p-[clamp(1.5rem,3.33vw,4rem)] transition-transform duration-700 [transition-timing-function:var(--header-ease)] hover:-translate-y-1" style="--focus-ring: #ffffff">
-                <span class="text-[clamp(3rem,7vw,9rem)] font-black leading-none text-white/25 transition-colors duration-500 group-hover:text-white/45" aria-hidden="true">01</span>
+                <span class="text-[clamp(2.55rem,5.95vw,7.65rem)] font-black leading-none text-white/25 transition-colors duration-500 group-hover:text-white/45" aria-hidden="true">01</span>
                 <div>
                     <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase tracking-tight">{{ __('pages.about.vision.title') }}</h2>
                     <p class="mt-[1vw] max-w-[28em] text-[clamp(1.05rem,1.4vw,1.75rem)] leading-[1.4] max-lg:mt-4">{{ __('pages.about.vision.text') }}</p>
                 </div>
             </article>
             <article data-anim="card" class="group flex min-h-[clamp(18rem,26vw,34rem)] flex-col justify-between rounded-lg bg-ink p-[clamp(1.5rem,3.33vw,4rem)] transition-transform duration-700 [transition-timing-function:var(--header-ease)] hover:-translate-y-1" style="--focus-ring: #ffffff">
-                <span class="text-[clamp(3rem,7vw,9rem)] font-black leading-none text-white/20 transition-colors duration-500 group-hover:text-white/40" aria-hidden="true">02</span>
+                <span class="text-[clamp(2.55rem,5.95vw,7.65rem)] font-black leading-none text-white/20 transition-colors duration-500 group-hover:text-white/40" aria-hidden="true">02</span>
                 <div>
                     <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase tracking-tight">{{ __('pages.about.mission.title') }}</h2>
                     <p class="mt-[1vw] text-[clamp(1.05rem,1.4vw,1.75rem)] leading-[1.4] max-lg:mt-4">{{ __('pages.about.mission.text') }}</p>

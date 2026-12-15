@@ -21,7 +21,7 @@
         {{-- The headline of the home page, very large, each line rising out of its own mask. --}}
         <div class="flex flex-1 items-end pb-[clamp(1.25rem,2.5vw,3rem)]">
             <div class="flex w-full items-center">
-                <p class="shrink-0 text-[clamp(2.75rem,10.5vw,13rem)] font-black uppercase leading-[0.88] tracking-tight" aria-hidden="true">
+                <p class="shrink-0 text-[clamp(2.34rem,8.92vw,11.05rem)] font-black uppercase leading-[0.88] tracking-tight" aria-hidden="true">
                     @foreach (explode(' ', __('home.hero.title')) as $word)
                         <span class="block overflow-hidden"><span data-intro-word class="block">{{ $word }}</span></span>
                     @endforeach

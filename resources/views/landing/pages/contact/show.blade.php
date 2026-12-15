@@ -11,7 +11,7 @@
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
             <a href="{{ route('landing.contact') }}" data-anim="hero-item" class="uline inline-flex items-center gap-2 text-[clamp(0.8rem,0.9vw,1.1rem)] font-extrabold uppercase tracking-wide text-brand-300"><span aria-hidden="true" class="rtl:-scale-x-100">←</span>{{ __('pages.contact.all') }}</a>
-            <h1 data-anim="hero-title" class="mt-5 max-w-[12em] text-balance text-[clamp(2.75rem,7.2vw,9rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $agent['name'] }}</h1>
+            <h1 data-anim="hero-title" class="mt-5 max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $agent['name'] }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
                 <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.contact.intro') }}</p>
                 <div data-anim="hero-item" class="flex flex-wrap gap-4">
