@@ -3,9 +3,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { root } from './shared.js';
 
-/** Eased wheel scrolling, as on the reference site. Stopped while the intro is open. */
+/**
+ * Eased wheel scrolling, as on the reference site. Stopped while the intro is open. An open modal dialog is left to
+ * the browser, so the wheel scrolls the dialog's own content and not the page behind it (the page is locked by CSS).
+ */
 export const smoothScroll = () => {
-    const lenis = new Lenis({ lerp: 0.1, anchors: false });
+    const lenis = new Lenis({ lerp: 0.1, anchors: false, prevent: (node) => node.closest('dialog[open]') !== null });
 
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));

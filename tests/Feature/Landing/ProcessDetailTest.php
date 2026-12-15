@@ -177,4 +177,20 @@ class ProcessDetailTest extends TestCase
     {
         return substr($html, (int) strpos($html, __('pages.process.others')));
     }
+
+    public function test_smooth_scroll_leaves_an_open_dialog_to_the_browser(): void
+    {
+        $script = (string) file_get_contents(resource_path('js/landing/motion/smooth-scroll.js'));
+
+        $this->assertStringContainsString("prevent: (node) => node.closest('dialog[open]') !== null", $script);
+
+        // The dialogs of the detail page scroll their own content and keep the wheel from reaching the page.
+        $html = (string) $this->get('/en/process/rack-zinc-plating')->assertOk()->getContent();
+        preg_match_all('/<dialog [^>]*>/', $html, $dialogs);
+        $this->assertNotEmpty($dialogs[0]);
+
+        foreach ($dialogs[0] as $dialog) {
+            $this->assertStringContainsString('overflow-y-auto overscroll-contain', $dialog);
+        }
+    }
 }

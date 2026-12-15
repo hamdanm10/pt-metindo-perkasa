@@ -13,6 +13,7 @@ Gerak landing mengikuti situs referensi `newengen.com` (putaran kedua redesign, 
 | 5 | **Judul tidak dipecah per huruf di bahasa Arab** (huruf bersambung). Di Arab judul naik-memudar utuh. Mandarin dan Jepang boleh dipecah per huruf | Huruf Arab rusak bila dipisah |
 | 6 | **Tidak ada gerak abadi.** Semua gerak dipicu muat halaman, gulir, atau klik. Ticker sektor di hero pernah ada dan sudah dihapus. Pengecualian yang disengaja berjalan hanya selama bagiannya terlihat: adegan dan balon ucapan profesor di hero, adegan jalur plating di bagian Video (CSS saja), deck katalog, slider klien, dan galeri | Gerak berulang mengganggu bacaan dan menguras baterai |
 | 7 | Arah gerak ikut `dir` halaman (panah dibalik di RTL) | Arab |
+| 8 | **Dialog modal yang terbuka tidak digulir Lenis**: opsi `prevent` Lenis (`smooth-scroll.js`) mengabaikan roda mouse yang berasal dari `dialog[open]`, jadi roda menggulir isi dialog (`overflow-y-auto overscroll-contain`) dan halaman di belakangnya terkunci oleh CSS. Berlaku untuk semua dialog landing (diagram, video, dan produk di halaman proses, e-commerce, pemilih nomor), termasuk yang dibuat nanti, tanpa `data-lenis-prevent` per dialog. Sebelumnya dialog di halaman detail proses menggulir halaman | Lenis menangkap roda di tingkat dokumen, jadi dialog tanpa pengecualian ikut tertangkap |
 
 ## Daftar gerak
 
