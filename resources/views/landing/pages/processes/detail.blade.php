@@ -117,7 +117,7 @@
     <x-landing.cta />
 
     @if ($process['steps'] !== [])
-        <dialog data-diagram-dialog aria-labelledby="diagram-title" class="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+        <dialog data-diagram-dialog aria-labelledby="diagram-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(72rem,calc(100vw-2rem))] max-w-none overflow-y-auto overscroll-contain rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
             <div class="flex items-start justify-between gap-4 border-b border-ink/15 p-5">
                 <div>
                     <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('pages.process.flow_label') }}</p>
@@ -134,7 +134,7 @@
                         <span data-diagram-link class="diagram-link absolute start-11 top-5 h-[3px] w-[calc(100%-2.75rem)] bg-brand-600 {{ $loop->last ? 'hidden' : '' }}" aria-hidden="true"></span>
                         <span data-diagram-badge class="relative z-10 inline-flex size-11 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand-700 ring-2 ring-brand-600 transition-colors duration-300 data-[reached]:bg-brand-600 data-[reached]:text-white">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         @if ($step['animation'] !== null)
-                            <x-process.step-animation :name="$step['animation']" class="mt-4 h-24 w-32 rounded-lg bg-white" />
+                            <x-process.step-animation :name="$step['animation']" class="mt-4 aspect-[4/3] w-full max-w-[15rem] rounded-xl bg-white shadow-[0_0.5rem_1.25rem_-0.75rem_rgb(27_31_59/0.35)]" />
                         @endif
                         <h3 class="mt-3 pe-4 text-lg font-black">{{ $step['name'] }}</h3>
                         @if ($step['description'] !== '')
@@ -147,7 +147,7 @@
     @endif
 
     @if ($process['video'] !== null)
-        <dialog data-video-dialog aria-labelledby="video-title" class="m-auto w-[min(56rem,calc(100vw-2rem))] max-w-none rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+        <dialog data-video-dialog aria-labelledby="video-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(56rem,calc(100vw-2rem))] max-w-none overflow-y-auto overscroll-contain rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
             <div class="flex items-start justify-between gap-4 border-b border-ink/15 p-5">
                 <div>
                     <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('pages.process.process_video') }}</p>
@@ -165,7 +165,7 @@
         </dialog>
     @endif
 
-    <dialog data-material-dialog data-open-label="{{ __('pages.process.open') }}" data-download-label="{{ __('pages.process.download') }}" data-request-label="{{ __('pages.process.request') }}" data-contact-url="{{ route('landing.contact') }}" aria-labelledby="material-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(64rem,calc(100vw-2rem))] max-w-none overflow-y-auto rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
+    <dialog data-material-dialog data-open-label="{{ __('pages.process.open') }}" data-download-label="{{ __('pages.process.download') }}" data-request-label="{{ __('pages.process.request') }}" data-contact-url="{{ route('landing.contact') }}" aria-labelledby="material-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(64rem,calc(100vw-2rem))] max-w-none overflow-y-auto overscroll-contain rounded-lg bg-white p-0 text-ink backdrop:bg-ink/70">
         <div class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-ink/15 bg-white p-5 sm:px-8 sm:py-6">
             <div>
                 <p class="text-xs font-extrabold uppercase text-brand-700">{{ __('pages.process.material_detail') }}</p>

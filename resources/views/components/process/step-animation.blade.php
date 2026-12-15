@@ -1,63 +1,60 @@
 @props(['name', 'class' => ''])
 
-{{-- Decorative cartoon of one process step. Moved by resources/css/step-animation.css and still when the visitor prefers reduced motion. --}}
-<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" class="step-anim {{ $class }}" aria-hidden="true" focusable="false" data-step-animation="{{ $name }}">
-    @switch($name)
-        @case('degreasing')
-            <rect x="12" y="8" width="96" height="10" rx="5" fill="#6E78AE"/>
-            <rect x="52" y="18" width="16" height="12" fill="#6E78AE"/>
-            <g fill="#7FA3E8"><circle class="sa-drop" cx="46" cy="36" r="3.5"/><circle class="sa-drop" cx="60" cy="38" r="3.5"/><circle class="sa-drop" cx="74" cy="36" r="3.5"/></g>
-            <rect x="34" y="58" width="52" height="16" rx="8" fill="#98A2C4"/>
-            <circle cx="46" cy="66" r="3" fill="#1B1F3B"/><circle cx="74" cy="66" r="3" fill="#1B1F3B"/>
-            <path d="M18 80h84" stroke="#1B1F3B" stroke-width="3" stroke-linecap="round"/>
-            @break
-        @case('rinsing')
-            <path d="M20 14h44a8 8 0 0 1 8 8v4" fill="none" stroke="#6E78AE" stroke-width="8" stroke-linecap="round"/>
-            <rect x="66" y="24" width="12" height="10" rx="3" fill="#6E78AE"/>
-            <g fill="#7FA3E8"><circle class="sa-drop" cx="72" cy="42" r="3.5"/><circle class="sa-drop" cx="72" cy="42" r="3"/><circle class="sa-drop" cx="72" cy="42" r="3.5"/></g>
-            <path d="M24 56h72l-6 20a6 6 0 0 1-6 4H36a6 6 0 0 1-6-4Z" fill="#F3F2FF" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M31 64h58" stroke="#7FA3E8" stroke-width="6" stroke-linecap="round"/>
-            @break
-        @case('pickling')
-            <path d="M18 40h84v32a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8Z" fill="#F3F2FF" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M22 48h76v24a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4Z" fill="#D6283A" opacity=".8"/>
-            <g fill="#FFFFFF" stroke="#D6283A" stroke-width="1.5"><circle class="sa-bubble" cx="38" cy="58" r="4"/><circle class="sa-bubble" cx="58" cy="62" r="5"/><circle class="sa-bubble" cx="78" cy="58" r="4"/><circle class="sa-bubble" cx="90" cy="64" r="3"/></g>
-            <text x="60" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#D6283A" font-family="sans-serif">pH</text>
-            @break
-        @case('plating')
-            <path d="M14 36h92v36a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8Z" fill="#F3F2FF" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M18 44h84v28a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4Z" fill="#B5B0F2"/>
-            <rect x="26" y="14" width="8" height="40" rx="3" fill="#D6283A"/><text x="30" y="11" text-anchor="middle" font-size="9" font-weight="800" fill="#D6283A" font-family="sans-serif">+</text>
-            <rect x="86" y="14" width="8" height="40" rx="3" fill="#1B1F3B"/><text x="90" y="11" text-anchor="middle" font-size="9" font-weight="800" fill="#1B1F3B" font-family="sans-serif">−</text>
-            <rect x="50" y="46" width="20" height="14" rx="4" fill="#D9DCE8" stroke="#1B1F3B" stroke-width="2"/>
-            <g fill="#FFFFFF"><circle class="sa-bubble" cx="40" cy="64" r="3"/><circle class="sa-bubble" cx="60" cy="68" r="3.5"/><circle class="sa-bubble" cx="80" cy="64" r="3"/></g>
-            <path class="sa-spark" d="M42 30l4 8-6-3 4 9" fill="none" stroke="#FFC933" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            @break
-        @case('passivation')
-            <path d="M18 44h84v30a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8Z" fill="#F3F2FF" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M22 52h76v22a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4Z" fill="#7FA3E8" opacity=".75"/>
-            <g class="sa-dip"><path d="M60 4v22" stroke="#6E78AE" stroke-width="3" stroke-linecap="round"/><rect x="46" y="26" width="28" height="18" rx="5" fill="#98A2C4" stroke="#1B1F3B" stroke-width="2"/><circle cx="54" cy="35" r="2.5" fill="#1B1F3B"/><circle cx="66" cy="35" r="2.5" fill="#1B1F3B"/></g>
-            @break
-        @case('drying')
-            <rect x="34" y="54" width="52" height="16" rx="8" fill="#98A2C4"/>
-            <circle cx="46" cy="62" r="3" fill="#1B1F3B"/><circle cx="74" cy="62" r="3" fill="#1B1F3B"/>
-            <g fill="none" stroke="#D6283A" stroke-width="3.5" stroke-linecap="round"><path class="sa-wave" d="M40 44c4-4 8 4 12 0"/><path class="sa-wave" d="M56 40c4-4 8 4 12 0"/><path class="sa-wave" d="M72 44c4-4 8 4 12 0"/></g>
-            <rect x="14" y="76" width="92" height="6" rx="3" fill="#1B1F3B"/>
-            <rect x="12" y="14" width="22" height="18" rx="5" fill="#6E78AE"/><path d="M34 20h10l-4 6 4 6H34" fill="#6E78AE"/>
-            @break
-        @case('baking')
-            <rect x="14" y="14" width="92" height="66" rx="10" fill="#6E78AE" stroke="#1B1F3B" stroke-width="3"/>
-            <rect x="26" y="28" width="68" height="40" rx="6" fill="#1B1F3B"/>
-            <rect class="sa-glow" x="26" y="28" width="68" height="40" rx="6" fill="#D6283A"/>
-            <rect x="48" y="48" width="24" height="12" rx="4" fill="#98A2C4"/>
-            <circle cx="30" cy="21" r="3" fill="#F3F2FF"/><circle cx="42" cy="21" r="3" fill="#F3F2FF"/>
-            @break
-        @case('inspection')
-            <rect x="26" y="50" width="68" height="20" rx="10" fill="#98A2C4"/>
-            <circle cx="42" cy="60" r="3.5" fill="#1B1F3B"/><circle cx="78" cy="60" r="3.5" fill="#1B1F3B"/>
-            <path class="sa-shine" d="M54 52l4-4 4 4-4 4Z" fill="#FFFFFF"/>
-            <g class="sa-scan"><circle cx="60" cy="52" r="15" fill="#F3F2FF" fill-opacity=".55" stroke="#1B1F3B" stroke-width="4"/><path d="M71 63l14 14" stroke="#1B1F3B" stroke-width="6" stroke-linecap="round"/></g>
-            <rect x="14" y="76" width="92" height="6" rx="3" fill="#1B1F3B"/>
-            @break
-    @endswitch
-</svg>
+@php
+    $animation = \App\Enums\StepAnimation::tryFrom((string) $name);
+    $scene = $animation?->scene();
+    $tone = $animation?->tone() ?? 'plain';
+
+    // liq: the bath, metal: what lands on the part, chip: the label on the tank, dye: the dyes the coloring bath cycles through.
+    $palettes = [
+        'plain' => ['liq' => '#B7C4F2', 'metal' => '#C9D0E6', 'chip' => ''],
+        'load' => ['liq' => '#B7C4F2', 'metal' => '#C9D0E6', 'chip' => ''],
+        'unload' => ['liq' => '#B7C4F2', 'metal' => '#C9D0E6', 'chip' => ''],
+        'soak' => ['liq' => '#A8E0BF', 'metal' => '#E3E7F5', 'chip' => 'CLEAN'],
+        'electro' => ['liq' => '#B4E6C9', 'metal' => '#E3E7F5', 'chip' => 'ELECTRO'],
+        'activation' => ['liq' => '#FFE3A3', 'metal' => '#E3E7F5', 'chip' => 'ACID'],
+        'etching' => ['liq' => '#CDBFF2', 'metal' => '#E3E7F5', 'chip' => 'ETCH'],
+        'neutral' => ['liq' => '#B9E8D6', 'metal' => '#E3E7F5', 'chip' => 'pH 7'],
+        'catalyst' => ['liq' => '#F6D79C', 'metal' => '#D9A441', 'chip' => 'Pd'],
+        'pickle' => ['liq' => '#F4B6AD', 'metal' => '#E3E7F5', 'chip' => 'HCl'],
+        'city' => ['liq' => '#8FD0F7', 'metal' => '#E3E7F5', 'chip' => 'CITY'],
+        'ro' => ['liq' => '#B6EAF3', 'metal' => '#E3E7F5', 'chip' => 'RO'],
+        'hot' => ['liq' => '#9DD6F5', 'metal' => '#E3E7F5', 'chip' => '80°C'],
+        'electroless' => ['liq' => '#B5E3A8', 'metal' => '#CBD3DE', 'chip' => 'Ni'],
+        'copper' => ['liq' => '#7FB6E6', 'metal' => '#D9834C', 'chip' => 'Cu'],
+        'nickel' => ['liq' => '#9ADBA9', 'metal' => '#CCD4DF', 'chip' => 'Ni'],
+        'chrome' => ['liq' => '#F4C873', 'metal' => '#EAF3FF', 'chip' => 'Cr'],
+        'hardchrome' => ['liq' => '#F4C873', 'metal' => '#C3D0E2', 'chip' => 'HARD Cr'],
+        'zinc' => ['liq' => '#CFE2F6', 'metal' => '#A7B8CC', 'chip' => 'Zn'],
+        'tin' => ['liq' => '#E2E4F4', 'metal' => '#EEF0F7', 'chip' => 'Sn'],
+        'anodize' => ['liq' => '#D1CCF7', 'metal' => '#E8CFA2', 'chip' => 'H₂SO₄'],
+        'color' => ['liq' => '#F4A1A8', 'metal' => '#E8CFA2', 'chip' => 'DYE'],
+        'seal' => ['liq' => '#BCE3F6', 'metal' => '#E8CFA2', 'chip' => 'SEAL'],
+        'blue' => ['liq' => '#A9C8FF', 'metal' => '#5B8CFF', 'chip' => 'Cr³⁺ BLUE'],
+        'yellow' => ['liq' => '#FFE08A', 'metal' => '#F2BF3A', 'chip' => 'Cr³⁺ YELLOW'],
+        'black' => ['liq' => '#59607F', 'metal' => '#272B49', 'chip' => 'Cr³⁺ BLACK'],
+        'phosphate' => ['liq' => '#9AA3C4', 'metal' => '#4D5578', 'chip' => 'Mn PO₄'],
+        'oil' => ['liq' => '#F3CB5E', 'metal' => '#F7E39B', 'chip' => 'PROTECT'],
+    ];
+    $p = $palettes[$tone] ?? $palettes['plain'];
+    $id = 'sa'.substr(md5(uniqid('', true)), 0, 8);
+    $gear = 'M-4.4 -15.8 L-3 -19.8 L3 -19.8 L4.4 -15.8 L5.8 -15.4 L9.2 -17.8 L14 -14.2 L12.8 -10.2 L13.7 -9 L17.9 -9 L19.7 -3.3 L16.4 -0.7 L16.4 0.7 L19.7 3.3 L17.9 9 L13.7 9 L12.8 10.2 L14 14.2 L9.2 17.8 L5.8 15.4 L4.4 15.8 L3 19.8 L-3 19.8 L-4.4 15.8 L-5.8 15.4 L-9.2 17.8 L-14 14.2 L-12.8 10.2 L-13.7 9 L-17.9 9 L-19.7 3.3 L-16.4 0.7 L-16.4 -0.7 L-19.7 -3.3 L-17.9 -9 L-13.7 -9 L-12.8 -10.2 L-14 -14.2 L-9.2 -17.8 L-5.8 -15.4Z';
+@endphp
+
+@if ($animation !== null)
+    {{-- Decorative drawing of one station of the plating line, moved by resources/css/step-animation.css (and still when the visitor prefers reduced motion). --}}
+    <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" class="sa sa-{{ $scene }} {{ $class }}" aria-hidden="true" focusable="false" data-step-animation="{{ $animation->value }}" style="--liq: {{ $p['liq'] }}; --metal: {{ $p['metal'] }}">
+        <defs>
+            <linearGradient id="{{ $id }}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F7FF"/><stop offset="1" stop-color="#E3E4F8"/></linearGradient>
+            <linearGradient id="{{ $id }}-liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ $p['liq'] }}" stop-opacity=".3"/><stop offset="1" stop-color="{{ $p['liq'] }}" stop-opacity=".52"/></linearGradient>
+            <linearGradient id="{{ $id }}-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4E8F6"/><stop offset=".55" stop-color="#B2BAD8"/><stop offset="1" stop-color="#8F99BF"/></linearGradient>
+            <linearGradient id="{{ $id }}-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="{{ $p['metal'] }}"/><stop offset="1" stop-color="{{ $p['metal'] }}" stop-opacity=".78"/></linearGradient>
+            <clipPath id="{{ $id }}-tank"><rect x="44" y="84" width="152" height="70" rx="6"/></clipPath>
+            <clipPath id="{{ $id }}-gear"><path d="{{ $gear }}"/></clipPath>
+            <clipPath id="{{ $id }}-lens"><circle cx="36" cy="44" r="19.5"/></clipPath>
+        </defs>
+
+        @include('components.process.animation._stage')
+        @include('components.process.animation.'.$scene)
+    </svg>
+@endif

@@ -110,13 +110,13 @@ class ProcessAdminTest extends TestCase
             ->call('addStep')
             ->set('form.steps.1.name', 'Rinsing')
             ->assertDontSeeHtml('data-step-animation')
-            ->set('form.steps.0.animation', 'degreasing')
-            ->assertSeeHtml('data-step-animation="degreasing"');
+            ->set('form.steps.0.animation', 'soak_clean')
+            ->assertSeeHtml('data-step-animation="soak_clean"');
 
         $component->call('save')->assertHasNoErrors();
 
         $steps = Process::query()->firstOrFail()->steps;
-        $this->assertSame(StepAnimation::Degreasing, $steps->firstOrFail()->animation);
+        $this->assertSame(StepAnimation::SoakClean, $steps->firstOrFail()->animation);
         $this->assertNull($steps->sole(fn ($step): bool => $step->name === 'Rinsing')->animation);
     }
 
@@ -140,13 +140,22 @@ class ProcessAdminTest extends TestCase
     public function test_every_animation_has_a_drawing_and_a_label_in_both_dashboard_languages(): void
     {
         foreach (StepAnimation::cases() as $animation) {
-            $this->assertStringContainsString('data-step-animation="'.$animation->value.'"', Blade::render('<x-process.step-animation :name="$name" />', ['name' => $animation->value]));
+            $html = Blade::render('<x-process.step-animation :name="$name" />', ['name' => $animation->value]);
+
+            $this->assertStringContainsString('data-step-animation="'.$animation->value.'"', $html);
+            $this->assertStringContainsString('<svg', $html);
+            $this->assertFileExists(resource_path('views/components/process/animation/'.$animation->scene().'.blade.php'));
 
             foreach (['en', 'id'] as $locale) {
                 $key = 'processes.animations.'.$animation->value;
                 $this->assertNotSame($key, __($key, [], $locale));
             }
         }
+    }
+
+    public function test_an_unknown_animation_name_draws_nothing(): void
+    {
+        $this->assertSame('', trim(Blade::render('<x-process.step-animation name="nope" />')));
     }
 
     public function test_english_is_required_and_the_category_must_exist(): void
@@ -202,10 +211,10 @@ class ProcessAdminTest extends TestCase
     {
         $component = Livewire::actingAs($this->admin())->test(Editor::class);
 
-        for ($i = 0; $i < 35; $i++) {
+        for ($i = 0; $i < 55; $i++) {
             $component->call('addStep');
         }
-        $this->assertCount(30, $component->get('form.steps'));
+        $this->assertCount(50, $component->get('form.steps'));
 
         $component->set('picker.0', '999999')->assertSet('form.steps.0.products', []);
         $component->set('picker.0', 'abc')->assertSet('form.steps.0.products', []);
