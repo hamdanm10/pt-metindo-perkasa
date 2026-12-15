@@ -19,8 +19,13 @@ use Illuminate\Support\Str;
  * four categories, the products named in the sheet, and every process with its steps, animations and descriptions
  * in the five landing languages. The pictures are sample images from `docs/references`.
  *
- * It goes through the same Actions as the dashboard, and it is safe to run again: a category, product or process
- * whose address already exists is left as it is. Run it with `php artisan db:seed --class=ProcessCatalogSeeder`.
+ * Every product also gets sample documents (brochure, MSDS, TDS, COA), a sample video, shop links and a price
+ * (`ProcessCatalogData::productSample()`).
+ *
+ * It goes through the same Actions as the dashboard, and it is safe to run again: a category whose address already
+ * exists is left as it is, while a product or process whose address already exists is saved again with the sample
+ * data (so its steps, documents, video and shop links go back to the sample). Run it with
+ * `php artisan db:seed --class=ProcessCatalogSeeder`.
  */
 class ProcessCatalogSeeder extends Seeder
 {
@@ -38,20 +43,26 @@ class ProcessCatalogSeeder extends Seeder
 
         foreach (ProcessCatalogData::products() as $key => $product) {
             $slug = Str::slug($product['name']);
-            $products[$key] = (Product::query()->where('slug', $slug)->first()
-                ?? $saveProduct->execute(null, $product['name'], $slug, ['price' => null, 'is_active' => true, 'links' => [], 'descriptions' => $product['descriptions']], [], $this->image('service-chemical-supply.jpg'))
+            $sample = ProcessCatalogData::productSample($key, $product['name'], $slug);
+            $existing = Product::query()->where('slug', $slug)->first();
+
+            $products[$key] = $saveProduct->execute(
+                $existing,
+                $product['name'],
+                $slug,
+                ['price' => $sample['price'], 'is_active' => true, 'links' => $sample['links'], 'descriptions' => $product['descriptions']],
+                array_map(fn (string $url): array => ['file' => null, 'url' => $url, 'remove' => false], $sample['media']),
+                $existing === null ? $this->image('service-chemical-supply.jpg') : null,
             )->id;
         }
 
         foreach (ProcessCatalogData::processes() as $process) {
             $slug = Str::slug($process['name']);
 
-            if (Process::query()->where('slug', $slug)->exists()) {
-                continue;
-            }
+            $existing = Process::query()->where('slug', $slug)->first();
 
             $saveProcess->execute(
-                null,
+                $existing,
                 $process['name'],
                 $slug,
                 $categories[$process['category']]->id,

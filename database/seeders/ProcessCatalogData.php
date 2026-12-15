@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Product;
+
 /**
  * The data of the ten plating processes in `docs/references/10 PROSES PLATING 2026(2).xlsx`, ready for the
  * ProcessCatalogSeeder: categories, products, processes and their steps, in the five landing languages
@@ -144,31 +146,63 @@ final class ProcessCatalogData
     }
 
     /**
+     * Sample documents, video, shop links and price of a product, so every part of the product dialog has something to
+     * show. Nothing here is real: the document and shop addresses are placeholders. The brands (the products of the
+     * sheet and the surface treatments) have all four documents, a video and two shops; the plain chemicals have no
+     * brochure and no video (their dialog shows "Request to admin") and one shop.
+     *
+     * @return array{price: int, links: list<array{label: string, url: string, is_active: bool}>, media: array<string, string>}
+     */
+    public static function productSample(string $key, string $name, string $slug): array
+    {
+        $brand = in_array($key, ['ck800-rack', 'ck800-barrel', 'ecozin-540-cpi', 'ecozin-570-cp', 'rt-130', 'palladium-activator', 'trivalent-chrome-blue', 'trivalent-chrome-yellow', 'trivalent-chrome-black'], true);
+        $query = rawurlencode($name);
+
+        $media = [];
+
+        foreach ($brand ? Product::DOCUMENTS : ['msds', 'tds', 'coa'] as $kind) {
+            $media[$kind] = "https://example.com/samples/{$slug}/{$kind}.pdf";
+        }
+
+        if ($brand) {
+            $media['video'] = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+        }
+
+        $links = [['label' => 'Tokopedia', 'url' => "https://www.tokopedia.com/search?q={$query}", 'is_active' => true]];
+
+        if ($brand) {
+            $links[] = ['label' => 'Shopee', 'url' => "https://shopee.co.id/search?keyword={$query}", 'is_active' => true];
+        }
+
+        return ['price' => 25000 * (2 + crc32($key) % 39), 'links' => $links, 'media' => $media];
+    }
+
+    /**
      * @return list<array{category: string, name: string, descriptions: array<string, string>, steps: list<array<int, string|list<string>>>}>
      */
     public static function processes(): array
     {
-        $r = fn (int $n, string $water): array => array_map(fn (int $i): array => ["Rinsing $i ($water)", $water === 'RO Water' ? 'rinse_ro' : 'rinse_city', '-', 'Room'], range(1, $n));
-        $rc = fn (int $n, string $time): array => array_map(fn (int $i): array => ["Rinsing $i (RO Water)", 'rinse_ro', $time, 'Room'], range(1, $n));
+        // The sheet lists every rinse bath as its own row (Rinsing 1, Rinsing 2, ...). They are one station repeated, so a run of rinses is one step here ("Rinsing x2 (City Water)"). Both helpers return a one-step list, so they spread into a step list like before.
+        $r = fn (int $n, string $water): array => [['Rinsing'.($n > 1 ? " x$n" : '')." ($water)", $water === 'RO Water' ? 'rinse_ro' : 'rinse_city', '-', 'Room']];
+        $rc = fn (int $n, string $time): array => [['Rinsing'.($n > 1 ? " x$n" : '').' (RO Water)', 'rinse_ro', $time, 'Room']];
         $citySingle = ['Rinsing (City Water)', 'rinse_city', '-', 'Room'];
-        $ultraCity = ['Ultrasonic Rinse (City Water)', 'ultrasonic_rinse', '-', 'Room'];
+        $cityUltra = ['Rinsing & Ultrasonic Rinse (City Water)', 'ultrasonic_rinse', '-', 'Room'];
+        $dragRinse = ['Drag Out & Rinsing x4 (RO Water)', 'rinse_ro', '1', 'Room'];
         $degrease = ['Degreasing / Soak Clean', 'soak_clean', '10', '55-60'];
         $alkElectro = ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '2 A/dm²', '500 A - 12 V PR'];
         $pickling = fn (string $time): array => ['Acid Pickling (HCl)', 'acid_pickling', $time, 'Room', '', '', ['hydrochloric-acid']];
         $activation = ['Activation', 'activation', '1', 'Room'];
         $nickel = fn (string $name, string $time, string $current, string $rect): array => [$name, 'plating_nickel', $time, '50-55', $current, $rect];
         $nickelLayers = [
-            $nickel('Semi-Bright Nickel 1', '20', '3-5 A/dm²', '1000 A - 12 V x2'),
-            $nickel('Semi-Bright Nickel 2', '20', '3-5 A/dm²', '1000 A - 12 V x2'),
+            // The sheet has two baths each of semi-bright and bright nickel with the same settings, so each pair is one step.
+            $nickel('Semi-Bright Nickel 1 & 2', '20', '3-5 A/dm²', '1000 A - 12 V x2'),
             $nickel('High Sulfur Nickel', '4', '3-4 A/dm²', '1000 A - 12 V'),
-            $nickel('Bright Nickel 1', '20', '2-4 A/dm²', '1000 A - 12 V'),
-            $nickel('Bright Nickel 2', '20', '2-4 A/dm²', '1000 A - 12 V'),
+            $nickel('Bright Nickel 1 & 2', '20', '2-4 A/dm²', '1000 A - 12 V'),
             $nickel('Microporous Nickel', '4', '3-5 A/dm²', '1000 A - 12 V'),
         ];
         $chromeFinish = [
             ['Chrome Decorative', 'plating_chrome', '3', '45-50', '8-15 A/dm²', '2000 A - 12 V'],
-            ['Drag Out', 'drag_out', '-', 'Room'],
-            ...$rc(4, '1'),
+            $dragRinse,
         ];
         $rawSteel = [
             ['Loading', 'loading'],
@@ -177,10 +211,9 @@ final class ProcessCatalogData
             $pickling('5'),
             ...$r(2, 'City Water'),
             $alkElectro,
-            $citySingle,
-            $ultraCity,
+            $cityUltra,
             ['Activation (H2SO4)', 'activation', '1', 'Room', '', '', ['sulfuric-acid']],
-            ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+            ...$rc(1, '-'),
         ];
 
         return [
@@ -198,10 +231,9 @@ final class ProcessCatalogData
                 ['Acid Electro Clean (HCl)', 'acid_electro_clean', '5', 'Room', '1 A/dm²', '500 A - 12 V', ['hydrochloric-acid']],
                 ...$r(2, 'City Water'),
                 $alkElectro,
-                $citySingle,
-                $ultraCity,
+                $cityUltra,
                 $activation,
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 ...$nickelLayers,
                 ...$rc(3, '-'),
                 ...$chromeFinish,
@@ -223,7 +255,7 @@ final class ProcessCatalogData
                 ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '2 A/dm²', '500 A - 12 V (cathodic)'],
                 ...$r(2, 'City Water'),
                 ['Activation Desmut', 'activation', '30 detik', 'Room'],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 ['Copper Alkaline', 'plating_copper', '30', 'Room', '1 A/dm²', '1000 A - 12 V x2'],
                 ...$rc(2, '-'),
                 ['Copper Acid Bright', 'plating_copper', '20', 'Room', '2-4 A/dm²', '1000 A - 12 V'],
@@ -246,7 +278,7 @@ final class ProcessCatalogData
                 $alkElectro,
                 $citySingle,
                 $activation,
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 ['Copper Strike', 'plating_copper', '2', 'Room', '1 A/dm²', '1000 A - 12 V x2'],
                 ...$rc(2, '-'),
                 ['Copper Acid Bright', 'plating_copper', '20', 'Room', '2-4 A/dm²', '1000 A - 12 V'],
@@ -288,20 +320,17 @@ final class ProcessCatalogData
                 $alkElectro,
                 $citySingle,
                 $activation,
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 // The sheet lists the rack and barrel brands under the alkaline bath, and the Ecozin brands under a second zinc bath with the same settings.
                 ['Zinc Plating (Alkaline Base)', 'plating_zinc', '60', '25-40', '1-4 A/dm²', '1000 A - 12 V x2', ['ck800-rack', 'ck800-barrel']],
                 ['Zinc Plating (Ammonium Chloride Base)', 'plating_zinc', '60', '25-40', '1-4 A/dm²', '1000 A - 12 V x2', ['ecozin-540-cpi', 'ecozin-570-cp']],
                 ...$rc(3, '-'),
                 ['Blue Trivalent', 'passivation_blue', '10 Sec', 'Room', '', '', ['trivalent-chrome-blue']],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
-                ['Rinsing 2 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Yellow Trivalent', 'passivation_yellow', '30 Sec', 'Room', '', '', ['trivalent-chrome-yellow']],
-                ['Rinsing 3 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 4 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Black Trivalent', 'passivation_black', '40 Sec', 'Room', '', '', ['trivalent-chrome-black']],
-                ['Rinsing 3 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 4 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Sealer Finishing', 'protective_coat', '20 Sec', 'Room', '', '', ['sealer-finishing']],
                 ['Air Blower', 'drying', '5 Menit', '30-45'],
                 ['Spin Dryer (Oven)', 'spin_dry'],
@@ -321,15 +350,13 @@ final class ProcessCatalogData
                 ['Desmutting (HNO3)', 'activation', '2', 'Room', '', '', ['nitric-acid']],
                 $citySingle,
                 $activation,
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 ['Anodizing', 'anodizing', '10', '20', '1-2 A/dm²', '1000 A - 15 V', ['sulfuric-acid']],
                 ...$rc(3, '-'),
                 ['Coloring', 'coloring', '1 - 5 min', 'Room'],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 2 (RO Water)', 'rinse_ro', '2', 'Room'],
+                ...$rc(2, '1-2'),
                 ['Sealing', 'sealing', '5 - 15 min', '20-90'],
-                ['Rinsing 3 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 4 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Drying', 'drying', '10', '60'],
             ]],
             ['category' => 'Functional Plating', 'name' => 'Hard Chrome', 'descriptions' => [
@@ -345,12 +372,10 @@ final class ProcessCatalogData
                 $pickling('10'),
                 ...$r(2, 'City Water'),
                 ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '1-3 A/dm²', '500 A - 12 V PR'],
-                $citySingle,
-                $ultraCity,
+                $cityUltra,
                 ['Activation Etching Chrome', 'etching', '1 min', 'Room', '5-10 A/dm²', '2000 A - 12 V'],
                 ['Hard Chrome', 'plating_hard_chrome', '1 - 5 jam', '45-50', '30-60 A/dm²', '2000 A - 12 V'],
-                ['Drag Out', 'drag_out', '-', 'Room'],
-                ...$rc(4, '1'),
+                $dragRinse,
             ]],
             ['category' => 'Decorative Plating', 'name' => 'Plating on Plastic', 'descriptions' => [
                 'en' => 'ABS plastic is etched, made conductive with electroless nickel, then plated like metal.',
@@ -365,10 +390,9 @@ final class ProcessCatalogData
                 ['Etching (Chromic Acid & Sulfuric Acid)', 'etching', '10', '60-70', '', '', ['chromic-acid']],
                 ...$r(2, 'City Water'),
                 ['Neutralization (Sodium Bisulfite)', 'neutralization', '5', '50-60', '', '', ['sodium-bisulfite']],
-                ['Rinsing 1 (City Water)', 'rinse_city', '-', 'Room'],
-                ['Rinsing 2 (City Water)', 'rinse_city', '-', 'Room'],
+                ...$r(2, 'City Water'),
                 ['Palladium Activator', 'catalyst', '5', '30-35', '', '', ['palladium-activator']],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '-', 'Room'],
+                ...$rc(1, '-'),
                 // The sheet repeats "Semi-Bright Nickel 2" here with no settings; it is left out as a copy mistake.
                 ['Electroless Nickel for ABS', 'electroless_nickel', '20', '30-35'],
                 ...$rc(2, '-'),
@@ -392,8 +416,7 @@ final class ProcessCatalogData
                 ...$rawSteel,
                 ['Electroless Nickel 1', 'electroless_nickel', '20 - 60', '90-95'],
                 ['Electroless Nickel 2', 'electroless_nickel', '20 - 60', '90-95'],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 2 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Chrome Passivation', 'passivation_blue', '1', 'Room'],
                 ['Spin Dry', 'spin_dry'],
             ]],
@@ -407,8 +430,7 @@ final class ProcessCatalogData
                 ...$rawSteel,
                 // The sheet writes the product code "RT-130" in the temperature column, so it is linked as the product of the bath instead.
                 ['Manganese Phosphate', 'phosphating', '5', '', '', '', ['rt-130']],
-                ['Rinsing 1 (RO Water)', 'rinse_ro', '1', 'Room'],
-                ['Rinsing 2 (RO Water)', 'rinse_ro', '1', 'Room'],
+                ...$rc(2, '1'),
                 ['Chrome Passivation', 'passivation_blue', '1', 'Room'],
                 ['Spin Dry', 'spin_dry'],
             ]],
