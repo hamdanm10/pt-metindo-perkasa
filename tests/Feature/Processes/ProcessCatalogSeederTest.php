@@ -56,7 +56,7 @@ class ProcessCatalogSeederTest extends TestCase
         }
     }
 
-    public function test_every_product_has_sample_documents_shop_links_and_a_price(): void
+    public function test_every_product_has_sample_documents_a_video_shop_links_and_a_price(): void
     {
         Storage::fake('public');
 
@@ -68,6 +68,7 @@ class ProcessCatalogSeederTest extends TestCase
             $this->assertNotNull($product->tds_url, $product->name);
             $this->assertNotNull($product->coa_url, $product->name);
             $this->assertNull($product->msds_path, $product->name);
+            $this->assertTrue((new ProcessVideoLink)->isPlayable((string) $product->video_url), $product->name);
             $this->assertGreaterThanOrEqual(1, $product->links->count(), $product->name);
 
             foreach ($product->links as $link) {
@@ -78,12 +79,10 @@ class ProcessCatalogSeederTest extends TestCase
 
         $brand = Product::query()->where('slug', 'ck-800-rack')->with('links')->firstOrFail();
         $this->assertNotNull($brand->brochure_url);
-        $this->assertTrue((new ProcessVideoLink)->isPlayable((string) $brand->video_url));
         $this->assertSame(['Tokopedia', 'Shopee'], $brand->links->pluck('label')->all());
 
         $chemical = Product::query()->where('slug', 'hydrochloric-acid-hcl')->with('links')->firstOrFail();
         $this->assertNull($chemical->brochure_url);
-        $this->assertNull($chemical->video_url);
         $this->assertSame(['Tokopedia'], $chemical->links->pluck('label')->all());
     }
 
