@@ -333,10 +333,6 @@ class HomeTest extends TestCase
             // The headline width follows its own font size, so no word breaks in the middle on wide screens.
             ->assertSee('max-w-[11em]', false);
 
-        // The three CTA graphics and the three of the About headline have different clip ids.
-        preg_match_all('/<clipPath id="(art-[a-z]+-[0-9a-f]{6})"/', (string) $response->getContent(), $found);
-        $this->assertSame(count($found[1]), count(array_unique($found[1])));
-        $this->assertCount(4, $found[1]);
     }
 
     public function test_cta_is_absent_without_an_email(): void
@@ -467,10 +463,9 @@ class HomeTest extends TestCase
     {
         $html = (string) $this->get('/en')->getContent();
 
-        preg_match_all('/<svg[^>]*data-plating-scene[^>]*>/', $html, $scenes);
+        preg_match_all('/<span[^>]*data-plating-scene[^>]*>/', $html, $scenes);
         $this->assertCount(1, $scenes[0]);
         $this->assertStringContainsString('aria-hidden="true"', $scenes[0][0]);
-        $this->assertStringContainsString('focusable="false"', $scenes[0][0]);
 
         // It sits between the hero and the catalog (the video section), nowhere else.
         $heroEnd = (int) strpos($html, '</section>', (int) strpos($html, '<section data-hero'));
@@ -480,53 +475,15 @@ class HomeTest extends TestCase
         $this->assertSame(0, substr_count(substr($html, $catalog), 'data-plating-scene'));
     }
 
-    public function test_the_plating_scene_has_no_text_and_no_box_behind_it(): void
+    public function test_the_ornaments_are_pieces_of_the_hero_lab(): void
     {
-        $svg = Blade::render('<x-landing.plating-scene />');
+        $html = (string) $this->get('/en')->assertOk()->getContent();
 
-        $this->assertStringContainsString('var(--color-plating-gold)', $svg);
-        $this->assertStringContainsString('var(--color-plating-copper)', $svg);
-        $this->assertStringNotContainsString('<text', $svg);
-        $this->assertStringNotContainsString('<image', $svg);
-        $this->assertStringNotContainsString('viewBox="0 0 560 230" fill="#', $svg);
-    }
-
-    public function test_the_about_graphics_are_plating_scenes_that_keep_their_motion_hooks(): void
-    {
-        $hooks = ['bar' => 'data-art-bar', 'chart' => 'data-art-chart', 'hexagons' => 'data-art-hex'];
-
-        foreach ($hooks as $kind => $hook) {
-            foreach ([false, true] as $onBrand) {
-                $svg = Blade::render('<x-landing.about-art :kind="$kind" :on-brand="$onBrand" />', ['kind' => $kind, 'onBrand' => $onBrand]);
-
-                $this->assertStringContainsString('data-about-art', $svg, $kind);
-                $this->assertStringContainsString($hook, $svg, $kind);
-                $this->assertStringContainsString('var(--color-plating-gold)', $svg, $kind);
-                $this->assertStringContainsString('aria-hidden="true"', $svg, $kind);
-                $this->assertStringNotContainsString('<text', $svg, $kind);
-                $this->assertStringNotContainsString('<polygon', $svg, $kind);
-            }
+        // The four desk pieces of the video section once, and the three graphics twice (About headline and call to action).
+        foreach (['chart' => 1, 'shelf' => 1, 'valve' => 1, 'lamp' => 1, 'bath' => 2, 'power' => 2, 'parts' => 2] as $name => $times) {
+            $this->assertSame($times, substr_count($html, "animations/lab-{$name}.lottie"), $name);
+            $this->assertFileExists(public_path("animations/lab-{$name}.lottie"));
         }
-
-        // The gears are the children the hover turns: eight of them, each with a real hole (even-odd).
-        $svg = Blade::render('<x-landing.about-art kind="hexagons" />');
-        $this->assertSame(8, substr_count($svg, 'fill-rule="evenodd"'));
-    }
-
-    public function test_ornament_motion_is_transform_only_and_stops_with_reduced_motion(): void
-    {
-        $css = (string) file_get_contents(resource_path('css/landing.css'));
-        $part = substr($css, (int) strpos($css, '/* Ornaments on the home page'));
-        $part = substr($part, 0, (int) strpos($part, '/* A modal dialog'));
-
-        $this->assertStringStartsWith('/* Ornaments on the home page', $part);
-        $this->assertStringContainsString('@media (prefers-reduced-motion: no-preference)', $part);
-
-        foreach (['.plating-dip', '.plating-wave', '.plating-bubble', '.plating-spark'] as $selector) {
-            $this->assertStringContainsString($selector.' {', $part, $selector);
-        }
-
-        $this->assertDoesNotMatchRegularExpression('/\b(top|left|width|height|margin)\s*:/', $part);
     }
 
     public function test_brand_assets_are_the_new_monogram(): void
@@ -717,13 +674,7 @@ class HomeTest extends TestCase
         }
 
         // Three graphics in the About headline and three in the call-to-action card.
-        $this->assertSame(6, substr_count((string) $response->getContent(), 'data-about-art'));
-
-        // Hooks the hover animation moves: the chart, the bands, and the hexagons.
-        $response->assertSee('data-about-headline', false)
-            ->assertSee('data-art-chart', false)
-            ->assertSee('data-art-bar', false)
-            ->assertSee('data-art-hex', false);
+        $this->assertSame(6, substr_count((string) $response->getContent(), 'data-about-art="'));
 
         $response->assertSee(__('home.about.label'))
             ->assertSee(__('home.about.text'))

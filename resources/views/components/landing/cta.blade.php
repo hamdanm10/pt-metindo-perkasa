@@ -5,7 +5,7 @@
 @endphp
 
 @if ($email)
-    {{-- A crimson card inside the page container: the call to action on the left, and on the right the three graphics of the About headline stacked, which move by themselves and follow the pointer. --}}
+    {{-- A crimson card inside the page container: the call to action on the left, and on the right the three graphics of the About headline stacked, which follow the pointer. --}}
     <section class="bg-lavender text-ink">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(1rem,2vw,2.5rem)]">
             <div data-cta-card class="relative overflow-hidden rounded-lg bg-brand-600 px-[clamp(1.5rem,3.33vw,4rem)] py-[clamp(2.25rem,4.4vw,5.5rem)] text-white" style="--focus-ring: #ffffff">
@@ -32,10 +32,10 @@
                     </div>
 
                     {{-- The three graphics, stacked. Decorative. --}}
-                    <div data-cta-art class="hidden space-y-[1.1vw] lg:block" aria-hidden="true">
-                        <x-landing.about-art kind="bar" fluid on-brand />
-                        <x-landing.about-art kind="chart" fluid on-brand />
-                        <x-landing.about-art kind="hexagons" fluid on-brand />
+                    <div data-cta-art class="hidden space-y-[1.1vw] text-[clamp(2rem,4vw,5rem)] lg:block" aria-hidden="true">
+                        <x-landing.about-art kind="bar" fluid />
+                        <x-landing.about-art kind="chart" fluid />
+                        <x-landing.about-art kind="hexagons" fluid />
                     </div>
                 </div>
             </div>

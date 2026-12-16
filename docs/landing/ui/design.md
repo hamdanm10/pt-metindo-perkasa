@@ -197,13 +197,18 @@ Halaman dalam memakai kepala halaman `ink` dengan judul kapital besar (seragam d
 
 ## Ornamen beranda
 
-Client ingin beranda lebih ramai, dan ornamen sebelumnya (kotak, chip, dan pita warna) dinilai jelek serta tidak sesuai gaya situs. Ornamen sekarang **bertema electroplating** dan memakai bahasa gambar adegan profesor di hero: bentuk datar tanpa garis tepi, sudut membulat, dan palet yang sama (`ink`, krimson, biru, indigo, lavender, ditambah **emas, perak, dan tembaga** lewat token `plating-gold`, `plating-silver`, `plating-copper` di `resources/css/theme.css`). **Tanpa kotak atau chip berbingkai**: tidak ada latar persegi di belakang gambar. Semuanya dekoratif (`aria-hidden`), tanpa teks, dan berada **di dalam alur tata letak** (bukan melayang di atas konten), jadi tidak menutupi teks atau tombol.
+Ornamen lama (bak, gelombang, dan roda gigi datar) dikomplain client karena jelek. Ornamen sekarang adalah **potongan laboratorium profesor di hero**: digambar dari bentuk, warna, dan gerak yang sama, di atas dinding ubin navy, sehingga gayanya tidak mungkin berbeda. Layout bagian tidak berubah. Semuanya dekoratif (`aria-hidden`) dan tanpa teks.
 
-- **Adegan jalur plating** (`x-landing.plating-scene`, SVG 560x230) di **bawah teks bagian Video ("See how we work")**, berdiri bebas di atas latar putih: rel hoist `ink` dengan kereta krimson yang menurunkan **roda gigi emas** ke bak, tiga bak (cuci, bilas, plating) berdasar membulat dengan cairan bergelombang biru dan indigo, dua anoda tembaga di bak plating, gelembung, dan percikan emas. Gerak dan batasannya di [`motion.md`](motion.md).
-- **Tiga grafik judul About** (`x-landing.about-art`, juga dipakai kartu ajakan; `bar`, `chart`, `hexagons`), ukurannya mengikuti judul (em): `bar` adalah **bak plating** berujung bulat dengan gelombang berlapis dan satu roda gigi emas yang tercelup; `chart` adalah **lapisan plating yang menebal** (area emas berkurva halus di atas wadah berujung bulat); `hexagons` adalah **deretan roda gigi yang saling mengait** (jarak 82 satuan, gigi berselang-seling), emas, indigo, dan krimson (di kartu krimson: emas, lavender, `ink`). Lubang roda gigi benar-benar bolong (`fill-rule` even-odd), jadi latar tampak lewat.
-- Komponen `x-landing.plating-gear` menggambar satu roda gigi (sepuluh gigi trapesium); dipakai kedua komponen di atas.
-- Chip lama (`x-landing.chip`, termasuk jenis `pills`, `grid`, dan `stripes` yang sempat disimpan) **dihapus**, begitu pula kolase kotak di bagian Video. Kolase di Catalog, Services, Articles, dan About sudah dihapus lebih dulu atas permintaan client.
-- **Tanpa pita teks berjalan** (marquee) di beranda: pita krimson di bawah hero dan pita `ink` di bawah Articles sempat dibuat, lalu **dihapus atas permintaan client**, begitu pula komponennya. Hero tetap tanpa pita.
+| Berkas (`public/animations/`) | Isi | Dipakai di |
+| --- | --- | --- |
+| `lab-chart`, `lab-shelf`, `lab-valve`, `lab-lamp` (`.lottie`) | Empat ornamen terpisah: papan grafik, rak bahan kimia, katup dan pipa, lampu lab | Bawah teks bagian Video, disusun sebagai mosaik kecil (`x-landing.plating-scene`, rasio 560:230) |
+| `lab-bath.lottie` | Bak pelapisan dari dekat: roda gigi dicelup bak demi bak dan keluar berlapis emas | "Plate it" di About dan kartu ajakan |
+| `lab-power.lottie` | Panel rectifier: grafik, ampermeter, tombol putar, lampu indikator | "protect it" |
+| `lab-parts.lottie` | Roda gigi tergantung di rel, berayun bergantian | "and polish" |
+
+- Komponen: `x-landing.lab-scene` (kanvas), dipakai `plating-scene` dan `about-art` (rasio 481:92, ukuran mengikuti judul).
+- **Membuat ulang:** `python3 scripts/build-ornaments.py`, dijalankan bila `professor.lottie` berubah. Skrip memilih bagian berdasarkan urutannya di layer `scene`, jadi periksa hasilnya. Bukan bagian dari build.
+- **Tanpa pita teks berjalan** (marquee), atas permintaan client.
 
 ## Halaman galat
 
