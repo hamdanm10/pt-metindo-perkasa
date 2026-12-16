@@ -7,13 +7,13 @@
             <img src="{{ $article['image'] }}" alt="{{ $article['alt'] }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover transition-transform duration-700 [transition-timing-function:var(--header-ease)] group-hover:scale-105">
         @endif
         <span class="absolute start-3 top-3 flex items-center gap-2">
-            <span class="rounded-full bg-white px-3 py-1 text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-ink">{{ __("articles.tags.{$article['type']}") }}</span>
+            <span class="rounded-full bg-white px-3 py-1 text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-ink">{{ __("articles.tags.{$article['type']}") }}</span>
             @if ($article['new'])
-                <span data-new-badge class="rounded-full bg-brand-600 px-3 py-1 text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-white">{{ __('articles.new') }}</span>
+                <span data-new-badge class="rounded-full bg-brand-600 px-3 py-1 text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-white">{{ __('articles.new') }}</span>
             @endif
         </span>
     </span>
-    <span class="mt-5 flex items-center gap-x-3 text-[clamp(0.75rem,0.83vw,1.05rem)] text-ink/70">
+    <span class="mt-5 flex items-center gap-x-3 text-[clamp(0.8125rem,0.9vw,1.1rem)] text-ink/70">
         <time datetime="{{ $article['date'] }}">{{ \Illuminate\Support\Carbon::parse($article['date'])->isoFormat('LL') }}</time>
         <span aria-hidden="true">·</span>
         <span>{{ __('articles.minutes', ['count' => $article['minutes']]) }}</span>

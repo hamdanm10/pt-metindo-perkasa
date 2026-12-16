@@ -10,7 +10,7 @@
 @if ($slides)
     <section data-clients data-clients-previous="{{ __('home.clients.previous') }}" class="bg-lavender text-ink">
         <div class="container-site section-y">
-            <h2 data-anim="heading" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase">{{ __('home.clients.eyebrow') }}</h2>
+            <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ __('home.clients.eyebrow') }}</h2>
 
             <div class="mt-[2.8vw] text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight">
                 {{-- "Our", the word of the current slide (clients or partners, it slides and its width follows), and the trailing word. --}}
@@ -56,7 +56,7 @@
                                     <blockquote class="my-[1.39vw] text-[clamp(0.95rem,1.11vw,1.4rem)] leading-[1.42]">{{ $quote['quote'] }}</blockquote>
                                     <svg class="ms-auto h-[clamp(0.7rem,0.83vw,1.05rem)] w-auto" viewBox="0 0 31 18" fill="none" aria-hidden="true"><path fill="currentColor" d="M15.2143 17.312L19.4831 0.770378H30.0217L22.8848 17.312H15.2143ZM0.740402 17.312L4.9425 0.770378H15.5478L8.4109 17.312H0.740402Z"/></svg>
                                 </div>
-                                <figcaption class="mt-[2.8vw] flex items-end justify-between gap-4 text-[clamp(0.75rem,0.83vw,1.05rem)] leading-[1.35]">
+                                <figcaption class="mt-[2.8vw] flex items-end justify-between gap-4 text-[clamp(0.8125rem,0.9vw,1.1rem)] leading-[1.35]">
                                     <div>
                                         <div class="font-bold">{{ $quote['name'] }}</div>
                                         <div>{{ $quote['role'] }}</div>

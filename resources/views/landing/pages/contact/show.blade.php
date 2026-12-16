@@ -29,7 +29,7 @@
                     <div data-contact-view class="relative overflow-hidden rounded-lg bg-ink p-[clamp(1.4rem,2.2vw,2.75rem)] text-white" style="--focus-ring: #ffffff">
                         <span class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-brand-600" aria-hidden="true"></span>
                         <span class="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true"></span>
-                        <p class="relative text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-white/60">{{ __('pages.contact.phone') }}</p>
+                        <p class="relative text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wide text-white/60">{{ __('pages.contact.phone') }}</p>
                         <h2 class="relative mt-2 text-[clamp(1.6rem,2.4vw,3rem)] font-black uppercase leading-[0.95] tracking-tight">{{ $agent['name'] }}</h2>
                         @if ($agent['description'])
                             <p data-contact-description class="relative mt-[clamp(1.4rem,2vw,2.5rem)] max-w-[32em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-white/85" dir="auto">{{ $agent['description'] }}</p>

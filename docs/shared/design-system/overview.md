@@ -11,7 +11,7 @@ Fondasi visual yang dipakai landing dan dashboard: warna, tipografi, bentuk, duk
 | 3 | Biru dan indigo dari palet menjadi aksen kedua, bukan dominan | Supaya tidak berbenturan dengan logo merah |
 | 4 | Coral `#FF5A5F` tidak dipakai | Terlalu dekat dengan merah merek, dan kontras putih di atasnya hanya 3,05 |
 | 5 | Landing mengikuti gaya newengen.com (hero gelap, judul raksasa, kartu bergaris, sudut membulat kecil) dengan palet yang sama. Ilustrasi Recraft lama tidak dipakai | Permintaan client (redesign Nov 2026), lihat [`../../landing/ui/direction.md`](../../landing/ui/direction.md) |
-| 6 | Satu fondasi (warna, tipografi, jarak) untuk landing dan dashboard | Komponen dibedakan: landing lega dan ekspresif, dashboard padat dan jelas |
+| 6 | Satu fondasi (warna, jarak) untuk landing dan dashboard. **Huruf landing berbeda**: IBM Plex Sans, atas permintaan client; dashboard dan halaman login tetap Figtree | Komponen dibedakan: landing lega dan ekspresif, dashboard padat dan jelas |
 
 ## Warna
 
@@ -48,8 +48,8 @@ Aturan: teks merah di atas latar terang memakai `brand-700`. Di atas latar `ink`
 
 ## Tipografi
 
-- Latin (`en`, `id`): **Figtree** untuk teks isi. Judul **landing** juga Figtree (bobot 900, huruf kapital untuk judul besar). Judul **dashboard** dan halaman login juga Figtree.
-- Mandarin (`zh`): Noto Sans SC. Arab (`ar`): Noto Sans Arabic. Jepang (`ja`): Noto Sans JP. Untuk ketiganya judul memakai font yang sama dengan teks isi.
+- **Landing** (termasuk halaman galat landing): **IBM Plex Sans** (variabel, bobot sampai 700) untuk judul dan teks isi. Karakter teknisnya cocok untuk industri logam dan punya pasangan Arab dan Jepang. Teks kecil landing diperbesar: `text-xs` 13 px, `text-sm` 15 px, `text-base` 17 px (diatur di `landing.css`). **Dashboard** dan halaman login: **Figtree**.
+- Mandarin (`zh`): Noto Sans SC. Arab (`ar`): IBM Plex Sans Arabic. Jepang (`ja`): IBM Plex Sans JP. Untuk ketiganya judul memakai font yang sama dengan teks isi.
 - Font dipasang sendiri (self-host), bukan dari CDN pihak ketiga, supaya cepat dan tidak mengirim data pengunjung ke luar.
 - Hanya font untuk locale aktif yang dimuat. Font CJK besar, jadi dipakai subset atau `unicode-range`, dengan `font-display: swap`.
 - Tumpukan font diatur per locale lewat atribut `lang` pada `<html>`. Jangan memaksa satu font untuk semua bahasa.

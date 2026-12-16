@@ -1,6 +1,6 @@
 @php
     $tile = 'contact-tile group relative flex min-h-[clamp(6.5rem,8vw,10rem)] flex-col justify-between overflow-hidden rounded-lg border border-ink/15 bg-white p-[clamp(1.1rem,1.6vw,2rem)] transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-white focus-within:border-ink focus-within:bg-ink focus-within:text-white';
-    $label = 'text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-600 transition-colors duration-500 group-hover:text-brand-300 group-focus-within:text-brand-300';
+    $label = 'text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-brand-600 transition-colors duration-500 group-hover:text-brand-300 group-focus-within:text-brand-300';
     $value = 'mt-3 block text-[clamp(1.15rem,1.7vw,2.1rem)] font-black leading-tight tracking-tight';
     $copy = 'absolute end-[clamp(1rem,1.4vw,1.75rem)] top-[clamp(0.9rem,1.2vw,1.5rem)] z-10 inline-flex min-h-9 items-center rounded-full border border-current/30 px-3 text-xs font-bold transition-colors hover:bg-white hover:text-ink';
     $email = $contact['email'] ?? null;

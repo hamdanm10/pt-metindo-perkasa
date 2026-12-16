@@ -6,7 +6,7 @@
     $urlFor = fn (string $target, array $query = []) => $alternates[$target] ?? route($route->getName(), array_merge($route->parameters(), ['locale' => $target], $query));
     $targets = $alternates === null ? config('locales.landing') : array_keys($alternates);
     $default = in_array(config('locales.default'), $targets, true) ? config('locales.default') : ($targets[0] ?? $code);
-    $assets = ['resources/css/landing.css', 'resources/css/fonts/latin.css', 'resources/js/landing.js'];
+    $assets = ['resources/css/landing.css', 'resources/css/fonts/landing.css', 'resources/js/landing.js'];
 
     if (in_array($code, ['zh', 'ja', 'ar'], true)) {
         $assets[] = "resources/css/fonts/{$code}.css";

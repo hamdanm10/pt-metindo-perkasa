@@ -18,7 +18,7 @@
             <dl data-about-stats class="mt-[5vw] grid grid-cols-3 gap-[2vw] border-t border-white/20 pt-[2.5vw] max-lg:mt-12 max-lg:gap-4 max-lg:pt-8">
                 @foreach (['categories', 'processes', 'languages'] as $figure)
                     <div data-anim="hero-item" class="flex flex-col-reverse justify-end">
-                        <dt class="mt-[0.8vw] text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-white/80 max-lg:mt-2">{{ __("pages.about.figures.{$figure}") }}</dt>
+                        <dt class="mt-[0.8vw] text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wide text-white/80 max-lg:mt-2">{{ __("pages.about.figures.{$figure}") }}</dt>
                         <dd data-stat="{{ $figures[$figure] }}" class="text-[clamp(2.25rem,6vw,7.5rem)] font-black leading-[0.9] tabular-nums text-brand-300">{{ $figures[$figure] }}</dd>
                     </div>
                 @endforeach
@@ -79,7 +79,7 @@
             <ol data-anim="rows" class="mt-[2.5vw] grid gap-[1.5vw] max-lg:mt-6 max-lg:gap-4 md:grid-cols-3">
                 @foreach (['document', 'repeat', 'verify'] as $principle)
                     <li class="rounded-lg bg-lavender p-[clamp(1.25rem,2.2vw,2.75rem)]">
-                        <span class="text-[clamp(0.75rem,0.833vw,1.05rem)] font-extrabold text-brand-600" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="text-[clamp(0.8125rem,0.9vw,1.1rem)] font-extrabold text-brand-600" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         <h3 class="mt-[0.8vw] text-[clamp(1.1rem,1.5vw,1.9rem)] font-black max-lg:mt-3">{{ __("pages.about.principles.items.{$principle}.title") }}</h3>
                         <p class="mt-[0.5vw] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-[1.5] text-ink/75 max-lg:mt-2">{{ __("pages.about.principles.items.{$principle}.text") }}</p>
                     </li>
@@ -117,7 +117,7 @@
                     <ul class="mt-[3vw] grid gap-[1.5vw] max-lg:mt-8 max-lg:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($subsidiaries as $subsidiary)
                             <li data-sub="{{ $subsidiary['key'] }}" class="map-card rounded-lg border border-white/20 p-[clamp(1.25rem,1.8vw,2.25rem)]">
-                                <span class="text-[clamp(0.75rem,0.833vw,1.05rem)] font-extrabold text-brand-300" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="text-[clamp(0.8125rem,0.9vw,1.1rem)] font-extrabold text-brand-300" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                 <h3 class="mt-[0.8vw] text-[clamp(1.1rem,1.5vw,1.9rem)] font-bold leading-snug max-lg:mt-3" lang="en" dir="ltr">{{ $subsidiary['name'] }}</h3>
                                 <p class="mt-[0.4vw] text-[clamp(0.875rem,1vw,1.25rem)] text-white/70 max-lg:mt-2">{{ __("pages.about.subsidiaries.items.{$subsidiary['key']}") }}</p>
                                 <a href="https://www.google.com/maps/search/?api=1&query={{ $subsidiary['lat'] }},{{ $subsidiary['lng'] }}" target="_blank" rel="noopener noreferrer"

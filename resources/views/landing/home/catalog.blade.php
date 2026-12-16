@@ -66,7 +66,7 @@
 
                             <p class="mt-3 flex items-baseline gap-2 text-sm text-muted">
                                 <span class="text-[clamp(1.6rem,2vw,2.4rem)] font-black leading-none tabular-nums text-ink" dir="ltr">{{ count($processes) }}</span>
-                                <span class="font-semibold uppercase tracking-wide text-[0.7rem]">{{ __('landing.nav.processes') }}</span>
+                                <span class="font-semibold uppercase tracking-wide text-[0.75rem]">{{ __('landing.nav.processes') }}</span>
                             </p>
 
                             <ul class="mt-4 flex flex-wrap gap-1.5" lang="en" dir="ltr">

@@ -19,7 +19,7 @@
                     <span aria-hidden="true" class="rtl:-scale-x-100">/</span>
                     <span aria-current="page">{{ __('pages.services.detail.label') }}</span>
                 </nav>
-                <p data-anim="hero-item" class="inline-flex items-center gap-3 text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wider text-brand-300">
+                <p data-anim="hero-item" class="inline-flex items-center gap-3 text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wider text-brand-300">
                     <span class="h-px w-10 bg-brand-300" aria-hidden="true"></span>
                     {{ $position }} / {{ $total }}
                 </p>

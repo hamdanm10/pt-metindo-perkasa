@@ -5,20 +5,29 @@
 
 @source '../../storage/framework/views/*.php';
 
+/* The landing pages set their own face (the dashboard keeps the one in theme.css) and a slightly larger small text. */
+@theme {
+    --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+}
+
 @layer base {
     :lang(zh-Hans) {
-        --font-sans: 'Figtree Variable', 'Noto Sans SC Variable', ui-sans-serif, system-ui, sans-serif;
-        --font-display: 'Figtree Variable', 'Noto Sans SC Variable', ui-sans-serif, system-ui, sans-serif;
+        --font-sans: 'IBM Plex Sans Variable', 'Noto Sans SC Variable', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'IBM Plex Sans Variable', 'Noto Sans SC Variable', ui-sans-serif, system-ui, sans-serif;
     }
 
     :lang(ja) {
-        --font-sans: 'Figtree Variable', 'Noto Sans JP Variable', ui-sans-serif, system-ui, sans-serif;
-        --font-display: 'Figtree Variable', 'Noto Sans JP Variable', ui-sans-serif, system-ui, sans-serif;
+        --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans JP', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'IBM Plex Sans Variable', 'IBM Plex Sans JP', ui-sans-serif, system-ui, sans-serif;
     }
 
     :lang(ar) {
-        --font-sans: 'Figtree Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
-        --font-display: 'Figtree Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
+        --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'IBM Plex Sans Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
     }
 
     :lang(zh-Hans) body,
@@ -1002,7 +1011,7 @@ details[open] .lang-list > li {
 
 .field__label {
     display: block;
-    font-size: clamp(0.7rem, 0.78vw, 1rem);
+    font-size: clamp(0.8rem, 0.85vw, 1.05rem);
     font-weight: 800;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--color-ink) 70%, transparent);
