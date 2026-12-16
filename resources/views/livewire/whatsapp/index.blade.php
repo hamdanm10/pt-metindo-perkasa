@@ -1,4 +1,4 @@
-<div>
+<div class="form-friendly">
     <x-dashboard.page-header :title="__('whatsapp_manager.title')" :description="__('whatsapp_manager.description')" />
 
     <x-dashboard.flash />

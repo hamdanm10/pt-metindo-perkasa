@@ -324,3 +324,66 @@ document.querySelectorAll('.nav-dropdown').forEach((details) => {
         };
     });
 });
+
+/*
+ * Long forms marked data-guard. Leaving with unsaved changes asks first, and moving between the sections of a
+ * form brings its top into view.
+ */
+const guarded = () => document.querySelector('form[data-guard]');
+let unsaved = false;
+
+['input', 'change'].forEach((type) => {
+    document.addEventListener(type, (event) => {
+        if (event.target instanceof Element && event.target.closest('form[data-guard]')) {
+            unsaved = true;
+        }
+    });
+});
+
+window.addEventListener('beforeunload', (event) => {
+    if (unsaved && guarded()) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+
+// Adding, removing or picking from a dropdown changes a form without any input event.
+document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('form[data-guard] button[wire\\:click]') : null;
+
+    if (button && /^(add|remove|move|toggleRemove|select\(|clear)/.test(button.getAttribute('wire:click') ?? '')) {
+        unsaved = true;
+    }
+});
+
+document.addEventListener('livewire:init', () => {
+    // Nothing is left to lose after a save, unless it was refused and the form now shows why.
+    window.Livewire.hook('commit', ({ commit, succeed }) => {
+        if (!commit.calls.some(({ method }) => method === 'save' || method === 'resetPassword')) {
+            return;
+        }
+
+        const wasUnsaved = unsaved;
+        unsaved = false;
+
+        succeed(({ effects }) => {
+            if (effects.redirect) {
+                return;
+            }
+
+            window.setTimeout(() => {
+                if (document.querySelector('[data-form-errors]')) {
+                    unsaved = wasUnsaved;
+                }
+            }, 100);
+        });
+    });
+});
+
+window.addEventListener('form-section-changed', () => {
+    requestAnimationFrame(() => {
+        document.querySelector('[data-form-stepper]')?.scrollIntoView({ block: 'nearest' });
+        window.scrollTo({ top: 0 });
+        document.querySelector('[data-section-heading]:not([hidden] *)')?.focus({ preventScroll: true });
+    });
+});

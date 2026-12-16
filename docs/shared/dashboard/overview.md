@@ -81,3 +81,26 @@ Galat di `/app/*`, `/portal/*`, `/customer/*`, dan `/distributor/*` memakai hala
 - Livewire (A1) dan komponen formulir dan tabel.
 - Mode gelap, notifikasi, jejak halaman (breadcrumb), pencarian, profil pengguna, dan ganti kata sandi sendiri.
 - Grafik dan angka periodik di beranda (misalnya pembelian per bulan).
+
+## Form
+
+Semua form di panel memakai satu pola supaya mudah dipakai pengguna non-IT. Pola ini berlaku untuk semua peran; rincian tata letak form di dokumen fitur mengikuti bagian ini.
+
+| Form | Susunan |
+| --- | --- |
+| Proses | Info dasar, Langkah proses, Deskripsi, Video, Periksa & simpan |
+| Produk | Info dasar, Deskripsi, Dokumen & video, Tautan toko online, Periksa & simpan |
+| Riwayat | Info catatan, Cerita & tanya jawab, Berkas, Periksa & simpan |
+| Tanya Jawab | Pertanyaan, Jawaban, Gambar, Periksa & simpan |
+| Pembelian | Pembeli & tanggal, Produk, Berkas, Periksa & simpan |
+| Artikel | Jenis & gambar, Isi tulisan, Mesin pencari & terbit, Periksa & simpan |
+| Layanan | Info dasar, Teks layanan, Periksa & simpan |
+| Kategori proses, Asisten chat, Jenis riwayat, WhatsApp, Akun | Satu halaman |
+
+- **Form berlangkah:** trait `App\Livewire\Concerns\HasFormSections`. Semua bagian tetap ada di halaman sehingga isian tidak hilang. "Lanjut" hanya memeriksa bagian yang ditinggalkan. Saat menambah, Simpan ada di bagian terakhir; saat mengubah, ada di setiap bagian (di ponsel hanya Batal dan Simpan, pindah bagian lewat nomor di atas). Simpan yang ditolak membuka kesalahan pertama.
+- **Komponen** (`resources/views/components/dashboard/form/`): `stepper`, `section`, `errors`, `actions`, `languages`, `textarea`, `choice`, `switch`, `dropzone`, `review`.
+- **Tampilan** (kelas `.form-friendly`): kolom berkotak, label biasa, tanda **Wajib** atau **Opsional**, tombol selalu terlihat. Saringan di halaman daftar memakai gaya kolom yang sama.
+- **Pengaman:** peringatan sebelum meninggalkan perubahan yang belum disimpan (`data-guard`). Pesan kesalahan hilang begitu isian diperbaiki (`ClearsCorrectedErrors`).
+- Teks bersama di `lang/<locale>/forms.php`.
+- Customer dan distributor tidak punya form isian data; yang berubah untuk mereka hanya saringan dan tampilan daftar. Halaman login tidak diubah.
+

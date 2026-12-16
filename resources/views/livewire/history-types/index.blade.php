@@ -1,4 +1,4 @@
-<div>
+<div class="form-friendly">
     <x-dashboard.page-header :title="__('history_types.title')" :description="__('history_types.description')" />
 
     <x-dashboard.flash />

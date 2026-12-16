@@ -40,8 +40,6 @@ return [
     'actions' => 'Actions',
     'empty' => 'No purchases yet.',
     'empty_filtered' => 'No purchase matches your search.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'contents' => 'Contents',
     'products_count' => '{1} :count product|[0,*] :count products',
     'files_count' => '{1} :count file|[2,*] :count files',

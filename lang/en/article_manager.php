@@ -20,8 +20,6 @@ return [
     'edit' => 'Edit',
     'delete' => 'Delete',
     'confirm_delete' => 'Delete this article in every language? Its addresses will stop working. This cannot be undone.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'no_views' => 'No views yet: not published',
     'fields' => [
         'type' => 'Type',

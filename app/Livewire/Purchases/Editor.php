@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Purchases;
 
 use App\Actions\Purchases\SavePurchase;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Concerns\ResolvesActor;
 use App\Livewire\Concerns\ScopesPurchaseKind;
 use App\Livewire\Forms\PurchaseForm;
@@ -18,6 +19,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use ResolvesActor;
     use ScopesPurchaseKind;
     use WithFileUploads;
@@ -104,9 +106,7 @@ class Editor extends Component
             ? $this->authorize('create', Purchase::class)
             : $this->authorize('update', $this->purchase);
 
-        $this->form->kind = $this->kind;
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $savePurchase->execute(
             $this->purchase,
@@ -125,6 +125,27 @@ class Editor extends Component
         session()->flash('status', __($this->purchase === null ? 'purchases.messages.created' : 'purchases.messages.updated'));
 
         $this->redirectRoute($this->routePrefix().'.index');
+    }
+
+    protected function sectionCount(): int
+    {
+        return 4;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.items/', $key) => 2,
+            (bool) preg_match('/^(uploads|form\.files)/', $key) => 3,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->kind = $this->kind;
+        $this->form->normalize();
+        $this->form->validate();
     }
 
     public function render(): View

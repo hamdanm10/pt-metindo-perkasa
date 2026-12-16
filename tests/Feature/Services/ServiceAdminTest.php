@@ -236,9 +236,9 @@ class ServiceAdminTest extends TestCase
         $with = Service::factory()->create(['image_path' => 'services/kept.webp']);
 
         $marked = function (string $url) use ($admin): bool {
-            preg_match('/<label for="form-image".*?<\/label>/s', (string) $this->actingAs($admin)->get($url)->assertOk()->getContent(), $label);
+            preg_match('/<input id="form-image"[^>]*>/s', (string) $this->actingAs($admin)->get($url)->assertOk()->getContent(), $input);
 
-            return str_contains($label[0] ?? '', ' *</span>');
+            return str_contains($input[0] ?? '', 'aria-required="true"');
         };
 
         $this->assertTrue($marked('/app/services/create'));

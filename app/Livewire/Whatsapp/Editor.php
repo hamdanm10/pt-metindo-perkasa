@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Whatsapp;
 
 use App\Actions\Whatsapp\SaveWhatsappAgent;
+use App\Livewire\Concerns\ClearsCorrectedErrors;
 use App\Livewire\Forms\WhatsappAgentForm;
 use App\Models\WhatsappAgent;
 use Illuminate\Contracts\View\View;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Editor extends Component
 {
+    use ClearsCorrectedErrors;
+
     #[Locked]
     public ?WhatsappAgent $agent = null;
 

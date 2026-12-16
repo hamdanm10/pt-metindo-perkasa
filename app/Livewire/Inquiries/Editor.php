@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Inquiries;
 
 use App\Actions\Inquiries\SaveInquiry;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Concerns\ScopesInquiryKind;
 use App\Livewire\Forms\InquiryForm;
 use App\Models\Inquiry;
@@ -17,6 +18,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use ScopesInquiryKind;
     use WithFileUploads;
 
@@ -89,9 +91,7 @@ class Editor extends Component
             ? $this->authorize('create', Inquiry::class)
             : $this->authorize('update', $this->inquiry);
 
-        $this->form->kind = $this->kind;
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $saveInquiry->execute(
             $this->inquiry,
@@ -111,6 +111,27 @@ class Editor extends Component
         session()->flash('status', __($this->inquiry === null ? 'inquiries.messages.created' : 'inquiries.messages.updated'));
 
         $this->redirectRoute($this->routePrefix().'.index');
+    }
+
+    protected function sectionCount(): int
+    {
+        return 4;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.answer/', $key) => 2,
+            (bool) preg_match('/^(uploads|form\.images)/', $key) => 3,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->kind = $this->kind;
+        $this->form->normalize();
+        $this->form->validate();
     }
 
     public function render(): View

@@ -19,15 +19,12 @@ return [
     'confirm_delete' => 'Hapus nomor ini? Nomor hilang dari situs. Untuk menyembunyikannya sementara, nonaktifkan saja.',
     'actions' => 'Aksi',
     'empty' => 'Belum ada nomor. Tombol WhatsApp disembunyikan di situs sampai Anda menambahkan satu.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'fields' => [
         'name' => 'Nama',
         'number' => 'Nomor WhatsApp',
         'status' => 'Status',
         'description' => 'Teks di halaman kontak',
     ],
-    'filled' => 'terisi',
     'hints' => [
         'description' => 'Tampil di halaman kontak ini, di atas nomor, misalnya ajakan untuk mendaftar. Boleh dikosongkan. Bahasa yang kosong memakai teks bahasa Inggris.',
         'number' => 'Dengan kode negara, misalnya +62 812-0000-0001. Spasi, strip, dan tanda plus diabaikan.',

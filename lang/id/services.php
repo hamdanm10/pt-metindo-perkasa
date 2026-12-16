@@ -20,8 +20,6 @@ return [
     'search' => 'Cari nama',
     'actions' => 'Aksi',
     'empty' => 'Belum ada layanan.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'status' => 'Status',
     'active' => 'Aktif',
     'inactive' => 'Disembunyikan',

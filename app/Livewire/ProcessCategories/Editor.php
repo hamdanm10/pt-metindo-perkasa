@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\ProcessCategories;
 
 use App\Actions\ProcessCategories\SaveProcessCategory;
+use App\Livewire\Concerns\ClearsCorrectedErrors;
 use App\Livewire\Forms\ProcessCategoryForm;
 use App\Models\ProcessCategory;
 use App\Services\ProcessCategories\ProcessCategoryImageStore;
@@ -15,6 +16,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use ClearsCorrectedErrors;
     use WithFileUploads;
 
     #[Locked]

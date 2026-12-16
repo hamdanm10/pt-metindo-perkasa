@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Histories;
 
 use App\Actions\Histories\SaveHistory;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Concerns\ResolvesActor;
 use App\Livewire\Concerns\ScopesHistoryKind;
 use App\Livewire\Forms\HistoryForm;
@@ -18,6 +19,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use ResolvesActor;
     use ScopesHistoryKind;
     use WithFileUploads;
@@ -104,9 +106,7 @@ class Editor extends Component
             ? $this->authorize('create', History::class)
             : $this->authorize('update', $this->history);
 
-        $this->form->kind = $this->kind;
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $saveHistory->execute(
             $this->history,
@@ -128,6 +128,27 @@ class Editor extends Component
         session()->flash('status', __($this->history === null ? 'histories.messages.created' : 'histories.messages.updated'));
 
         $this->redirectRoute($this->routePrefix().'.index');
+    }
+
+    protected function sectionCount(): int
+    {
+        return 4;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.(description|questions)/', $key) => 2,
+            (bool) preg_match('/^(uploads|form\.files)/', $key) => 3,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->kind = $this->kind;
+        $this->form->normalize();
+        $this->form->validate();
     }
 
     public function render(): View

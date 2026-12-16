@@ -1,210 +1,125 @@
 @php
     $languages = config('locales.landing');
-    $erroredLocales = collect($errors->keys())
-        ->map(fn ($key) => preg_match('/^form\.descriptions\.([a-z]+)$/', $key, $m) ? $m[1] : null)
-        ->filter()->unique()->all();
+    $isEdit = $product !== null;
+    $sections = __('forms.product');
+    $errored = $this->erroredSections();
+    $erroredLocales = collect($errors->keys())->map(fn ($key) => preg_match('/^form\.descriptions\.([a-z]+)$/', $key, $m) ? $m[1] : null)->filter()->unique()->all();
+    $written = array_values(array_filter($languages, fn ($code) => trim($form->descriptions[$code] ?? '') !== ''));
+    $sources = ['' => __('products.sources.none'), 'file' => __('products.sources.file'), 'url' => __('products.sources.url')];
+    $on = count(array_filter($form->documentSources)) + ($form->videoSource !== '' ? 1 : 0);
 @endphp
 
-<div class="space-y-8">
-    <x-dashboard.page-header :title="$product === null ? __('products.create_title') : __('products.edit_title')" :description="$product === null ? __('products.create_description') : __('products.edit_description')" />
+<div class="form-friendly space-y-6">
+    <x-dashboard.page-header :title="$isEdit ? __('products.edit_title') : __('products.create_title')" :description="$isEdit ? __('products.edit_description') : __('products.create_description')" />
 
-    <form wire:submit="save" class="space-y-8" novalidate>
-        <x-dashboard.card class="max-w-2xl">
-            <div class="space-y-6">
-                <x-dashboard.field name="form.name" :label="__('products.fields.name')" :hint="__('products.hints.name')" wire:model="form.name" autocomplete="off" required />
+    <x-dashboard.form.stepper :sections="array_column($sections, 0)" :current="$section" :errored="$errored" class="max-w-3xl" />
+    <x-dashboard.form.errors class="max-w-3xl" />
 
-                <div>
-                    <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
-                        <input type="checkbox" wire:model="form.isActive" class="size-5 rounded border-ink/50 accent-brand-600">
-                        {{ __('products.fields.active') }}
+    <form wire:submit="{{ $isEdit || $section === 5 ? 'save' : 'nextSection' }}" class="space-y-6" novalidate data-guard>
+        <x-dashboard.form.section wire:key="section-1" :number="1" :current="$section" :title="$sections[0][0]" :help="$sections[0][1]">
+            <x-dashboard.field name="form.name" :label="__('products.fields.name')" :hint="__('products.hints.name')" wire:model.live.blur="form.name" autocomplete="off" badge="required" />
+            <x-dashboard.field name="form.price" :label="__('products.fields.price')" :hint="__('products.hints.price')" inputmode="numeric" wire:model="form.price" autocomplete="off" badge="optional" />
+
+            <div>
+                <x-dashboard.form.dropzone name="form.image" :label="__('products.fields.image')" :hint="__('products.hints.image')" badge="optional" :file="$form->image?->getClientOriginalName()" wire:model="form.image" accept="image/jpeg,image/png,image/webp" />
+                @if ($form->image && $form->image->isPreviewable() && ! $errors->has('form.image'))
+                    <img src="{{ $form->image->temporaryUrl() }}" alt="" class="mt-4 max-h-56 w-auto max-w-full rounded-lg object-contain">
+                @elseif ($currentImage)
+                    <figure class="mt-4">
+                        <img src="{{ $currentImage }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
+                        <figcaption class="mt-1 text-sm text-muted">{{ __('products.image_current') }}</figcaption>
+                    </figure>
+                    <label class="mt-1 inline-flex min-h-11 items-center gap-3 text-sm font-semibold">
+                        <input type="checkbox" wire:model="form.removeImage" class="size-5 rounded border-ink/50 accent-brand-600">
+                        {{ __('products.image_remove') }}
                     </label>
-                    <p class="text-sm text-muted">{{ __('products.hints.active') }}</p>
-                </div>
-
-                <div>
-                    <label for="form-image" class="field-label">{{ __('products.fields.image') }}</label>
-                    <input id="form-image" type="file" wire:model="form.image" accept="image/jpeg,image/png,image/webp"
-                           @error('form.image') aria-invalid="true" aria-describedby="form-image-error" @else aria-describedby="form-image-hint" @enderror
-                           class="mt-3 block w-full rounded-lg border-2 border-dashed border-ink/25 bg-white p-3 text-base file:me-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-600 file:px-4 file:font-bold file:text-white hover:file:bg-brand-700">
-                    <p id="form-image-hint" class="mt-2 text-sm text-muted">{{ __('products.hints.image') }}</p>
-                    @error('form.image')
-                        <p id="form-image-error" class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                    @enderror
-                    <div wire:loading wire:target="form.image" class="mt-2 text-sm text-muted">{{ __('products.uploading') }}</div>
-
-                    @if ($form->image && $form->image->isPreviewable() && ! $errors->has('form.image'))
-                        <img src="{{ $form->image->temporaryUrl() }}" alt="" class="mt-4 max-h-56 w-auto max-w-full rounded-lg object-contain">
-                    @elseif ($currentImage)
-                        <figure class="mt-4">
-                            <img src="{{ $currentImage }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
-                            <figcaption class="mt-1 text-sm text-muted">{{ __('products.image_current') }}</figcaption>
-                        </figure>
-                        <label class="mt-1 inline-flex min-h-11 items-center gap-3 text-sm font-semibold">
-                            <input type="checkbox" wire:model="form.removeImage" class="size-5 rounded border-ink/50 accent-brand-600">
-                            {{ __('products.image_remove') }}
-                        </label>
-                    @endif
-                </div>
-
-                <x-dashboard.field name="form.price" :label="__('products.fields.price')" :hint="__('products.hints.price')" inputmode="numeric" wire:model="form.price" autocomplete="off" />
+                @endif
             </div>
-        </x-dashboard.card>
 
-        <x-dashboard.card class="max-w-2xl">
-            <h2 class="text-xl font-bold">{{ __('products.fields.documents') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('products.hints.documents') }}</p>
+            <x-dashboard.form.switch wire:model="form.isActive" :label="__('products.fields.active')" :hint="__('products.hints.active')" />
+        </x-dashboard.form.section>
 
-            <div class="mt-4 space-y-6">
-                @foreach (\App\Models\Product::DOCUMENTS as $kind)
-                    <fieldset wire:key="document-{{ $kind }}" class="rounded-lg border border-ink/15 p-4">
-                        <legend class="px-1 text-base font-bold">{{ __("products.documents.{$kind}") }}</legend>
-                        <div class="flex flex-wrap gap-x-6">
-                            @foreach (['' => 'none', 'file' => 'file', 'url' => 'url'] as $value => $label)
-                                <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
-                                    <input type="radio" name="source-{{ $kind }}" value="{{ $value }}" wire:model.live="form.documentSources.{{ $kind }}" class="size-5 border-ink/50 accent-brand-600">
-                                    {{ __('products.sources.'.$label) }}
-                                </label>
-                            @endforeach
-                        </div>
-
-                        @if ($form->documentSources[$kind] === 'file')
-                            <div class="mt-3">
-                                <label for="form-file-{{ $kind }}" class="field-label">{{ __('products.fields.document_file') }}</label>
-                                <input id="form-file-{{ $kind }}" type="file" wire:model="form.documentFiles.{{ $kind }}" accept="application/pdf"
-                                       @error('form.documentFiles.'.$kind) aria-invalid="true" aria-describedby="form-file-{{ $kind }}-error" @else aria-describedby="form-file-{{ $kind }}-hint" @enderror
-                                       class="mt-3 block w-full rounded-lg border-2 border-dashed border-ink/25 bg-white p-3 text-base file:me-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-600 file:px-4 file:font-bold file:text-white hover:file:bg-brand-700">
-                                <p id="form-file-{{ $kind }}-hint" class="mt-2 text-sm text-muted">{{ __('products.hints.document_file') }}</p>
-                                @error('form.documentFiles.'.$kind)
-                                    <p id="form-file-{{ $kind }}-error" class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                                @enderror
-                                <div wire:loading wire:target="form.documentFiles.{{ $kind }}" class="mt-2 text-sm text-muted">{{ __('products.uploading') }}</div>
-
-                                @if ($current[$kind])
-                                    <p class="mt-3 text-sm"><a href="{{ $current[$kind] }}" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-4">{{ __('products.file_current') }}</a></p>
-                                @endif
-                            </div>
-                        @elseif ($form->documentSources[$kind] === 'url')
-                            <div class="mt-3">
-                                <x-dashboard.field :name="'form.documentUrls.'.$kind" :label="__('products.fields.document_url')" :hint="__('products.hints.url')" type="url" wire:model="form.documentUrls.{{ $kind }}" autocomplete="off" />
-                            </div>
-                        @endif
-                    </fieldset>
-                @endforeach
-            </div>
-        </x-dashboard.card>
-
-        <x-dashboard.card class="max-w-2xl">
-            <h2 class="text-xl font-bold">{{ __('products.fields.video') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('products.hints.video') }}</p>
-
-            <fieldset class="mt-4">
-                <legend class="sr-only">{{ __('products.fields.video') }}</legend>
-                <div class="flex flex-wrap gap-x-6">
-                    @foreach (['' => 'none', 'file' => 'file', 'url' => 'url'] as $value => $label)
-                        <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
-                            <input type="radio" name="source-video" value="{{ $value }}" wire:model.live="form.videoSource" class="size-5 border-ink/50 accent-brand-600">
-                            {{ __('products.sources.'.$label) }}
-                        </label>
-                    @endforeach
-                </div>
-            </fieldset>
-
-            @if ($form->videoSource === 'file')
-                <div class="mt-3">
-                    <label for="form-video" class="field-label">{{ __('products.fields.video_file') }}</label>
-                    <input id="form-video" type="file" wire:model="form.video" accept="video/mp4,video/webm"
-                           @error('form.video') aria-invalid="true" aria-describedby="form-video-error" @else aria-describedby="form-video-hint" @enderror
-                           class="mt-3 block w-full rounded-lg border-2 border-dashed border-ink/25 bg-white p-3 text-base file:me-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-600 file:px-4 file:font-bold file:text-white hover:file:bg-brand-700">
-                    <p id="form-video-hint" class="mt-2 text-sm text-muted">{{ __('products.hints.video_file') }}</p>
-                    @error('form.video')
-                        <p id="form-video-error" class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                    @enderror
-                    <div wire:loading wire:target="form.video" class="mt-2 text-sm text-muted">{{ __('products.uploading') }}</div>
-
-                    @if ($current['video'])
-                        <p class="mt-3 text-sm"><a href="{{ $current['video'] }}" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-4">{{ __('products.video_current') }}</a></p>
-                    @endif
-                </div>
-            @elseif ($form->videoSource === 'url')
-                <div class="mt-3">
-                    <x-dashboard.field name="form.videoUrl" :label="__('products.fields.video_url')" :hint="__('products.hints.video_url')" type="url" wire:model="form.videoUrl" autocomplete="off" />
-                </div>
-            @endif
-        </x-dashboard.card>
-
-        <x-dashboard.card class="max-w-2xl">
-            <h2 class="text-xl font-bold">{{ __('products.fields.links') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('products.hints.links') }}</p>
-
-            @error('form.links')
-                <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
+        <x-dashboard.form.section wire:key="section-2" :number="2" :current="$section" :title="$sections[1][0]" :help="$sections[1][1]">
+            <p class="text-sm text-muted">{{ __('products.hints.languages') }}</p>
+            <x-dashboard.form.languages :label="__('products.fields.languages')" :active="$activeLocale" :written="$written" :errored="$erroredLocales" />
+            @error('form.descriptions')
+                <p class="text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
             @enderror
+            @foreach ($languages as $code)
+                <div wire:key="panel-{{ $code }}" @class(['hidden' => $activeLocale !== $code])>
+                    <x-dashboard.form.textarea :name="'form.descriptions.'.$code" :label="__('products.fields.description')" rows="6" :badge="$code === config('locales.default') ? 'required' : 'optional'"
+                        dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model.live.blur="form.descriptions.{{ $code }}" />
+                </div>
+            @endforeach
+        </x-dashboard.form.section>
 
-            <ul class="mt-4 space-y-4">
+        <x-dashboard.form.section wire:key="section-3" :number="3" :current="$section" :title="$sections[2][0]" :help="$sections[2][1]">
+            <p class="text-sm text-muted">{{ __('products.hints.documents') }}</p>
+            @foreach (\App\Models\Product::DOCUMENTS as $kind)
+                <div wire:key="document-{{ $kind }}" class="space-y-4 rounded-lg border border-ink/15 p-4">
+                    <x-dashboard.form.choice :name="'source-'.$kind" :legend="__('products.documents.'.$kind)" :options="$sources" :model="'form.documentSources.'.$kind" />
+
+                    @if ($form->documentSources[$kind] === 'file')
+                        <x-dashboard.form.dropzone :name="'form.documentFiles.'.$kind" :label="__('products.fields.document_file')" :hint="__('products.hints.document_file')" :file="($form->documentFiles[$kind] ?? null)?->getClientOriginalName()" wire:model="form.documentFiles.{{ $kind }}" accept="application/pdf" />
+                        @if ($current[$kind])
+                            <p><a href="{{ $current[$kind] }}" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-4">{{ __('products.file_current') }}</a></p>
+                        @endif
+                    @elseif ($form->documentSources[$kind] === 'url')
+                        <x-dashboard.field :name="'form.documentUrls.'.$kind" :label="__('products.fields.document_url')" :hint="__('products.hints.url')" type="url" wire:model="form.documentUrls.{{ $kind }}" autocomplete="off" placeholder="https://" badge="required" />
+                    @endif
+                </div>
+            @endforeach
+
+            <div class="space-y-4 rounded-lg border border-ink/15 p-4">
+                <p class="text-sm text-muted">{{ __('products.hints.video') }}</p>
+                <x-dashboard.form.choice name="source-video" :legend="__('products.fields.video')" :options="$sources" model="form.videoSource" />
+                @if ($form->videoSource === 'file')
+                    <x-dashboard.form.dropzone name="form.video" :label="__('products.fields.video_file')" :hint="__('products.hints.video_file')" :file="$form->video?->getClientOriginalName()" wire:model="form.video" accept="video/mp4,video/webm" />
+                    @if ($current['video'])
+                        <p><a href="{{ $current['video'] }}" target="_blank" rel="noopener noreferrer" class="font-semibold underline underline-offset-4">{{ __('products.video_current') }}</a></p>
+                    @endif
+                @elseif ($form->videoSource === 'url')
+                    <x-dashboard.field name="form.videoUrl" :label="__('products.fields.video_url')" :hint="__('products.hints.video_url')" type="url" wire:model="form.videoUrl" autocomplete="off" placeholder="https://" badge="required" />
+                @endif
+            </div>
+        </x-dashboard.form.section>
+
+        <x-dashboard.form.section wire:key="section-4" :number="4" :current="$section" :title="$sections[3][0]" :help="$sections[3][1]">
+            <p class="text-sm text-muted">{{ __('products.hints.links') }}</p>
+            @error('form.links')
+                <p class="text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
+            @enderror
+            <ul class="space-y-3">
                 @foreach ($form->links as $index => $link)
-                    <li wire:key="link-{{ $index }}" class="grid gap-3 sm:grid-cols-[1fr_2fr_auto_auto] sm:items-start">
-                        <x-dashboard.field :name="'form.links.'.$index.'.label'" :label="__('products.fields.link_label')" wire:model="form.links.{{ $index }}.label" autocomplete="off" />
-                        <x-dashboard.field :name="'form.links.'.$index.'.url'" :label="__('products.fields.link_url')" type="url" wire:model="form.links.{{ $index }}.url" autocomplete="off" />
-                        <label class="inline-flex min-h-11 items-center gap-2 font-semibold sm:mt-8">
-                            <input type="checkbox" wire:model="form.links.{{ $index }}.active" class="size-5 rounded border-ink/50 accent-brand-600">
-                            {{ __('products.fields.link_active') }}<span class="sr-only"> {{ $index + 1 }}</span>
-                        </label>
-                        <div class="sm:pt-8">
-                            <button type="button" wire:click="removeLink({{ $index }})" class="row-action">{{ __('products.link_remove') }}<span class="sr-only"> {{ $index + 1 }}</span></button>
+                    <li wire:key="link-{{ $index }}" class="space-y-4 rounded-lg border-2 border-ink/15 p-4">
+                        <div class="grid gap-4 sm:grid-cols-[1fr_2fr]">
+                            <x-dashboard.field :name="'form.links.'.$index.'.label'" :label="__('products.fields.link_label')" wire:model="form.links.{{ $index }}.label" autocomplete="off" />
+                            <x-dashboard.field :name="'form.links.'.$index.'.url'" :label="__('products.fields.link_url')" type="url" wire:model="form.links.{{ $index }}.url" autocomplete="off" placeholder="https://" />
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
+                                <input type="checkbox" role="switch" wire:model="form.links.{{ $index }}.active" class="switch">
+                                {{ __('products.fields.link_active') }}<span class="sr-only"> {{ $index + 1 }}</span>
+                            </label>
+                            <button type="button" wire:click="removeLink({{ $index }})" class="row-action row-action--danger">{{ __('products.link_remove') }}<span class="sr-only"> {{ $index + 1 }}</span></button>
                         </div>
                     </li>
                 @endforeach
             </ul>
+            <button type="button" wire:click="addLink" class="add-row"><span class="text-xl" aria-hidden="true">+</span> {{ __('products.link_add') }}</button>
+        </x-dashboard.form.section>
 
-            <div class="mt-4">
-                <x-dashboard.button type="button" variant="secondary" wire:click="addLink">{{ __('products.link_add') }}</x-dashboard.button>
-            </div>
-        </x-dashboard.card>
+        <x-dashboard.form.section wire:key="section-5" :number="5" :current="$section" :title="$sections[4][0]" :help="$sections[4][1]">
+            <x-dashboard.form.review :rows="[
+                [1, __('products.fields.name'), $form->name],
+                [1, __('products.fields.price'), $form->price],
+                [1, __('products.fields.active'), $form->isActive ? __('forms.yes') : __('forms.no')],
+                [2, __('forms.written'), collect($written)->map(fn ($code) => config('locales.locales.'.$code.'.name'))->implode(', ')],
+                [3, $sections[2][0], __('forms.attachments', ['count' => $on])],
+                [4, __('products.fields.links'), collect($form->links)->pluck('label')->filter()->implode(', ')],
+            ]" />
+        </x-dashboard.form.section>
 
-        <x-dashboard.card>
-            <h2 class="text-xl font-bold">{{ __('products.fields.languages') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('products.hints.languages') }}</p>
-            @error('form.descriptions')
-                <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-            @enderror
-
-            <nav aria-label="{{ __('products.fields.languages') }}" class="mt-4">
-                <ul class="flex flex-wrap gap-2">
-                    @foreach ($languages as $code)
-                        <li>
-                            <button type="button" wire:click="selectLocale('{{ $code }}')"
-                                    @if ($activeLocale === $code) aria-current="true" @endif
-                                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold {{ $activeLocale === $code ? 'border-brand-700 bg-brand-700 text-white' : 'border-ink/40 text-ink hover:border-brand-700 hover:text-brand-700' }}">
-                                {{ config("locales.locales.{$code}.name") }}
-                                @if (in_array($code, $erroredLocales, true))
-                                    <span class="font-bold" aria-hidden="true">!</span>
-                                @endif
-                            </button>
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
-
-            @foreach ($languages as $code)
-                @php
-                    $dir = config("locales.locales.{$code}.dir");
-                    $lang = config("locales.locales.{$code}.html_lang");
-                @endphp
-                <div wire:key="panel-{{ $code }}" @class(['mt-6 max-w-2xl', 'hidden' => $activeLocale !== $code])>
-                    <label for="form-descriptions-{{ $code }}" class="field-label">{{ __('products.fields.description') }}</label>
-                    <textarea id="form-descriptions-{{ $code }}" rows="6" dir="{{ $dir }}" lang="{{ $lang }}" wire:model="form.descriptions.{{ $code }}"
-                              @error('form.descriptions.'.$code) aria-invalid="true" @enderror
-                              class="field-input"></textarea>
-                    @error('form.descriptions.'.$code)
-                        <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                    @enderror
-                </div>
-            @endforeach
-        </x-dashboard.card>
-
-        <div class="flex flex-wrap gap-3">
-            <x-dashboard.button type="submit" wire:loading.attr="disabled" wire:target="save,form.image,form.documentFiles,form.video">{{ __('products.save') }}</x-dashboard.button>
-            <x-dashboard.button variant="secondary" :href="route('app.products.index')">{{ __('products.cancel') }}</x-dashboard.button>
-        </div>
+        <x-dashboard.form.actions :cancel="route('app.products.index')" :section="$section" :total="5" :save-anywhere="$isEdit" target="save,form.image,form.documentFiles,form.video" />
     </form>
 </div>

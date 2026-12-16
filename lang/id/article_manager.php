@@ -20,8 +20,6 @@ return [
     'edit' => 'Ubah',
     'delete' => 'Hapus',
     'confirm_delete' => 'Hapus artikel ini di semua bahasa? Alamatnya tidak akan berfungsi lagi. Tindakan ini tidak bisa dibatalkan.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'no_views' => 'Belum ada view: belum terbit',
     'fields' => [
         'type' => 'Jenis',

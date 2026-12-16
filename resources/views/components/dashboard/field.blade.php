@@ -1,9 +1,9 @@
-@props(['name', 'label', 'type' => 'text', 'hint' => null])
+@props(['name', 'label', 'type' => 'text', 'hint' => null, 'badge' => null])
 
 @php($id = str_replace('.', '-', $name))
 
 <div class="field-group">
-    <label for="{{ $id }}" class="field-label">{{ $label }}@if ($attributes->has('required'))<span class="text-brand-600" aria-hidden="true"> *</span>@endif</label>
+    <label for="{{ $id }}" class="field-label">{{ $label }}@if ($badge)<span class="field-badge {{ $badge === 'required' ? 'field-badge--required' : '' }}">{{ __('forms.'.$badge) }}</span>@elseif ($attributes->has('required'))<span class="text-brand-600" aria-hidden="true"> *</span>@endif</label>
     @if ($type === 'password')
         <div class="relative">
             <input id="{{ $id }}" type="password"

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Processes;
 
 use App\Actions\Processes\SaveProcess;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Forms\ProcessForm;
 use App\Models\Process;
+use App\Models\ProcessCategory;
 use App\Models\Product;
 use App\Services\Processes\ProcessVideoStore;
 use Illuminate\Contracts\View\View;
@@ -18,6 +20,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use WithFileUploads {
         _uploadErrored as private failUpload;
     }
@@ -28,6 +31,9 @@ class Editor extends Component
     public ProcessForm $form;
 
     public string $activeLocale = 'en';
+
+    /** The process step whose fields are unfolded, or null when all are folded. */
+    public ?int $openStep = null;
 
     /**
      * The product dropdown of each step. A chosen product is added to the step and the dropdown is cleared.
@@ -85,7 +91,13 @@ class Editor extends Component
     {
         if (count($this->form->steps) < ProcessForm::MAX_STEPS) {
             $this->form->steps[] = $this->form->blankStep();
+            $this->openStep = count($this->form->steps) - 1;
         }
+    }
+
+    public function toggleStep(int $index): void
+    {
+        $this->openStep = $this->openStep === $index ? null : $index;
     }
 
     public function removeStep(int $index): void
@@ -93,6 +105,7 @@ class Editor extends Component
         unset($this->form->steps[$index]);
         $this->form->steps = array_values($this->form->steps);
         $this->picker = [];
+        $this->openStep = null;
     }
 
     public function moveStep(int $index, bool $up): void
@@ -102,6 +115,11 @@ class Editor extends Component
         if (isset($this->form->steps[$index], $this->form->steps[$target])) {
             [$this->form->steps[$index], $this->form->steps[$target]] = [$this->form->steps[$target], $this->form->steps[$index]];
             $this->picker = [];
+            $this->openStep = match ($this->openStep) {
+                $index => $target,
+                $target => $index,
+                default => $this->openStep,
+            };
         }
     }
 
@@ -140,8 +158,8 @@ class Editor extends Component
             ? $this->authorize('create', Process::class)
             : $this->authorize('update', $this->process);
 
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
+
         $video = $this->form->videoPayload();
 
         $saveProcess->execute(
@@ -162,6 +180,38 @@ class Editor extends Component
         $this->redirectRoute('app.processes.index');
     }
 
+    protected function sectionCount(): int
+    {
+        return 5;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.(steps\.\d+\.)?descriptions/', $key) => 3,
+            str_starts_with($key, 'form.steps') => 2,
+            str_starts_with($key, 'form.video') => 4,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->normalize();
+        $this->form->validate();
+    }
+
+    protected function revealError(string $key): void
+    {
+        if (preg_match('/^form\.steps\.(\d+)\./', $key, $match)) {
+            $this->openStep = (int) $match[1];
+        }
+
+        if (preg_match('/descriptions\.([a-z]+)$/', $key, $match)) {
+            $this->selectLocale($match[1]);
+        }
+    }
+
     public function render(ProcessVideoStore $videos): View
     {
         // Every step needs a dropdown value to bind to, even before a product is chosen.
@@ -171,6 +221,7 @@ class Editor extends Component
 
         return view('livewire.processes.editor', [
             'productNames' => $ids === [] ? [] : Product::query()->whereKey($ids)->pluck('name', 'id')->all(),
+            'categoryName' => ProcessCategory::query()->whereKey((int) $this->form->processCategoryId)->value('name'),
             'currentVideo' => $this->process?->video_path === null ? null : $videos->url($this->process->video_path),
         ])->layout('components.dashboard.layout', [
             'title' => __($this->process === null ? 'processes.create_title' : 'processes.edit_title'),

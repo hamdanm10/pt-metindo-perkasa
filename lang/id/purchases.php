@@ -40,8 +40,6 @@ return [
     'actions' => 'Aksi',
     'empty' => 'Belum ada pembelian.',
     'empty_filtered' => 'Tidak ada pembelian yang cocok dengan pencarian Anda.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'contents' => 'Isi',
     'products_count' => ':count produk',
     'files_count' => ':count berkas',

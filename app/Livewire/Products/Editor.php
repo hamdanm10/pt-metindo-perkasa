@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Products;
 
 use App\Actions\Products\SaveProduct;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Forms\ProductForm;
 use App\Models\Product;
 use App\Services\Products\ProductFileStore;
@@ -18,6 +19,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use WithFileUploads {
         _uploadErrored as private failUpload;
     }
@@ -100,8 +102,7 @@ class Editor extends Component
             ? $this->authorize('create', Product::class)
             : $this->authorize('update', $this->product);
 
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $saveProduct->execute(
             $this->product,
@@ -116,6 +117,34 @@ class Editor extends Component
         session()->flash('status', __($this->product === null ? 'products.messages.created' : 'products.messages.updated'));
 
         $this->redirectRoute('app.products.index');
+    }
+
+    protected function sectionCount(): int
+    {
+        return 5;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.descriptions/', $key) => 2,
+            (bool) preg_match('/^form\.(document|video)/', $key) => 3,
+            (bool) preg_match('/^form\.links/', $key) => 4,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->normalize();
+        $this->form->validate();
+    }
+
+    protected function revealError(string $key): void
+    {
+        if (preg_match('/^form\.(?:translations\.([a-z]+)\.|descriptions\.([a-z]+)$)/', $key, $match)) {
+            $this->selectLocale($match[2] ?? $match[1]);
+        }
     }
 
     public function render(ProductFileStore $files, ProductImageStore $images): View

@@ -61,3 +61,5 @@ Arsip pertanyaan yang pernah diajukan customer beserta jawabannya. **Admin dan s
 ## Test
 
 `tests/Feature/Inquiries/InquiryTest.php`: akses per peran dan area, matriks Policy, pemisahan data per customer (daftar, baca, gambar, saringan), `customer_id` wajib dan harus akun customer, membuat dan mengubah (termasuk batas staf), validasi, gambar (tersimpan privat sebagai WebP, tipe dan ukuran, batas 10, menghapus dan membatalkan), pelayanan gambar per peran, pencarian dan saringan, `nullOnDelete`, jumlah query tetap, menu, dan teks dua bahasa.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../dashboard/overview.md`](../dashboard/overview.md), bagian "Form".

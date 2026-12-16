@@ -17,8 +17,6 @@ return [
     'confirm_delete' => 'Delete this type? This cannot be undone.',
     'actions' => 'Actions',
     'empty' => 'No types yet. History records cannot be added until there is at least one type.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'fields' => [
         'name_en' => 'Name (English)',
         'name_id' => 'Name (Indonesian)',

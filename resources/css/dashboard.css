@@ -348,3 +348,133 @@ html[dir='rtl'] .field-select {
         animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 }
+
+/* Forms made easy to read: boxed inputs, labels in sentence case, and a word that says what must be filled. */
+.form-friendly .field-label {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: none;
+    color: var(--color-ink);
+}
+
+.form-friendly .field-input {
+    margin-top: 0.5rem;
+    padding: 0.7rem 0.9rem;
+    border: 2px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    border-radius: 0.5rem;
+    background-color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.form-friendly .field-input:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-blue) 30%, transparent);
+}
+
+.form-friendly .field-input[aria-invalid='true'] {
+    border-color: var(--color-brand-600);
+    background-color: var(--color-brand-50);
+}
+
+.form-friendly .field-select {
+    padding-inline-end: 2.5rem;
+    background-position: right 0.75rem center;
+}
+
+.field-badge {
+    display: inline-block;
+    margin-inline-start: 0.6rem;
+    padding: 0.05rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-lavender);
+    font-size: 0.75rem;
+    font-weight: 700;
+    vertical-align: 0.1em;
+    color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+
+.field-badge--required {
+    background: var(--color-brand-100);
+    color: var(--color-brand-800);
+}
+
+.switch {
+    position: relative;
+    width: 3rem;
+    height: 1.75rem;
+    appearance: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.switch::after {
+    position: absolute;
+    top: 0.2rem;
+    inset-inline-start: 0.2rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: #fff;
+    content: '';
+    transition: inset-inline-start 0.2s ease;
+}
+
+.switch:checked {
+    background: var(--color-brand-600);
+}
+
+.switch:checked::after {
+    inset-inline-start: 1.45rem;
+}
+
+.dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 1.75rem 1rem;
+    border: 2px dashed color-mix(in srgb, var(--color-ink) 28%, transparent);
+    border-radius: 0.75rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+    border-color: var(--color-brand-600);
+    background: var(--color-brand-50);
+}
+
+.dropzone:focus-within {
+    outline: 2px solid var(--color-accent-blue);
+    outline-offset: 2px;
+}
+
+.add-row {
+    display: flex;
+    width: 100%;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px dashed color-mix(in srgb, var(--color-ink) 30%, transparent);
+    border-radius: 0.5rem;
+    font-weight: 700;
+}
+
+.add-row:hover {
+    border-color: var(--color-brand-600);
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+}
+
+/* The "nothing here yet" row reads from the start, so a narrow screen does not cut it off. */
+.data-table td[colspan] {
+    white-space: normal;
+    text-align: start;
+}

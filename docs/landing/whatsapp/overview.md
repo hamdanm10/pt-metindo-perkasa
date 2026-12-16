@@ -48,3 +48,5 @@ Nomor yang sama dipakai sebagai **nomor telepon** di landing. `LANDING_CONTACT_P
 - Nama per bahasa dan keterangan jam layanan per nomor.
 - Pesan sapaan per nomor (sekarang satu sapaan untuk semua: `chat.whatsapp.message`).
 - Memigrasikan nomor dari `.env` lama: tidak ada otomatisasi, admin memasukkannya sekali lewat dashboard.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../../shared/dashboard/overview.md`](../../shared/dashboard/overview.md), bagian "Form".

@@ -6,6 +6,7 @@ namespace App\Livewire\Articles;
 
 use App\Actions\Articles\SaveArticle;
 use App\Enums\ArticleType;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Concerns\ResolvesActor;
 use App\Livewire\Forms\ArticleForm;
 use App\Models\Article;
@@ -16,6 +17,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use ResolvesActor;
     use WithFileUploads;
 
@@ -58,8 +60,7 @@ class Editor extends Component
             ? $this->authorize('create', Article::class)
             : $this->authorize('update', $this->article);
 
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $saved = $saveArticle->execute(
             $this->article,
@@ -72,6 +73,33 @@ class Editor extends Component
         session()->flash('status', __($this->article === null ? 'article_manager.messages.created' : 'article_manager.messages.updated'));
 
         $this->redirectRoute('app.articles.edit', $saved);
+    }
+
+    protected function sectionCount(): int
+    {
+        return 4;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.translations\.[a-z]+\.(meta_title|meta_description|image_alt|published)/', $key) => 3,
+            (bool) preg_match('/^form\.translations/', $key) => 2,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->normalize();
+        $this->form->validate();
+    }
+
+    protected function revealError(string $key): void
+    {
+        if (preg_match('/^form\.(?:translations\.([a-z]+)\.|descriptions\.([a-z]+)$)/', $key, $match)) {
+            $this->selectLocale($match[2] ?? $match[1]);
+        }
     }
 
     public function render(): View
