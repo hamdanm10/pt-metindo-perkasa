@@ -18,14 +18,14 @@
         <div data-anim="hero-item" data-hero-panel class="relative aspect-[1200/1410] w-full max-w-[40rem] justify-self-center lg:w-[min(100%,calc((100svh_-_var(--header-h)_-_6rem)_*_0.851))] lg:max-w-none lg:justify-self-center @container" aria-hidden="true">
             <x-landing.professor-scene class="size-full" />
             @if ($professorMessages !== [])
-                {{-- What the professor says, beside his head. The bubble fits the line it shows (up to 40% of the panel); motion/professor-bubble.js shows the lines in turn and resizes it, otherwise only the first shows. --}}
-                <div data-professor-bubble class="absolute bottom-[64%] start-[62%] w-max max-w-[36%] origin-bottom-left rounded-[1.25em] bg-white px-[1em] py-[0.75em] text-[clamp(0.75rem,3.3cqi,1.3rem)] font-bold leading-snug text-ink shadow-[0_0.6em_1.6em_-0.6em_rgb(0_0_0/0.45)] rtl:origin-bottom-right">
+                {{-- What the professor says, to the right of his head, each line with a small picture (stacked on a narrow panel). The bubble fits the line it shows (up to 38% of the panel); motion/professor-bubble.js shows the lines in turn and resizes it, otherwise only the first shows. His hair ends at 60% of the panel; the bubble stays above the shelf of bottles. --}}
+                <div data-professor-bubble class="absolute bottom-[77%] left-[62%] w-max max-w-[38%] origin-bottom-left rounded-[1.25em] bg-white p-[0.6em] @md:pe-[1em] text-[clamp(0.75rem,3cqi,1.2rem)] font-bold leading-snug text-ink shadow-[0_0.6em_1.6em_-0.6em_rgb(0_0_0/0.45)]">
                     <p>
                         @foreach ($professorMessages as $message)
-                            <span data-bubble-message @class(['block', 'hidden' => ! $loop->first])>{{ $message }}</span>
+                            <span data-bubble-message @class(['block', 'hidden' => ! $loop->first])><span class="flex flex-col items-start gap-[0.5em] @md:flex-row @md:items-center @md:gap-[0.7em]"><img src="{{ asset('images/landing/bubble/'.['metal', 'process', 'team'][$loop->index % 3].'.svg') }}" alt="" width="64" height="64" class="size-[2.4em] shrink-0"><span>{{ $message }}</span></span></span>
                         @endforeach
                     </p>
-                    <svg viewBox="0 0 24 20" class="absolute start-[1.1em] top-full -mt-px h-[1em] w-[1.2em] fill-white rtl:-scale-x-100"><path d="M0 0h24C17 4 9 11 2 20 4 13 4 6 0 0Z"/></svg>
+                    <svg viewBox="0 0 20 24" class="absolute bottom-[0.8em] right-full -mr-px h-[1.2em] w-[1em] fill-white"><path d="M20 0v24C16 17 9 14 0 18 8 12 14 7 20 0Z"/></svg>
                 </div>
             @endif
         </div>

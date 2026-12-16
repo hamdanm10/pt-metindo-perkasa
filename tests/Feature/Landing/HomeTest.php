@@ -752,7 +752,12 @@ class HomeTest extends TestCase
             foreach (array_values($lines) as $index => $line) {
                 $this->assertIsString($line);
                 $class = $index === 0 ? 'block' : 'block hidden';
-                $this->assertStringContainsString('<span data-bubble-message class="'.$class.'">'.e($line).'</span>', $bubble);
+                $picture = ['metal', 'process', 'team'][$index];
+                $this->assertMatchesRegularExpression(
+                    '~<span data-bubble-message class="'.$class.'"><span[^>]*><img src="[^"]*images/landing/bubble/'.$picture.'\.svg" alt=""[^>]*><span>'.preg_quote(e($line), '~').'</span></span></span>~u',
+                    $bubble,
+                );
+                $this->assertFileExists(public_path("images/landing/bubble/{$picture}.svg"));
             }
         }
     }
