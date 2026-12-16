@@ -1,6 +1,6 @@
 @php
     $slides = app(\App\Services\Landing\LandingClients::class)->slides();
-    // Example testimonials, one for each slide. The logo is one example file.
+    // Example testimonials, one for each slide. They have no logo, so an invented quote is never tied to a real company.
     $quotes = [
         'clients' => ['quote' => 'The Metindo team understood our finishing requirements from the first meeting. Coating quality stayed consistent across every batch, and delivery was always on schedule.', 'name' => 'Sample Customer', 'role' => 'Production Manager'],
         'partners' => ['quote' => 'Working with Metindo as a supply partner has been smooth. Their technical support helps our team solve process issues quickly, and the chemicals always arrive as specified.', 'name' => 'Sample Partner', 'role' => 'Business Development'],
@@ -56,12 +56,11 @@
                                     <blockquote class="my-[1.39vw] text-[clamp(0.95rem,1.11vw,1.4rem)] leading-[1.42]">{{ $quote['quote'] }}</blockquote>
                                     <svg class="ms-auto h-[clamp(0.7rem,0.83vw,1.05rem)] w-auto" viewBox="0 0 31 18" fill="none" aria-hidden="true"><path fill="currentColor" d="M15.2143 17.312L19.4831 0.770378H30.0217L22.8848 17.312H15.2143ZM0.740402 17.312L4.9425 0.770378H15.5478L8.4109 17.312H0.740402Z"/></svg>
                                 </div>
-                                <figcaption class="mt-[2.8vw] flex items-end justify-between gap-4 text-[clamp(0.8125rem,0.9vw,1.1rem)] leading-[1.35]">
+                                <figcaption class="mt-[2.8vw] text-[clamp(0.8125rem,0.9vw,1.1rem)] leading-[1.35]">
                                     <div>
                                         <div class="font-bold">{{ $quote['name'] }}</div>
                                         <div>{{ $quote['role'] }}</div>
                                     </div>
-                                    <img src="{{ asset('images/landing/clients/client-3.png') }}" alt="" loading="lazy" decoding="async" class="h-[clamp(1.75rem,2.22vw,2.75rem)] w-auto">
                                 </figcaption>
                             </figure>
                         @endforeach
