@@ -25,7 +25,7 @@
                         <li>
                             <a href="{{ route($item['route']) }}"
                                @if (request()->routeIs($item['active'])) aria-current="page" @endif
-                               class="{{ $link }}"><span class="uline">{{ __($item['label']) }}</span>@if ($newArticles && $item['route'] === 'landing.articles.index')<span data-new-badge class="ms-2 inline-flex items-center rounded-full bg-brand-600 px-2 py-1 text-[0.65rem] font-extrabold uppercase leading-none tracking-wide text-white">{{ __('articles.new') }}</span>@endif</a>
+                               class="{{ $link }}"><span class="uline">{{ __($item['label']) }}</span>@if ($newArticles && $item['route'] === 'landing.articles.index')<span data-new-badge class="ms-2 inline-flex items-center rounded-full bg-brand-600 px-2 py-1 text-[0.75rem] font-extrabold uppercase leading-none tracking-wide text-white">{{ __('articles.new') }}</span>@endif</a>
                         </li>
                     @endforeach
                 </ul>

@@ -10,7 +10,7 @@
     <dialog id="{{ $id }}" data-ecommerce-dialog aria-labelledby="{{ $id }}-title" class="m-auto max-h-[calc(100svh-2rem)] w-[min(48rem,calc(100vw-2rem))] max-w-none overflow-y-auto overscroll-contain rounded-lg border-2 border-white/30 bg-lavender p-0 text-ink shadow-[0_30px_80px_-20px_rgba(27,31,59,0.6)] backdrop:bg-ink/80" style="--focus-ring: #1b1f3b" data-lenis-prevent>
         <div class="relative overflow-hidden bg-ink px-5 pb-6 pt-5 text-white sm:px-8 sm:pb-8 sm:pt-7" style="--focus-ring: #ffffff">
             <div class="flex items-center justify-between gap-4">
-                <p class="text-[11px] font-extrabold uppercase tracking-wide text-brand-300">{{ __('home.hero.ecommerce') }}</p>
+                <p class="text-[0.75rem] font-extrabold uppercase tracking-wide text-brand-300">{{ __('home.hero.ecommerce') }}</p>
                 <button type="button" data-ecommerce-close aria-label="{{ __('home.ecommerce.close') }}" class="grid size-11 shrink-0 place-items-center rounded-lg ring-2 ring-inset ring-white/30 transition-colors hover:bg-white hover:text-ink">
                     <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
                 </button>

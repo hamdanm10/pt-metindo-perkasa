@@ -12,7 +12,7 @@
         ? url("/{$locale}")
         : ($context['dashboardArea'] === 'portal' ? url('/portal/login') : url('/'.$context['dashboardArea'].'/dashboard'));
 
-    $assets = ['resources/css/'.($landing ? 'landing' : 'dashboard').'.css', 'resources/css/fonts/latin.css'];
+    $assets = ['resources/css/'.($landing ? 'landing' : 'dashboard').'.css', 'resources/css/fonts/'.($landing ? 'landing' : 'latin').'.css'];
 
     if ($landing && in_array($locale, ['zh', 'ja', 'ar'], true)) {
         $assets[] = "resources/css/fonts/{$locale}.css";

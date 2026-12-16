@@ -7,9 +7,9 @@
     $phones = app(\App\Services\Landing\LandingContact::class)->agents();
     $address = $contact['address'] ?? null;
     $hours = $contact['hours'] ?? null;
-    $heading = 'text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-300';
-    $link = 'text-[clamp(0.75rem,0.833vw,1.05rem)] leading-[1.35]';
-    $label = 'text-[clamp(0.75rem,0.833vw,1.05rem)] text-white/55';
+    $heading = 'text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-brand-300';
+    $link = 'text-[clamp(0.8125rem,0.9vw,1.1rem)] leading-[1.35]';
+    $label = 'text-[clamp(0.8125rem,0.9vw,1.1rem)] text-white/55';
 @endphp
 
 {{-- Footer: the logo with the company name beside it above the company text with a button and the email and phone large, then the menu, the address and the offices in columns. The reference also has a newsletter form and a logo marquee; neither is here. --}}

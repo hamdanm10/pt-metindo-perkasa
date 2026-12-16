@@ -38,7 +38,7 @@
                 <div class="relative {{ $loop->even ? 'lg:order-2' : '' }}">
                     <span class="pointer-events-none absolute -top-[3vw] end-0 select-none text-[clamp(5.95rem,14.45vw,17.85rem)] font-black leading-none text-ink/[0.05] max-lg:-top-6" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                     <div class="relative">
-                        <p data-anim="heading" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-600">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ $total }}</p>
+                        <p data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-brand-600">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ $total }}</p>
                         <h2 data-anim="grow" class="mt-[1.2vw] text-balance text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight max-lg:mt-3">{{ $service['title'] }}</h2>
                         <p data-anim="heading" class="mt-[2vw] max-w-[30em] text-[clamp(1.05rem,1.4vw,1.75rem)] leading-[1.45] text-ink/75 max-lg:mt-5">{{ $service['description'] ?? $service['summary'] }}</p>
                         @if ($service['included'] !== [])

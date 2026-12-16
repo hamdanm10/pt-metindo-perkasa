@@ -20,13 +20,13 @@
                     <dl data-anim="hero-item" class="flex flex-wrap gap-x-[clamp(1.5rem,3vw,4rem)] gap-y-4 border-t border-white/20 pt-5 lg:min-w-[22vw]">
                         @isset($contact['email'])
                             <div>
-                                <dt class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-brand-300">{{ __('pages.contact.email') }}</dt>
+                                <dt class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wide text-brand-300">{{ __('pages.contact.email') }}</dt>
                                 <dd class="mt-1"><a href="mailto:{{ $contact['email'] }}" class="uline text-[clamp(1rem,1.25vw,1.6rem)] font-bold" dir="ltr">{{ $contact['email'] }}</a></dd>
                             </div>
                         @endisset
                         @isset($contact['hours'])
                             <div>
-                                <dt class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-brand-300">{{ __('pages.contact.hours') }}</dt>
+                                <dt class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wide text-brand-300">{{ __('pages.contact.hours') }}</dt>
                                 <dd class="mt-1 text-[clamp(1rem,1.25vw,1.6rem)] font-bold" dir="auto">{{ $contact['hours'] }}</dd>
                             </div>
                         @endisset
@@ -54,7 +54,7 @@
                             <span class="pointer-events-none absolute inset-0 -z-10 translate-y-full bg-brand-600 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-within:translate-y-0" aria-hidden="true"></span>
                             <span class="pointer-events-none absolute -bottom-[0.18em] -end-[0.04em] -z-10 select-none text-[clamp(6.8rem,11.05vw,14.45rem)] font-black leading-none text-transparent transition-[-webkit-text-stroke-color] duration-500 [-webkit-text-stroke:1.5px_rgb(255_255_255/0.16)] group-hover:[-webkit-text-stroke-color:rgb(255_255_255/0.35)]" aria-hidden="true" dir="ltr">{{ sprintf('%02d', $loop->iteration) }}</span>
 
-                            <p class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase tracking-wide text-white/70" dir="ltr">{{ sprintf('%02d', $loop->iteration) }} / {{ sprintf('%02d', $loop->count) }}</p>
+                            <p class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase tracking-wide text-white/70" dir="ltr">{{ sprintf('%02d', $loop->iteration) }} / {{ sprintf('%02d', $loop->count) }}</p>
 
                             <div class="flex items-end justify-between gap-4">
                                 <h3 class="text-[clamp(1.75rem,2.7vw,3.4rem)] font-black uppercase leading-[0.95] tracking-tight [overflow-wrap:anywhere]"><a href="{{ route('landing.contact.show', $agent['slug']) }}" class="before:absolute before:inset-0 before:z-10">{{ $agent['name'] }}</a></h3>

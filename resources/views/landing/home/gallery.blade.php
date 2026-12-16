@@ -2,7 +2,7 @@
     $slides = app(\App\Services\Landing\LandingGallery::class)->slides();
     $tones = ['bg-ink', 'bg-accent-indigo', 'bg-accent-blue', 'bg-brand-600'];
     $first = $slides[0] ?? null;
-    $meta = 'text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase';
+    $meta = 'text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase';
 @endphp
 
 @if ($slides)

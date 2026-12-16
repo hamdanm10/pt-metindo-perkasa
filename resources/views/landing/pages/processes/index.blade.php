@@ -16,7 +16,7 @@
                 <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.processes.intro') }}</p>
                 <p data-anim="hero-item" class="flex items-end gap-[1vw] max-lg:gap-3">
                     <span data-count="{{ count($categories) }}" class="text-[clamp(2.98rem,5.95vw,7.65rem)] font-black leading-[0.85] text-brand-300">{{ count($categories) }}</span>
-                    <span class="pb-[0.4vw] text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase max-lg:pb-1">{{ __('pages.processes.count') }}</span>
+                    <span class="pb-[0.4vw] text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase max-lg:pb-1">{{ __('pages.processes.count') }}</span>
                 </p>
             </div>
         </div>
@@ -51,11 +51,11 @@
                                     <x-landing.photo :name="'product-'.$category['slug']" :src="$category['image']" ratio="aspect-[16/8]" bare class="absolute inset-0 size-full bg-transparent! text-white!" />
                                 </div>
                                 <span data-pnumber class="absolute bottom-0 start-[clamp(1.25rem,2.2vw,2.75rem)] block overflow-hidden text-[clamp(3.4rem,7.65vw,9.35rem)] font-black leading-[0.8] text-white/35" aria-hidden="true"><span class="block">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span></span>
-                                <span class="absolute end-[clamp(1rem,1.6vw,2rem)] top-[clamp(1rem,1.6vw,2rem)] rounded-full bg-white px-3 py-1 text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-ink">{{ __('pages.processes.list') }} · {{ count($category['processes']) }}</span>
+                                <span class="absolute end-[clamp(1rem,1.6vw,2rem)] top-[clamp(1rem,1.6vw,2rem)] rounded-full bg-white px-3 py-1 text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-ink">{{ __('pages.processes.list') }} · {{ count($category['processes']) }}</span>
                             </div>
 
                             <div class="p-[clamp(1.25rem,2.4vw,3rem)]">
-                                <p data-pitem class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase text-brand-300">{{ __('pages.processes.position', ['number' => str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT), 'total' => count($categories)]) }}</p>
+                                <p data-pitem class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase text-brand-300">{{ __('pages.processes.position', ['number' => str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT), 'total' => count($categories)]) }}</p>
                                 <h2 data-ptitle class="mt-[0.6vw] text-[clamp(1.75rem,3.3vw,4.25rem)] font-black uppercase leading-[0.98] tracking-tight max-lg:mt-2" lang="en" dir="ltr">{{ $category['name'] }}</h2>
                                 <p data-pitem class="mt-[0.8vw] max-w-[34em] text-[clamp(1rem,1.15vw,1.45rem)] leading-snug text-white/75 max-lg:mt-3">{{ $category['description'] }}</p>
 

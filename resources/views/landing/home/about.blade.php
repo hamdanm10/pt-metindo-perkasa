@@ -10,7 +10,7 @@
 {{-- About, as on the reference: a label, a three-line headline with a graphic in the gap of each line, then the company text and button beside a deck of photos that changes its front card by itself. The three graphics are still pictures; the reference animates them. --}}
 <section class="bg-lavender text-ink">
     <div class="container-site section-y">
-        <h2 data-anim="heading" class="text-[clamp(0.7rem,0.78vw,1rem)] font-extrabold uppercase">{{ __('home.about.label') }}</h2>
+        <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ __('home.about.label') }}</h2>
 
         <p data-about-headline class="mt-[3.4vw] text-[clamp(1.91rem,7.7vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight">
             <span class="{{ $line }}">
