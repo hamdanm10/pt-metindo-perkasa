@@ -148,8 +148,8 @@ final class ProcessCatalogData
     /**
      * Sample documents, video, shop links and price of a product, so every part of the product dialog has something to
      * show. Nothing here is real: the document and shop addresses are placeholders. The brands (the products of the
-     * sheet and the surface treatments) have all four documents, a video and two shops; the plain chemicals have no
-     * brochure and no video (their dialog shows "Request to admin") and one shop.
+     * sheet and the surface treatments) have all four documents and two shops; the plain chemicals have no brochure
+     * (their dialog shows "Request to admin") and one shop. Every product has a video.
      *
      * @return array{price: int, links: list<array{label: string, url: string, is_active: bool}>, media: array<string, string>}
      */
@@ -164,9 +164,7 @@ final class ProcessCatalogData
             $media[$kind] = "https://example.com/samples/{$slug}/{$kind}.pdf";
         }
 
-        if ($brand) {
-            $media['video'] = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
-        }
+        $media['video'] = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 
         $links = [['label' => 'Tokopedia', 'url' => "https://www.tokopedia.com/search?q={$query}", 'is_active' => true]];
 
