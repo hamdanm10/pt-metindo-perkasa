@@ -27,7 +27,7 @@ Beranda landing page dalam lima bahasa, dengan semua bagian dari prototipe `home
 
 | Bagian | Isi | Catatan desain |
 | --- | --- | --- |
-| Layar intro | Logo putih di atas `ink`, tombol krimson "Click to begin" | Lihat aturan di bawah |
+| Layar intro | Judul beranda, tombol "Click to begin", pilihan bahasa, dan ilustrasi lini pelapisan dengan monogram yang dicelup | Lihat aturan di bawah |
 | Hero | Judul, satu paragraf, dua tombol: "Explore processes" (ke bagian katalog) dan "E-commerce" (membuka dialog toko online, lihat keputusan 14) | Latar `ink`, judul raksasa, panel monogram logo di kanan. Lihat [`../ui/design.md`](../ui/design.md) |
 | Video pengantar | "See how we work": judul dan paragraf di kiri, kotak video (7/12 lebar kontainer) di kanan dengan **thumbnail**, lingkaran putar, dan label "Watch intro video" yang terlihat | Hanya tampil bila ID video terisi. Thumbnail dari `public/images/landing/photos/video-thumbnail.{webp,jpg,jpeg,png}` (bila belum ada memakai foto `service-consultation` sebagai pengganti, lalu placeholder berlabel bila itu pun tidak ada). Diklik baru memuat YouTube (`youtube-nocookie`), thumbnail tidak diambil dari YouTube supaya tidak ada permintaan ke pihak ketiga sebelum klik |
 | Controlled process | **Satu section** berlatar lavender. Blok atas: judul, deskripsi, dan tumpukan empat kartu seukuran di kanan (di desktop; kartu depan berganti sendiri tiap 4 detik, tanpa label). Di bawahnya baris **empat dari 13 kategori** sebagai kartu bergambar (nama dan dua proses di bawahnya) dan tombol "View all processes" ke `/{locale}/processes` | Isi kartu adalah gambar placeholder `product-<slug>` sampai fotonya ada. Kartu turun dari tumpukan ke baris saat digulir ([`../ui/motion.md`](../ui/motion.md)). Sembilan kategori lain ada di halaman Products |
@@ -46,8 +46,8 @@ Teks asli bahasa Inggris dari prototipe dipakai apa adanya sebagai sumber, lalu 
 Aturan dari [`../ui/design.md`](../ui/design.md), diwujudkan begini:
 
 1. Markup ada di HTML dan disembunyikan lewat CSS. Skrip kecil di `<head>` menandai `<html>` bila sesi ini belum melihat intro (`sessionStorage`), dan CSS menampilkannya. Tanpa JavaScript, intro tidak tampil.
-2. Elemen `role="dialog"` dengan `aria-modal`, fokus dipindahkan ke tombol setelah animasi masuk selesai, dan isi halaman lainnya diberi `inert` selama intro tampil. Klik, Enter, atau Escape menutupnya (pemicu ganda diabaikan), lalu fokus pindah ke konten utama. Bila skrip intro tidak jalan, pengaman 4 detik melepas intro supaya halaman tidak terkunci.
-3. Animasi masuk dan keluar memakai GSAP (`resources/js/landing/intro.js`): logo dan tombol memudar masuk, dan saat ditutup seluruh layar memudar lalu hero mulai. Rinciannya di [`../ui/motion.md`](../ui/motion.md). Dengan `prefers-reduced-motion`, isi langsung terlihat dan intro langsung hilang tanpa animasi.
+2. Elemen `role="dialog"` dengan `aria-modal`, fokus dipindahkan ke dialog setelah animasi masuk selesai, dan isi halaman lainnya diberi `inert` selama intro tampil. Klik, Enter, atau Escape menutupnya (pemicu ganda diabaikan), lalu fokus pindah ke konten utama. Bila skrip intro tidak jalan, pengaman 4 detik melepas intro supaya halaman tidak terkunci.
+3. Animasi masuk dan keluar memakai GSAP (`resources/js/landing/intro.js`): monogram dicelup ke bak pelapisan, dan saat ditutup ia meluncur ke logo header sementara hero mulai. Rinciannya di [`../ui/motion.md`](../ui/motion.md). Dengan `prefers-reduced-motion`, isi langsung terlihat dan intro langsung hilang tanpa animasi.
 4. Hanya di beranda dan sekali per sesi. Konten beranda sudah ada di HTML di belakangnya.
 5. Dampak pada LCP dan INP diukur di L6.
 

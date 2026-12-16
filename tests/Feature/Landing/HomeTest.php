@@ -366,25 +366,26 @@ class HomeTest extends TestCase
             ->assertSeeText(__('home.intro.begin', [], 'id'));
     }
 
-    public function test_intro_shows_the_chat_professor_without_a_background_beside_the_headline(): void
+    public function test_intro_shows_the_way_in_above_the_plating_line_with_the_monogram(): void
     {
         $this->get('/en')->assertSeeInOrder([
-            'data-intro-word',
-            'images/landing/professor-head.svg',
+            'hreflang=',
+            __('home.hero.title'),
             'data-intro-close',
+            'data-intro-scene',
+            'data-intro-needle',
+            'data-intro-mark',
+            'images/brand/logo-white.svg',
         ], false);
-
-        $svg = (string) file_get_contents(public_path('images/landing/professor-head.svg'));
-        $this->assertStringNotContainsString('fill="#A9C2F5"', $svg);
     }
 
-    public function test_intro_shows_the_hero_headline_word_by_word_and_a_plain_language_list(): void
+    public function test_intro_shows_the_hero_headline_and_a_plain_language_list(): void
     {
         $html = (string) $this->get('/en')->getContent();
         $start = (int) strpos($html, 'id="intro"');
-        $intro = substr($html, $start, (int) strpos($html, '</nav>', $start) + 3000 - $start);
+        $intro = substr($html, $start, (int) strpos($html, 'data-intro-scene', $start) - $start);
 
-        $this->assertSame(count(explode(' ', __('home.hero.title'))), substr_count($intro, 'data-intro-word'));
+        $this->assertStringContainsString(__('home.hero.title'), $intro);
 
         foreach (config('locales.landing') as $code) {
             $this->assertStringContainsString('hreflang="'.config("locales.locales.{$code}.html_lang").'"', $intro);
