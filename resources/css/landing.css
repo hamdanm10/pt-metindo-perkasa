@@ -69,6 +69,143 @@
     overflow: hidden;
 }
 
+/* The opening screen: a muted plating line under a faint tiled wall. */
+.intro-stage {
+    --intro-line: #4a5087;
+    --intro-solid: #2a2f5c;
+    background-image:
+        linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+    background-size: 4.5rem 4.5rem;
+}
+
+/* The stage keeps 12:5 and stands on the floor; on narrow screens its sides run off the page. */
+.intro-floor {
+    container-type: size;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 9rem;
+}
+
+.intro-scene {
+    position: relative;
+    flex: none;
+    width: max(min(100cqw, 240cqh), min(56rem, 240cqh));
+    aspect-ratio: 12 / 5;
+}
+
+/* On upright screens the stage is zoomed onto the bath, so that it still fills the page. */
+@media (max-aspect-ratio: 1/1) {
+    .intro-scene {
+        width: min(260cqw, 240cqh);
+    }
+}
+
+/* From the rail down to the surface of the bath: whatever is lower is under the liquid. */
+.intro-well {
+    position: absolute;
+    inset: 5% 0 auto;
+    height: 62%;
+    overflow: hidden;
+}
+
+.intro-mark {
+    position: absolute;
+    left: 36.11%;
+    top: 30%;
+    width: 27.78%;
+    aspect-ratio: 612 / 256;
+}
+
+.intro-chain {
+    position: absolute;
+    top: -100%;
+    width: 4px;
+    height: 132%;
+    margin-left: -2px;
+    background: repeating-linear-gradient(var(--intro-line) 0 9px, transparent 9px 12px);
+}
+
+.intro-layer {
+    position: absolute;
+    inset: 0;
+    mask: var(--intro-logo) center / contain no-repeat;
+}
+
+.intro-raw {
+    background: #777a96;
+}
+
+.intro-plate {
+    background: linear-gradient(105deg, #b4b9d2 0%, #eef0f8 18%, #a3a8c6 34%, #fff 50%, #bfc4db 64%, #f2f4fb 82%, #acb1cc 100%) 100% 0 / 220% 100%;
+}
+
+.intro-flat {
+    background: #fff;
+    opacity: 0;
+}
+
+.intro-drip {
+    position: absolute;
+    top: 77%;
+    width: 5px;
+    height: 9px;
+    border-radius: 50%;
+    background: #aebcf5;
+    opacity: 0;
+}
+
+.intro-stop-light { stop-color: #d9dcee; }
+.intro-stop-mid { stop-color: #8489b0; }
+.intro-stop-dark { stop-color: #5b608a; }
+.intro-rail { stroke: var(--intro-line); stroke-width: 12; }
+.intro-line { stroke: var(--intro-line); stroke-width: 3; fill: none; }
+.intro-solid { fill: var(--intro-solid); stroke: var(--intro-line); stroke-width: 2; }
+.intro-wheel { fill: #6a70a8; }
+.intro-teeth { fill: none; stroke: #8489b0; stroke-width: 11; stroke-dasharray: 17 17.55; }
+.intro-hole { fill: var(--color-ink); }
+.intro-bore { fill: #6a6f98; }
+.intro-collar { stroke: #9498bd; stroke-width: 9; }
+.intro-tank { fill: #232752; stroke: var(--intro-line); stroke-width: 2; }
+.intro-rim { stroke: #6a70a8; stroke-width: 7; stroke-linecap: round; }
+.intro-rinse--0 { fill: #3b3d80; }
+.intro-rinse--1 { fill: #2f4a7e; }
+.intro-rinse--2 { fill: #353a72; }
+.intro-bath { fill: #34508f; }
+.intro-surface-line { stroke: #8ea2e8; stroke-width: 2; opacity: 0.55; }
+.intro-anode { fill: #5a5f8c; }
+.intro-bus { stroke: #a5705a; stroke-width: 8; stroke-linecap: round; }
+.intro-ripple { fill: none; stroke: #b9c6ff; stroke-width: 1.5; opacity: 0; }
+.intro-accent { fill: none; stroke: var(--color-brand-600); stroke-width: 4; }
+.intro-needle { stroke: #eef0f8; stroke-width: 3; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .intro-pending .intro-bubbles circle {
+        animation: intro-bubble 3.8s linear infinite;
+    }
+
+    .intro-pending .intro-sway {
+        animation: intro-sway 7s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes intro-bubble {
+    0% { transform: translateY(0); opacity: 0; }
+    20% { opacity: 0.5; }
+    100% { transform: translateY(-140px); opacity: 0; }
+}
+
+@keyframes intro-sway {
+    from { transform: rotate(-1.4deg); }
+    to { transform: rotate(1.4deg); }
+}
+
+.intro-bubbles circle {
+    fill: #b9c6ff;
+    opacity: 0;
+}
+
 .anim-hide [data-anim] {
     visibility: hidden;
 }

@@ -1,13 +1,11 @@
 import gsap from 'gsap';
 
 /**
- * The opening screen, shown once per browser session on the home page: flat crimson with the
- * monogram, the headline of the home page in very large type, and one wide bar to enter by.
- * Entering (no motion preference): the monogram opens from the left (0.9 seconds), the lines of
- * the headline rise out of their masks one after another (1 second, `expo.out`), the bar opens
- * from the left (1 second) and the languages fade in. Leaving: the content fades (0.3 seconds)
- * and the whole screen lifts away upward (0.9 seconds, `expo.inOut`); the home page starts its own
- * entrance halfway up (`intro:closing`), and `intro:closed` follows when the screen is gone.
+ * The opening screen, shown once per browser session on the home page: the headline and the way in
+ * above a muted plating line. Entering (no motion preference): the monogram hangs raw on the hoist,
+ * dips into the bath while the ammeter climbs, and comes out plated, dripping. The button does not
+ * wait for it. Leaving: the line fades, the monogram flies to its place in the header while the ink
+ * clears, and the home page starts its own entrance (`intro:closing`); `intro:closed` follows.
  */
 const intro = document.getElementById('intro');
 
@@ -63,26 +61,56 @@ if (intro && getComputedStyle(intro).display !== 'none') {
     }
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const logo = intro.querySelector('[data-intro-logo]');
-        const words = intro.querySelectorAll('[data-intro-word]');
+        const one = (name) => intro.querySelector(`[data-intro-${name}]`);
+        const all = (name) => intro.querySelectorAll(`[data-intro-${name}]`);
+        const [scene, well, hoist, mark, plate] = ['scene', 'well', 'hoist', 'mark', 'plate'].map(one);
+        const texts = [...items].filter((item) => item !== scene);
 
-        // The wrappers are shown at once; the parts inside move.
-        gsap.set(items, { autoAlpha: 1 });
-        gsap.set(words, { yPercent: 105 });
-        gsap.set(items.length ? [...items].filter((item) => item !== logo && item !== button) : [], { autoAlpha: 0 });
+        gsap.set(plate, { opacity: 0 });
 
-        gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: focusDialog })
-            .fromTo(logo, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9 }, 0.1)
-            .to(words, { yPercent: 0, duration: 1, stagger: 0.12 }, 0.3)
-            .fromTo(button, { clipPath: 'inset(0 100% 0 0 round 8px)', autoAlpha: 1 }, { clipPath: 'inset(0 0% 0 0 round 8px)', duration: 1, clearProps: 'clipPath' }, 0.7)
-            .to([...items].filter((item) => item !== logo && item !== button), { autoAlpha: 1, duration: 0.8 }, 0.9);
+        const entrance = gsap.timeline()
+            .fromTo(texts, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.08 }, 0.2)
+            .fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'power1.out' }, 0.1)
+            .to(hoist, { yPercent: 74, duration: 1.3, ease: 'power2.inOut' }, 1)
+            .fromTo(all('needle'), { rotation: 0, svgOrigin: '0 12' }, { rotation: 100, duration: 0.9, ease: 'power2.out' }, 1.9)
+            .fromTo(all('ripple'), { opacity: 0.8, scale: 0.55, transformOrigin: '50% 50%' }, { opacity: 0, scale: 1.3, duration: 1.4, ease: 'power1.out', stagger: 0.25, immediateRender: false }, 1.8)
+            .set(plate, { opacity: 1 }, 2.4)
+            .to(hoist, { yPercent: 0, duration: 1.6, ease: 'power2.inOut' }, 2.7)
+            .fromTo(all('ripple'), { opacity: 0.8, scale: 0.6 }, { opacity: 0, scale: 1.35, duration: 1.4, ease: 'power1.out', stagger: 0.25, immediateRender: false }, 3.2)
+            .to(all('needle'), { rotation: 0, duration: 1, ease: 'power2.inOut' }, 3.6)
+            .fromTo(plate, { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 1.5, ease: 'power2.inOut' }, 4)
+            .fromTo(all('drip'), { opacity: 0.9, y: 0 }, { opacity: 0, y: () => well.offsetHeight * 0.22, duration: 0.7, ease: 'power2.in', stagger: 0.3, repeat: 1, immediateRender: false }, 4.1)
+            .call(focusDialog, null, 1);
 
         animateClose = () => {
-            gsap.timeline({ onComplete: finish })
-                .to(items, { autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0)
-                .to(words, { yPercent: -40, autoAlpha: 0, duration: 0.5, ease: 'power2.in', stagger: 0.04 }, 0)
-                .to(intro, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, 0.15)
-                .call(announceClosing, null, 0.6);
+            entrance.progress(1);
+
+            const logo = document.querySelector('.header-mark');
+            const from = mark.getBoundingClientRect();
+            const to = logo.getBoundingClientRect();
+            const ink = getComputedStyle(intro).backgroundColor;
+
+            gsap.set(logo, { autoAlpha: 0 });
+            gsap.set(well, { overflow: 'visible' });
+
+            gsap.timeline({
+                onComplete: () => {
+                    gsap.set(logo, { clearProps: 'opacity,visibility' });
+                    finish();
+                },
+            })
+                .to(texts, { autoAlpha: 0, duration: 0.3, ease: 'power1.in' }, 0)
+                .to([scene.querySelector('svg'), one('raw'), ...all('chain'), ...all('drip')], { autoAlpha: 0, duration: 0.4 }, 0)
+                .to(mark, {
+                    x: to.left + to.width / 2 - (from.left + from.width / 2),
+                    y: to.top + to.height / 2 - (from.top + from.height / 2),
+                    scale: to.width / from.width,
+                    duration: 1,
+                    ease: 'power3.inOut',
+                }, 0.1)
+                .to(one('flat'), { opacity: 1, duration: 0.5 }, 0.5)
+                .to(intro, { backgroundColor: ink.replace('rgb(', 'rgba(').replace(')', ', 0)'), backgroundImage: 'none', duration: 0.8, ease: 'power1.inOut' }, 0.3)
+                .call(announceClosing, null, 0.5);
         };
     });
 
