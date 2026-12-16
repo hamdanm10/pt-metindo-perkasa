@@ -39,8 +39,6 @@ return [
     'actions' => 'Actions',
     'empty' => 'No questions yet.',
     'empty_filtered' => 'No question matches your search.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'pictures' => 'Pictures',
     'pictures_count' => '{1} :count picture|[2,*] :count pictures',
     'answer_heading' => 'Answer',

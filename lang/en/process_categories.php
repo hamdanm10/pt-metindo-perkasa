@@ -20,8 +20,6 @@ return [
     'search' => 'Search name',
     'actions' => 'Actions',
     'empty' => 'No process categories yet.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'image_current' => 'Current image',
     'status' => 'Status',
     'processes' => 'Processes',

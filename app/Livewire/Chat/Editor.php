@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Chat;
 
 use App\Actions\Chat\SaveChatEntry;
+use App\Livewire\Concerns\ClearsCorrectedErrors;
 use App\Livewire\Forms\ChatEntryForm;
 use App\Models\ChatEntry;
 use Illuminate\Contracts\View\View;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Editor extends Component
 {
+    use ClearsCorrectedErrors;
+
     #[Locked]
     public ?ChatEntry $entry = null;
 

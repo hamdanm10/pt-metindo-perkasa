@@ -79,3 +79,5 @@ Pemeriksaan manual di browser: alur penuh di desktop dan ponsel, pencarian langs
 - Hak staf yang lebih rinci. Saat ini staf tidak punya akses ke fitur ini sama sekali.
 - Mengelola admin dari dashboard (melihat, mengubah, atau menonaktifkan admin lain). Saat ini admin hanya dibuat lewat `admin:create` dan tidak muncul di daftar.
 - Halaman untuk admin mengganti kata sandi atau profilnya sendiri (admin tidak lagi bisa mengubah akunnya lewat halaman akun).
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../../../shared/dashboard/overview.md`](../../../shared/dashboard/overview.md), bagian "Form".

@@ -20,8 +20,6 @@ return [
     'search' => 'Cari nama',
     'actions' => 'Aksi',
     'empty' => 'Belum ada kategori proses.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'image_current' => 'Gambar saat ini',
     'status' => 'Status',
     'processes' => 'Proses',

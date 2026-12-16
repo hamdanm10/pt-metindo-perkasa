@@ -94,3 +94,5 @@ Pemeriksaan manual di browser: menulis di lima bahasa termasuk Arab (RTL di edit
 - Grafik view per hari, "artikel terpopuler" di beranda dashboard, urutan berdasarkan view, dan rincian view per bahasa di halaman ubah (datanya sudah tersimpan di `article_view_days`).
 - Terjemahan mesin sebagai draf, gambar di dalam isi, kategori dan tag, penjadwalan terbit, pengalihan slug lama, arsip, riwayat revisi, dan hak staf.
 - Kelola konten landing lainnya (kalimat beranda, produk, layanan, klien, video). Dirancang terpisah.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../../../shared/dashboard/overview.md`](../../../shared/dashboard/overview.md), bagian "Form".

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\HistoryTypes;
 
 use App\Actions\HistoryTypes\SaveHistoryType;
+use App\Livewire\Concerns\ClearsCorrectedErrors;
 use App\Livewire\Forms\HistoryTypeForm;
 use App\Models\HistoryType;
 use Illuminate\Contracts\View\View;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Editor extends Component
 {
+    use ClearsCorrectedErrors;
+
     #[Locked]
     public ?HistoryType $type = null;
 

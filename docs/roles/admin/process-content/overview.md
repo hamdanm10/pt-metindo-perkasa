@@ -48,7 +48,7 @@ Tiga branch berurutan dari `development`, masing-masing dengan test dan dokumen 
 | --- | --- | --- |
 | Produk | `/app/products`, `/create`, `/{product}/edit` | Daftar (nama, slug, lima badge bahasa, status, pencarian nama, 15 per halaman; kolom jumlah langkah yang memakai). Form: data bersama, tautan olshop (tambah/hapus baris, maks 10, baris kosong diabaikan, kotak Tampilkan per toko), foto produk, kartu **Documents** (Brosur, MSDS, TDS, COA; tiap dokumen: Tidak ada, Unggah berkas, atau Tautan) dan kartu **Product video** (Tidak ada, Unggah berkas, atau Tautan), tab bahasa. Slug dibuat dari nama saat ditambahkan dan tidak berubah |
 | Kategori proses | `/app/process-categories` (sudah ada) | Ditambah urutan, status, dan tab bahasa untuk deskripsi |
-| Proses | `/app/processes`, `/create`, `/{process}/edit` | Daftar dengan saringan kategori dan pencarian. Form: nama, kategori (dropdown pencarian), status, video (pilihan Tanpa video, Unggah berkas, atau Tautan, keputusan 11), editor langkah (nama, geser naik/turun, hapus, produk lewat dropdown pencarian yang menambah ke daftar chip), dan tab bahasa. Tiap tab memuat deskripsi proses dan deskripsi tiap langkah dalam bahasa itu. Tombol Naik/Turun di daftar menggeser proses di dalam kategorinya |
+| Proses | `/app/processes`, `/create`, `/{process}/edit` | Daftar dengan saringan kategori dan pencarian. Form dibagi **lima bagian bernomor** (lihat "Form yang mudah dipakai"): Info dasar (nama, kategori, status), Langkah proses (kartu yang bisa dilipat: nama, produk lewat dropdown pencarian, animasi, naik/turun, hapus dengan konfirmasi), Deskripsi (tab bahasa dengan tanda sudah atau belum ditulis; deskripsi proses dan tiap langkah), Video (keputusan 11), dan Periksa & simpan. Tombol Naik/Turun di daftar menggeser proses di dalam kategorinya |
 
 Menu ketiganya di grup konten, induk `catalog`, hanya untuk admin.
 
@@ -99,3 +99,7 @@ Menu ketiganya di grup konten, induk `catalog`, hanya untuk admin.
 **Data contoh produk** (`ProcessCatalogData::productSample()`; semuanya placeholder, bukan data asli): tiap produk punya harga contoh dan dokumen berupa **tautan** `https://example.com/samples/<slug>/<jenis>.pdf`. Merek (CK 800, Ecozin, RT-130, Palladium Activator, tiga Trivalent Chrome) punya keempat dokumen (Brosur, MSDS, TDS, COA), **video produk** (tautan YouTube contoh), dan dua tautan toko (Tokopedia dan Shopee, berupa halaman pencarian nama produk). Bahan kimia biasa hanya punya MSDS, TDS, dan COA, satu tautan toko (Tokopedia), tanpa brosur dan video, sehingga dialognya juga menampilkan keadaan "Request to admin".
 
 **Menjalankan ulang.** Kategori yang sudah ada dibiarkan. Produk dan proses yang alamatnya sudah ada **disimpan ulang dengan data contoh**: langkah, dokumen, video, dan tautan toko kembali ke contoh (perubahan admin pada record contoh itu hilang; berkas unggahan produk yang digantikan tautan dihapus). Inilah cara memperbarui data lokal yang masih memakai 221 langkah lama.
+
+## Form yang mudah dipakai
+
+Form Proses, Produk, dan Kategori proses mengikuti pola form dashboard: [`../../../shared/dashboard/overview.md`](../../../shared/dashboard/overview.md), bagian "Form".

@@ -1,4 +1,4 @@
-<div>
+<div class="form-friendly">
     <x-dashboard.page-header :title="__('chat_manager.title')" :description="__('chat_manager.description')" />
 
     <x-dashboard.flash />

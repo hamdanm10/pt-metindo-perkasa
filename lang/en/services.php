@@ -20,8 +20,6 @@ return [
     'search' => 'Search name',
     'actions' => 'Actions',
     'empty' => 'No services yet.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'status' => 'Status',
     'active' => 'Active',
     'inactive' => 'Hidden',

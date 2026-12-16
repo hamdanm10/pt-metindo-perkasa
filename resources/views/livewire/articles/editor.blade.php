@@ -1,95 +1,62 @@
 @php
     $languages = config('locales.landing');
-    $erroredLocales = collect($errors->keys())
-        ->map(fn ($key) => preg_match('/^form\.translations\.([a-z]+)\./', $key, $m) ? $m[1] : null)
-        ->filter()->unique()->all();
+    $isEdit = $article !== null;
+    $sections = __('forms.article');
+    $errored = $this->erroredSections();
+    $erroredLocales = collect($errors->keys())->map(fn ($key) => preg_match('/^form\.translations\.([a-z]+)\./', $key, $m) ? $m[1] : null)->filter()->unique()->all();
+    $written = $form->activeLocales();
+    $published = array_values(array_filter($languages, fn ($code) => (bool) $form->translations[$code]['published']));
+    $names = fn (array $codes) => collect($codes)->map(fn ($code) => config('locales.locales.'.$code.'.name'))->implode(', ');
     $editorLabels = __('article_manager.editor');
 @endphp
 
-<div class="space-y-8">
-    <x-dashboard.page-header :title="$article === null ? __('article_manager.create_title') : __('article_manager.edit_title')" :description="$article === null ? __('article_manager.create_description') : __('article_manager.edit_description')" />
+<div class="form-friendly space-y-6">
+    <x-dashboard.page-header :title="$isEdit ? __('article_manager.edit_title') : __('article_manager.create_title')" :description="$isEdit ? __('article_manager.edit_description') : __('article_manager.create_description')" />
 
     <x-dashboard.flash />
 
-    <form wire:submit="save" class="space-y-8" novalidate>
-        <x-dashboard.card>
-            <div class="space-y-6">
-                <x-dashboard.select name="form.type" :label="__('article_manager.fields.type')" wire:model="form.type" required>
-                    @foreach (\App\Enums\ArticleType::cases() as $case)
-                        <option value="{{ $case->value }}">{{ __('article_manager.types.'.$case->value) }}</option>
-                    @endforeach
-                </x-dashboard.select>
+    <x-dashboard.form.stepper :sections="array_column($sections, 0)" :current="$section" :errored="$errored" class="max-w-3xl" />
+    <x-dashboard.form.errors class="max-w-3xl" />
 
-                <div>
-                    <label for="form-thumbnail" class="field-label">{{ __('article_manager.fields.thumbnail') }}</label>
-                    <input id="form-thumbnail" type="file" wire:model="form.thumbnail" accept="image/jpeg,image/png,image/webp"
-                           @error('form.thumbnail') aria-invalid="true" aria-describedby="form-thumbnail-error" @else aria-describedby="form-thumbnail-hint" @enderror
-                           class="mt-3 block w-full rounded-lg border-2 border-dashed border-ink/25 bg-white p-3 text-base file:me-4 file:min-h-10 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-600 file:px-4 file:font-bold file:text-white hover:file:bg-brand-700">
-                    <p id="form-thumbnail-hint" class="mt-2 text-sm text-muted">{{ __('article_manager.hints.thumbnail') }}</p>
-                    @error('form.thumbnail')
-                        <p id="form-thumbnail-error" class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                    @enderror
-                    <div wire:loading wire:target="form.thumbnail" class="mt-2 text-sm text-muted">…</div>
+    <form wire:submit="{{ $isEdit || $section === 4 ? 'save' : 'nextSection' }}" class="space-y-6" novalidate data-guard>
+        <x-dashboard.form.section wire:key="section-1" :number="1" :current="$section" :title="$sections[0][0]" :help="$sections[0][1]">
+            <x-dashboard.select name="form.type" :label="__('article_manager.fields.type')" wire:model="form.type" badge="required">
+                @foreach (\App\Enums\ArticleType::cases() as $case)
+                    <option value="{{ $case->value }}">{{ __('article_manager.types.'.$case->value) }}</option>
+                @endforeach
+            </x-dashboard.select>
 
-                    @if ($form->thumbnail && $form->thumbnail->isPreviewable() && ! $errors->has('form.thumbnail'))
-                        <img src="{{ $form->thumbnail->temporaryUrl() }}" alt="" class="mt-4 aspect-video w-full max-w-sm rounded-lg object-cover">
-                    @elseif ($currentThumbnail)
-                        <figure class="mt-4">
-                            <img src="{{ app(\App\Services\Articles\ThumbnailStore::class)->url($currentThumbnail) }}" alt="" class="aspect-video w-full max-w-sm rounded-lg object-cover">
-                            <figcaption class="mt-1 text-sm text-muted">{{ __('article_manager.thumbnail_current') }}</figcaption>
-                        </figure>
-                    @endif
-                </div>
+            <div>
+                <x-dashboard.form.dropzone name="form.thumbnail" :label="__('article_manager.fields.thumbnail')" :hint="__('article_manager.hints.thumbnail')" :file="$form->thumbnail?->getClientOriginalName()" wire:model="form.thumbnail" accept="image/jpeg,image/png,image/webp" />
+                @if ($form->thumbnail && $form->thumbnail->isPreviewable() && ! $errors->has('form.thumbnail'))
+                    <img src="{{ $form->thumbnail->temporaryUrl() }}" alt="" class="mt-4 aspect-video w-full max-w-sm rounded-lg object-cover">
+                @elseif ($currentThumbnail)
+                    <figure class="mt-4">
+                        <img src="{{ app(\App\Services\Articles\ThumbnailStore::class)->url($currentThumbnail) }}" alt="" class="aspect-video w-full max-w-sm rounded-lg object-cover">
+                        <figcaption class="mt-1 text-sm text-muted">{{ __('article_manager.thumbnail_current') }}</figcaption>
+                    </figure>
+                @endif
             </div>
-        </x-dashboard.card>
+        </x-dashboard.form.section>
 
-        <x-dashboard.card>
-            <h2 class="text-xl font-bold">{{ __('article_manager.fields.languages') }}</h2>
-            <p class="mt-1 text-sm text-muted">{{ __('article_manager.hints.languages') }}</p>
+        <x-dashboard.form.section wire:key="section-2" :number="2" :current="$section" :title="$sections[1][0]" :help="$sections[1][1]">
+            <p class="text-sm text-muted">{{ __('article_manager.hints.languages') }}</p>
+            <x-dashboard.form.languages :label="__('article_manager.fields.languages')" :active="$activeLocale" :written="$written" :errored="$erroredLocales" :required="false" />
             @error('form.translations')
-                <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
+                <p class="text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
             @enderror
 
-            <nav aria-label="{{ __('article_manager.fields.languages') }}" class="mt-4">
-                <ul class="flex flex-wrap gap-2">
-                    @foreach ($languages as $code)
-                        <li>
-                            <button type="button" wire:click="selectLocale('{{ $code }}')"
-                                    @if ($activeLocale === $code) aria-current="true" @endif
-                                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold {{ $activeLocale === $code ? 'border-brand-700 bg-brand-700 text-white' : 'border-ink/40 text-ink hover:border-brand-700 hover:text-brand-700' }}">
-                                {{ config("locales.locales.{$code}.name") }}
-                                @if ($form->translations[$code]['published'])
-                                    <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
-                                    <span class="sr-only">{{ __('article_manager.status.published') }}</span>
-                                @endif
-                                @if (in_array($code, $erroredLocales, true))
-                                    <span class="font-bold" aria-hidden="true">!</span>
-                                @endif
-                            </button>
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
-
             @foreach ($languages as $code)
-                @php($dir = config("locales.locales.{$code}.dir"))
-                <div wire:key="panel-{{ $code }}" @class(['mt-6 space-y-6', 'hidden' => $activeLocale !== $code])>
-                    <x-dashboard.field :name="'form.translations.'.$code.'.title'" :label="__('article_manager.fields.title')" wire:model="form.translations.{{ $code }}.title" :placeholder="__('article_manager.placeholders.title')" :dir="$dir" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" />
+                @php $dir = config("locales.locales.{$code}.dir"); $lang = config("locales.locales.{$code}.html_lang"); @endphp
+                <div wire:key="writing-{{ $code }}" @class(['space-y-6', 'hidden' => $activeLocale !== $code])>
+                    <x-dashboard.field :name="'form.translations.'.$code.'.title'" :label="__('article_manager.fields.title')" wire:model.live.blur="form.translations.{{ $code }}.title" :placeholder="__('article_manager.placeholders.title')" :dir="$dir" :lang="$lang" />
                     <x-dashboard.field :name="'form.translations.'.$code.'.slug'" :label="__('article_manager.fields.slug')" :hint="__('article_manager.hints.slug')" wire:model="form.translations.{{ $code }}.slug" :placeholder="__('article_manager.placeholders.slug')" dir="ltr" autocapitalize="off" spellcheck="false" />
-
-                    <div>
-                        <label for="form-translations-{{ $code }}-excerpt" class="field-label">{{ __('article_manager.fields.excerpt') }}</label>
-                        <textarea id="form-translations-{{ $code }}-excerpt" rows="3" dir="{{ $dir }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.translations.{{ $code }}.excerpt" placeholder="{{ __('article_manager.placeholders.excerpt') }}"
-                                  class="field-input"></textarea>
-                        @error('form.translations.'.$code.'.excerpt')
-                            <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <x-dashboard.form.textarea :name="'form.translations.'.$code.'.excerpt'" :label="__('article_manager.fields.excerpt')" rows="3" :dir="$dir" :lang="$lang" wire:model="form.translations.{{ $code }}.excerpt" :placeholder="__('article_manager.placeholders.excerpt')" />
 
                     <div>
                         <span id="body-label-{{ $code }}" class="field-label">{{ __('article_manager.fields.body') }}</span>
                         <div wire:ignore data-tiptap data-labelled-by="body-label-{{ $code }}" data-input="body-{{ $code }}"
-                             data-dir="{{ $dir }}" data-lang="{{ config('locales.locales.'.$code.'.html_lang') }}"
+                             data-dir="{{ $dir }}" data-lang="{{ $lang }}"
                              data-labels="{{ json_encode($editorLabels) }}"
                              data-content="{{ $form->translations[$code]['body'] }}"
                              class="mt-2"></div>
@@ -98,25 +65,32 @@
                             <p class="mt-2 text-sm font-bold text-brand-700" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
+                </div>
+            @endforeach
+        </x-dashboard.form.section>
 
+        <x-dashboard.form.section wire:key="section-3" :number="3" :current="$section" :title="$sections[2][0]" :help="$sections[2][1]">
+            <x-dashboard.form.languages :label="__('article_manager.fields.languages')" :active="$activeLocale" :written="$written" :errored="$erroredLocales" :required="false" />
+
+            @foreach ($languages as $code)
+                @php $dir = config("locales.locales.{$code}.dir"); @endphp
+                <div wire:key="publishing-{{ $code }}" @class(['space-y-6', 'hidden' => $activeLocale !== $code])>
                     <x-dashboard.field :name="'form.translations.'.$code.'.meta_title'" :label="__('article_manager.fields.meta_title')" wire:model="form.translations.{{ $code }}.meta_title" :placeholder="__('article_manager.placeholders.meta_title')" :dir="$dir" />
                     <x-dashboard.field :name="'form.translations.'.$code.'.meta_description'" :label="__('article_manager.fields.meta_description')" :hint="__('article_manager.hints.meta_description')" wire:model="form.translations.{{ $code }}.meta_description" :placeholder="__('article_manager.placeholders.meta_description')" :dir="$dir" />
                     <x-dashboard.field :name="'form.translations.'.$code.'.image_alt'" :label="__('article_manager.fields.image_alt')" wire:model="form.translations.{{ $code }}.image_alt" :placeholder="__('article_manager.placeholders.image_alt')" :dir="$dir" />
-
-                    <div>
-                        <label class="inline-flex min-h-11 items-center gap-3 font-semibold">
-                            <input type="checkbox" wire:model="form.translations.{{ $code }}.published" class="size-5 rounded border-ink/50 accent-brand-600">
-                            {{ __('article_manager.fields.published') }}
-                        </label>
-                        <p class="text-sm text-muted">{{ __('article_manager.hints.published') }}</p>
-                    </div>
+                    <x-dashboard.form.switch wire:model="form.translations.{{ $code }}.published" :label="__('article_manager.fields.published').' ('.config('locales.locales.'.$code.'.name').')'" :hint="__('article_manager.hints.published')" />
                 </div>
             @endforeach
-        </x-dashboard.card>
+        </x-dashboard.form.section>
 
-        <div class="flex flex-wrap gap-3">
-            <x-dashboard.button type="submit" wire:loading.attr="disabled" wire:target="save,form.thumbnail">{{ __('article_manager.save') }}</x-dashboard.button>
-            <x-dashboard.button variant="secondary" :href="route('app.articles.index')">{{ __('article_manager.cancel') }}</x-dashboard.button>
-        </div>
+        <x-dashboard.form.section wire:key="section-4" :number="4" :current="$section" :title="$sections[3][0]" :help="$sections[3][1]">
+            <x-dashboard.form.review :rows="[
+                [1, __('article_manager.fields.type'), __('article_manager.types.'.$form->type)],
+                [2, __('forms.written'), $names($written)],
+                [3, __('article_manager.status.published'), $names($published)],
+            ]" />
+        </x-dashboard.form.section>
+
+        <x-dashboard.form.actions :cancel="route('app.articles.index')" :section="$section" :total="4" :save-anywhere="$isEdit" target="save,form.thumbnail" />
     </form>
 </div>

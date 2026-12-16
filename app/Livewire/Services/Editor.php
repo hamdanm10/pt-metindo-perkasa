@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Services;
 
 use App\Actions\Services\SaveService;
+use App\Livewire\Concerns\HasFormSections;
 use App\Livewire\Forms\ServiceForm;
 use App\Models\Service;
 use App\Services\Services\ServiceImageStore;
@@ -15,6 +16,7 @@ use Livewire\WithFileUploads;
 
 class Editor extends Component
 {
+    use HasFormSections;
     use WithFileUploads;
 
     #[Locked]
@@ -56,8 +58,7 @@ class Editor extends Component
             ? $this->authorize('create', Service::class)
             : $this->authorize('update', $this->service);
 
-        $this->form->normalize();
-        $this->form->validate();
+        $this->checkBeforeSaving();
 
         $saveService->execute(
             $this->service,
@@ -72,6 +73,32 @@ class Editor extends Component
         session()->flash('status', __($this->service === null ? 'services.messages.created' : 'services.messages.updated'));
 
         $this->redirectRoute('app.services.index');
+    }
+
+    protected function sectionCount(): int
+    {
+        return 3;
+    }
+
+    protected function sectionOf(string $key): int
+    {
+        return match (true) {
+            (bool) preg_match('/^form\.translations/', $key) => 2,
+            default => 1,
+        };
+    }
+
+    protected function checkForm(): void
+    {
+        $this->form->normalize();
+        $this->form->validate();
+    }
+
+    protected function revealError(string $key): void
+    {
+        if (preg_match('/^form\.(?:translations\.([a-z]+)\.|descriptions\.([a-z]+)$)/', $key, $match)) {
+            $this->selectLocale($match[2] ?? $match[1]);
+        }
     }
 
     public function render(ServiceImageStore $images): View

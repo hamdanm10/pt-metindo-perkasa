@@ -43,7 +43,6 @@ return [
     'all_statuses' => 'Semua status',
     'actions' => 'Aksi',
     'save' => 'Simpan',
-    'cancel' => 'Batal',
     'fields' => [
         'name' => 'Nama',
         'email' => 'Email',

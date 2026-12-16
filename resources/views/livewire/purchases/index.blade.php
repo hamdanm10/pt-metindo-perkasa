@@ -1,4 +1,4 @@
-<div>
+<div class="form-friendly">
     <x-dashboard.page-header :title="$kind === '' ? __('purchases.title') : __('purchases.kinds.'.$kind.'.title')" :description="$kind === '' ? __('purchases.description') : __('purchases.kinds.'.$kind.'.description')" />
 
     <x-dashboard.flash />

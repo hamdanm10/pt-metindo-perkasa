@@ -43,7 +43,6 @@ return [
     'all_statuses' => 'All statuses',
     'actions' => 'Actions',
     'save' => 'Save',
-    'cancel' => 'Cancel',
     'fields' => [
         'name' => 'Name',
         'email' => 'Email',

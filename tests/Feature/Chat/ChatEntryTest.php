@@ -155,14 +155,14 @@ class ChatEntryTest extends TestCase
             ->set('form.translations.id.question', 'Hanya pertanyaan')
             ->assertSeeHtml('wire:click="selectLocale(\'ja\')"');
 
-        $this->assertSame(1, substr_count($component->html(), 'class="mt-6 space-y-6"'));
-        $this->assertSame(4, substr_count($component->html(), 'mt-6 space-y-6 hidden'));
-        $this->assertSame(1, substr_count($component->html(), __('chat_manager.filled')));
+        $this->assertSame(1, preg_match_all('/wire:key="panel-[a-z]+" class="space-y-6"/', $component->html()));
+        $this->assertSame(4, substr_count($component->html(), 'class="space-y-6 hidden"'));
+        $this->assertSame(1, substr_count($component->html(), '✓ '.__('forms.written')));
 
         $component->call('selectLocale', 'ja')->assertSet('activeLocale', 'ja')
             ->call('selectLocale', 'xx')->assertSet('activeLocale', 'ja');
 
-        $this->assertSame(1, substr_count($component->call('save')->html(), '<span class="font-bold" aria-hidden="true">!</span>'));
+        $this->assertSame(1, substr_count($component->call('save')->html(), '! '.__('forms.has_error')));
     }
 
     public function test_a_follow_up_needs_an_existing_parent(): void

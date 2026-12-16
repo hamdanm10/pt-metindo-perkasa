@@ -17,8 +17,6 @@ return [
     'confirm_delete' => 'Hapus jenis ini? Tindakan ini tidak bisa dibatalkan.',
     'actions' => 'Aksi',
     'empty' => 'Belum ada jenis. Catatan riwayat belum bisa dibuat sebelum ada minimal satu jenis.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'fields' => [
         'name_en' => 'Nama (Inggris)',
         'name_id' => 'Nama (Indonesia)',

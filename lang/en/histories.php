@@ -41,8 +41,6 @@ return [
     'actions' => 'Actions',
     'empty' => 'No records yet.',
     'empty_filtered' => 'No record matches your search.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'contents' => 'Contents',
     'questions_count' => '{0} No questions|{1} :count question|[2,*] :count questions',
     'files_count' => '{1} :count file|[2,*] :count files',

@@ -39,8 +39,6 @@ return [
     'actions' => 'Aksi',
     'empty' => 'Belum ada pertanyaan.',
     'empty_filtered' => 'Tidak ada pertanyaan yang cocok dengan pencarian Anda.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'pictures' => 'Gambar',
     'pictures_count' => ':count gambar',
     'answer_heading' => 'Jawaban',

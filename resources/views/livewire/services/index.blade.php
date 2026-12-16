@@ -1,4 +1,4 @@
-<div>
+<div class="form-friendly">
     <x-dashboard.page-header :title="__('services.title')" :description="__('services.description')" />
 
     <x-dashboard.flash />

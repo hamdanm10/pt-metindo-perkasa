@@ -54,3 +54,5 @@ Menu "Chat assistant" / "Asisten chat" (ikon `question`) di grup Content, hanya 
 - Beberapa tautan per jawaban, gambar di jawaban, dan format teks (tebal, daftar).
 - Statistik pertanyaan yang paling sering diketuk.
 - Terjemahan zh, ar, dan ja untuk teks tetap chat belum ditinjau penutur asli.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../../shared/dashboard/overview.md`](../../shared/dashboard/overview.md), bagian "Form".

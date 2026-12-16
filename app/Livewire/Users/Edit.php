@@ -7,6 +7,7 @@ namespace App\Livewire\Users;
 use App\Actions\Users\ResetUserPassword;
 use App\Actions\Users\SetUserActive;
 use App\Actions\Users\UpdateUser;
+use App\Livewire\Concerns\ClearsCorrectedErrors;
 use App\Livewire\Concerns\ManagesAccountKind;
 use App\Livewire\Concerns\ResolvesActor;
 use App\Livewire\Forms\UserForm;
@@ -18,6 +19,7 @@ use Livewire\Component;
 
 class Edit extends Component
 {
+    use ClearsCorrectedErrors;
     use ManagesAccountKind;
     use ResolvesActor;
 

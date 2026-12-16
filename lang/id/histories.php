@@ -41,8 +41,6 @@ return [
     'actions' => 'Aksi',
     'empty' => 'Belum ada catatan.',
     'empty_filtered' => 'Tidak ada catatan yang cocok dengan pencarian Anda.',
-    'save' => 'Simpan',
-    'cancel' => 'Batal',
     'contents' => 'Isi',
     'questions_count' => '{0} Tanpa pertanyaan|[1,*] :count pertanyaan',
     'files_count' => '[1,*] :count berkas',

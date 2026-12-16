@@ -18,8 +18,6 @@ return [
     'search' => 'Search name',
     'actions' => 'Actions',
     'empty' => 'No products yet.',
-    'save' => 'Save',
-    'cancel' => 'Cancel',
     'used_in_steps' => 'Used in steps',
     'status' => 'Status',
     'active' => 'Active',

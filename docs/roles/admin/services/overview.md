@@ -40,3 +40,5 @@ Admin menambah dan mengubah layanan perusahaan dari dashboard. Layanan punya **d
 ## Ditunda
 
 - Urutan lewat seret dan lepas, judul `<title>` dan deskripsi meta per layanan, alt gambar per bahasa.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../../../shared/dashboard/overview.md`](../../../shared/dashboard/overview.md), bagian "Form".

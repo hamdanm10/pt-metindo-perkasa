@@ -62,3 +62,5 @@ Rancangan awal karena detail dari client belum lengkap. Harga dan total sengaja 
 ## Test
 
 `tests/Feature/Purchases/PurchaseProductDocumentsTest.php`: dialog dokumen produk untuk customer dan distributor (berkas, tautan, tidak tersedia), dua bahasa, produk terhapus tanpa tombol, area admin dan staf tanpa dialog, pembeli lain 404, dan jumlah query tetap. `tests/Feature/Purchases/PurchaseTest.php`: akses per peran, matriks Policy (staf hanya miliknya, admin semua, pembeli membaca miliknya), halaman dan berkas pembeli (hanya miliknya, 404 untuk pembeli lain, tanpa data staf), pemisahan halaman customer dan distributor (daftar, baca, ubah, dan peran pembeli), membuat dan mengubah (termasuk penggantian baris produk), validasi (pembeli harus berperan sesuai halaman, produk ganda, jumlah, tanggal), berkas (tersimpan privat dengan nama acak, tipe dan ukuran, batas 10, menghapus dan membatalkan), unduhan per peran, pencarian dan saringan, `nullOnDelete` produk, jumlah query tetap, menu, dan teks dua bahasa.
+
+Tata letak form fitur ini mengikuti pola form dashboard: [`../dashboard/overview.md`](../dashboard/overview.md), bagian "Form".
