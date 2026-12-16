@@ -7,12 +7,10 @@ namespace Database\Seeders;
 use App\Models\Product;
 
 /**
- * The data of the ten plating processes in `docs/references/10 PROSES PLATING 2026(2).xlsx`, ready for the
- * ProcessCatalogSeeder: categories, products, processes and their steps, in the five landing languages
- * (en, id, zh, ar, ja). A step is `[name, animation, time, temperature, current, rectifier, products]`, written as it
- * is in the sheet (cleaned of typos); the seeder turns the numbers into a sentence in each language.
- *
- * Where the sheet is ambiguous the choice is noted next to it.
+ * Sample data for the ProcessCatalogSeeder: the thirteen categories of `docs/references/category-processes`, with one
+ * process and two products each, in the five landing languages (en, id, zh, ar, ja). Everything except the category
+ * names is made up until the client sends the real process flows. A step is `[name, animation, product keys,
+ * descriptions]`; without descriptions the sentence of its station is used. Pictures are in `database/seeders/images`.
  */
 final class ProcessCatalogData
 {
@@ -62,100 +60,71 @@ final class ProcessCatalogData
     }
 
     /**
-     * The words around the numbers of a step (time, temperature, current, rectifier) and its units.
-     *
-     * @return array<string, array<string, string>>
-     */
-    public static function labels(): array
-    {
-        return [
-            'en' => ['time' => 'Time', 'temp' => 'Temperature', 'current' => 'Current density', 'rectifier' => 'Rectifier', 'room' => 'Room temperature', 'min' => 'min', 'sec' => 'sec', 'hour' => 'h'],
-            'id' => ['time' => 'Waktu', 'temp' => 'Suhu', 'current' => 'Rapat arus', 'rectifier' => 'Rectifier', 'room' => 'Suhu ruang', 'min' => 'menit', 'sec' => 'detik', 'hour' => 'jam'],
-            'zh' => ['time' => '时间', 'temp' => '温度', 'current' => '电流密度', 'rectifier' => '整流器', 'room' => '室温', 'min' => '分钟', 'sec' => '秒', 'hour' => '小时'],
-            'ar' => ['time' => 'الوقت', 'temp' => 'درجة الحرارة', 'current' => 'كثافة التيار', 'rectifier' => 'المقوّم', 'room' => 'درجة حرارة الغرفة', 'min' => 'دقيقة', 'sec' => 'ثانية', 'hour' => 'ساعة'],
-            'ja' => ['time' => '時間', 'temp' => '温度', 'current' => '電流密度', 'rectifier' => '整流器', 'room' => '室温', 'min' => '分', 'sec' => '秒', 'hour' => '時間'],
-        ];
-    }
-
-    /**
      * @return list<array{name: string, image: string, descriptions: array<string, string>}>
      */
     public static function categories(): array
     {
         return [
-            ['name' => 'Decorative Plating', 'image' => 'service-electroplating.jpg', 'descriptions' => [
-                'en' => 'Bright multi-layer finishes for appearance: nickel and chrome, copper under-layers, and plating on plastic.',
-                'id' => 'Lapisan akhir berlapis yang mengilap untuk tampilan: nikel dan krom, lapisan dasar tembaga, serta pelapisan pada plastik.',
-                'zh' => '注重外观的多层光亮镀层：镍铬、铜底层以及塑料电镀。',
-                'ar' => 'تشطيبات متعددة الطبقات لامعة للمظهر: النيكل والكروم وطبقات النحاس التحتية والطلاء على البلاستيك.',
-                'ja' => '外観のための光沢のある多層めっき：ニッケル・クロム、銅下地、プラスチックへのめっき。',
-            ]],
-            ['name' => 'Functional Plating', 'image' => 'service-chemical-supply.jpg', 'descriptions' => [
-                'en' => 'Coatings that do a job: corrosion protection, wear resistance, solderability and bearing surfaces.',
-                'id' => 'Lapisan yang punya fungsi: tahan korosi, tahan aus, mudah disolder, dan permukaan bantalan.',
-                'zh' => '具有实际功能的镀层：防腐蚀、耐磨、可焊接以及轴承表面。',
-                'ar' => 'طلاءات ذات وظيفة: الحماية من التآكل ومقاومة البلى وقابلية اللحام وأسطح المحامل.',
-                'ja' => '機能を果たす皮膜：防食、耐摩耗、はんだ付け性、軸受面。',
-            ]],
-            ['name' => 'Anodizing', 'image' => 'service-consultation.jpg', 'descriptions' => [
-                'en' => 'An oxide film grown on aluminium, which can be dyed and sealed.',
-                'id' => 'Lapisan oksida yang ditumbuhkan pada aluminium, bisa diwarnai dan disegel.',
-                'zh' => '在铝上生长的氧化膜，可染色并封孔。',
-                'ar' => 'غشاء أكسيدي ينمو على الألومنيوم ويمكن صبغه وإغلاقه.',
-                'ja' => 'アルミニウムに成長させる酸化皮膜。着色と封孔ができます。',
-            ]],
-            ['name' => 'Phosphating', 'image' => 'sample-business.jpg', 'descriptions' => [
-                'en' => 'Conversion coatings that protect steel and help parts run smoothly together.',
-                'id' => 'Lapisan konversi yang melindungi baja dan membuat komponen bergesekan lebih halus.',
-                'zh' => '保护钢材并使零件配合更顺滑的转化膜。',
-                'ar' => 'طلاءات تحويلية تحمي الفولاذ وتجعل القطع تعمل معاً بسلاسة.',
-                'ja' => '鋼を保護し、部品同士の摺動を滑らかにする化成皮膜。',
-            ]],
+            ['name' => 'WWT & WWTP', 'image' => 'wwt-wwtp.jpg', 'descriptions' => ['en' => 'Treatment of plating waste water until it is safe to discharge.', 'id' => 'Pengolahan air limbah pelapisan sampai aman dibuang.', 'zh' => '将电镀废水处理到可安全排放。', 'ar' => 'معالجة مياه صرف الطلاء حتى يصبح تصريفها آمناً.', 'ja' => 'めっき排水を安全に放流できるまで処理します。']],
+            ['name' => 'Polishing Process', 'image' => 'polishing-process.jpg', 'descriptions' => ['en' => 'Grinding and buffing that give metal a smooth, shiny surface.', 'id' => 'Gerinda dan buffing yang membuat permukaan logam halus dan berkilau.', 'zh' => '通过打磨和抛光使金属表面光滑发亮。', 'ar' => 'تجليخ وتلميع يمنحان المعدن سطحاً أملس لامعاً.', 'ja' => '研削とバフ研磨で金属表面を滑らかに輝かせます。']],
+            ['name' => 'Electroless Nickel', 'image' => 'electroless-nickel.jpg', 'descriptions' => ['en' => 'Nickel deposited without current, with an even thickness on every side.', 'id' => 'Nikel yang diendapkan tanpa arus, tebalnya rata di semua sisi.', 'zh' => '无需电流沉积的镍层，各面厚度均匀。', 'ar' => 'نيكل يترسب دون تيار بسماكة متساوية على كل الجوانب.', 'ja' => '電流を使わず、どの面にも均一な厚さで析出するニッケルです。']],
+            ['name' => 'Manganis & Zinc Phosphate', 'image' => 'manganis-zinc-phosphate.jpg', 'descriptions' => ['en' => 'Phosphate coatings that resist rust and reduce friction.', 'id' => 'Lapisan fosfat yang tahan karat dan mengurangi gesekan.', 'zh' => '防锈并减少摩擦的磷化膜。', 'ar' => 'طلاءات فوسفاتية تقاوم الصدأ وتقلل الاحتكاك.', 'ja' => 'さびを防ぎ摩擦を減らすリン酸塩皮膜です。']],
+            ['name' => 'Plating on Plastic (POP)', 'image' => 'plating-on-plastic.jpg', 'descriptions' => ['en' => 'A bright metal finish on plastic parts.', 'id' => 'Hasil akhir logam mengilap pada komponen plastik.', 'zh' => '为塑料零件赋予光亮的金属外观。', 'ar' => 'تشطيب معدني لامع على القطع البلاستيكية.', 'ja' => 'プラスチック部品に光沢のある金属仕上げを施します。']],
+            ['name' => 'Hard Chrome Process', 'image' => 'hard-chrome-process.jpg', 'descriptions' => ['en' => 'A thick, hard chrome layer for parts that wear.', 'id' => 'Lapisan krom tebal dan keras untuk komponen yang mudah aus.', 'zh' => '用于易磨损零件的厚硬铬层。', 'ar' => 'طبقة كروم سميكة وصلبة للقطع المعرضة للتآكل.', 'ja' => '摩耗する部品向けの厚く硬いクロムめっきです。']],
+            ['name' => 'Anodizing Process', 'image' => 'anodizing-process.jpg', 'descriptions' => ['en' => 'An oxide film on aluminium that can be coloured and sealed.', 'id' => 'Lapisan oksida pada aluminium yang bisa diwarnai dan disegel.', 'zh' => '铝表面的氧化膜，可着色和封孔。', 'ar' => 'غشاء أكسيدي على الألومنيوم يمكن تلوينه وإغلاقه.', 'ja' => '着色と封孔ができるアルミニウムの酸化皮膜です。']],
+            ['name' => 'Tin Process', 'image' => 'tin-process.jpg', 'descriptions' => ['en' => 'A solderable tin layer for electrical parts.', 'id' => 'Lapisan timah yang mudah disolder untuk komponen listrik.', 'zh' => '用于电气零件的可焊锡层。', 'ar' => 'طبقة قصدير قابلة للّحام للقطع الكهربائية.', 'ja' => '電気部品向けのはんだ付けしやすいスズめっきです。']],
+            ['name' => 'Zinc Process', 'image' => 'zinc-process.jpg', 'descriptions' => ['en' => 'Zinc plating that protects steel from rust.', 'id' => 'Lapisan seng yang melindungi baja dari karat.', 'zh' => '保护钢铁免于生锈的镀锌。', 'ar' => 'طلاء زنك يحمي الفولاذ من الصدأ.', 'ja' => '鋼をさびから守る亜鉛めっきです。']],
+            ['name' => 'Steel Process', 'image' => 'steel-process.jpg', 'descriptions' => ['en' => 'Surface preparation and protection for steel.', 'id' => 'Persiapan dan perlindungan permukaan baja.', 'zh' => '钢材的表面处理与防护。', 'ar' => 'تحضير أسطح الفولاذ وحمايتها.', 'ja' => '鋼の表面前処理と保護です。']],
+            ['name' => 'Copper Process', 'image' => 'copper-process.jpg', 'descriptions' => ['en' => 'Copper layers used as a base or for conductivity.', 'id' => 'Lapisan tembaga sebagai dasar atau penghantar listrik.', 'zh' => '用作底层或导电层的铜镀层。', 'ar' => 'طبقات نحاس تُستخدم كأساس أو للتوصيل.', 'ja' => '下地や導電に使う銅めっきです。']],
+            ['name' => 'Nickel Process', 'image' => 'nickel-process.jpg', 'descriptions' => ['en' => 'Bright or satin nickel for looks and protection.', 'id' => 'Nikel mengilap atau satin untuk tampilan dan perlindungan.', 'zh' => '兼顾外观与防护的光亮镍或缎面镍。', 'ar' => 'نيكل لامع أو ساتان للمظهر والحماية.', 'ja' => '外観と保護のための光沢またはサテンニッケルです。']],
+            ['name' => 'Chemical Laboratory', 'image' => 'chemical-laboratory.jpg', 'descriptions' => ['en' => 'Testing of baths and coatings so results stay consistent.', 'id' => 'Pengujian larutan dan lapisan agar hasil tetap konsisten.', 'zh' => '检测槽液和镀层，保证结果稳定。', 'ar' => 'فحص المحاليل والطلاءات للحفاظ على ثبات النتائج.', 'ja' => '浴と皮膜を検査し、品質を安定させます。']],
         ];
     }
 
     /**
-     * Products named in the sheet (the brands) and the chemicals its steps use. `image` is a file in docs/references.
-     *
-     * @return array<string, array{name: string, descriptions: array<string, string>}>
+     * @return array<string, array{name: string, image: string, brand: bool, descriptions: array<string, string>}>
      */
     public static function products(): array
     {
-        $chem = fn (string $name, string $en, string $id, string $zh, string $ar, string $ja): array => ['name' => $name, 'descriptions' => ['en' => $en, 'id' => $id, 'zh' => $zh, 'ar' => $ar, 'ja' => $ja]];
-
         return [
-            'ck800-rack' => $chem('CK 800 (Rack)', 'Alkaline zinc plating for rack work.', 'Pelapisan seng alkali untuk proses rak.', '用于挂镀的碱性镀锌。', 'طلاء زنك قلوي للعمل على الحامل.', 'ラック用のアルカリ性亜鉛めっき。'),
-            'ck800-barrel' => $chem('CK 800 (Barrel)', 'Alkaline zinc plating for barrel work.', 'Pelapisan seng alkali untuk proses barel.', '用于滚镀的碱性镀锌。', 'طلاء زنك قلوي للعمل في البرميل.', 'バレル用のアルカリ性亜鉛めっき。'),
-            'ecozin-540-cpi' => $chem('Ecozin 540 CPI', 'Zinc plating with an ammonium chloride base.', 'Pelapisan seng berbasis amonium klorida.', '氯化铵体系镀锌。', 'طلاء زنك بأساس كلوريد الأمونيوم.', '塩化アンモニウム系の亜鉛めっき。'),
-            'ecozin-570-cp' => $chem('Ecozin 570 CP', 'Zinc plating with an ammonium chloride and potassium chloride base.', 'Pelapisan seng berbasis amonium klorida dan kalium klorida.', '氯化铵与氯化钾体系镀锌。', 'طلاء زنك بأساس كلوريد الأمونيوم وكلوريد البوتاسيوم.', '塩化アンモニウムと塩化カリウム系の亜鉛めっき。'),
-            'rt-130' => $chem('RT-130', 'Manganese phosphate bath.', 'Bak mangan fosfat.', '磷酸锰槽液。', 'حوض فوسفات المنغنيز.', 'リン酸マンガン処理液。'),
-            'palladium-activator' => $chem('Palladium Activator', 'Catalyst that prepares plastic for electroless nickel.', 'Katalis yang menyiapkan plastik untuk nikel tanpa listrik.', '为塑料化学镀镍做准备的催化剂。', 'محفِّز يهيّئ البلاستيك للنيكل اللاكهربائي.', 'プラスチックを無電解ニッケルに備える触媒。'),
-            'anti-tarnish' => $chem('Anti Tarnish', 'Protective dip that keeps copper from tarnishing.', 'Celup pelindung yang mencegah tembaga kusam.', '防止铜变色的保护浸渍液。', 'غمر واقٍ يمنع تبقع النحاس.', '銅の変色を防ぐ保護浸漬液。'),
-            'anti-rust-oil' => $chem('Anti Rust Oil', 'Light oil that protects plated parts from rust.', 'Oli tipis yang melindungi benda berlapis dari karat.', '保护镀件防锈的薄油。', 'زيت خفيف يحمي القطع المطلية من الصدأ.', 'めっき品を錆から守る薄い防錆油。'),
-            'sealer-finishing' => $chem('Sealer Finishing', 'Final sealer that adds shine and protection.', 'Sealer akhir yang menambah kilau dan perlindungan.', '增加光泽和保护的最终封闭剂。', 'مادة إغلاق نهائية تضيف اللمعان والحماية.', '光沢と保護を加える仕上げシーラー。'),
-            'trivalent-chrome-blue' => $chem('Trivalent Chrome Blue', 'Trivalent chrome passivation with a blue finish.', 'Pasivasi krom trivalen dengan hasil biru.', '蓝色三价铬钝化。', 'تخميل كروم ثلاثي التكافؤ بلون أزرق.', '青色の三価クロムパッシベーション。'),
-            'trivalent-chrome-yellow' => $chem('Trivalent Chrome Yellow', 'Trivalent chrome passivation with a yellow finish.', 'Pasivasi krom trivalen dengan hasil kuning.', '黄色三价铬钝化。', 'تخميل كروم ثلاثي التكافؤ بلون أصفر.', '黄色の三価クロムパッシベーション。'),
-            'trivalent-chrome-black' => $chem('Trivalent Chrome Black', 'Trivalent chrome passivation with a black finish.', 'Pasivasi krom trivalen dengan hasil hitam.', '黑色三价铬钝化。', 'تخميل كروم ثلاثي التكافؤ بلون أسود.', '黒色の三価クロムパッシベーション。'),
-            'hydrochloric-acid' => $chem('Hydrochloric Acid (HCl)', 'Acid for pickling and acid electro cleaning.', 'Asam untuk pickling dan electro clean asam.', '用于酸洗和酸性电解清洗的酸。', 'حمض للتنظيف الحمضي والتنظيف الكهربائي الحمضي.', '酸洗と酸性電解洗浄に使う酸。'),
-            'sulfuric-acid' => $chem('Sulfuric Acid (H2SO4)', 'Acid for activation and for the anodizing bath.', 'Asam untuk aktivasi dan bak anodizing.', '用于活化和阳极氧化槽的酸。', 'حمض للتنشيط ولحوض الأنودة.', '活性化と陽極酸化槽に使う酸。'),
-            'sodium-hydroxide' => $chem('Sodium Hydroxide (NaOH)', 'Caustic soda for etching aluminium.', 'Soda api untuk etching aluminium.', '用于蚀刻铝的烧碱。', 'الصودا الكاوية لحفر الألومنيوم.', 'アルミのエッチングに使う苛性ソーダ。'),
-            'nitric-acid' => $chem('Nitric Acid (HNO3)', 'Acid for desmutting aluminium.', 'Asam untuk desmut aluminium.', '用于铝除灰的酸。', 'حمض لإزالة الشوائب عن الألومنيوم.', 'アルミのデスマットに使う酸。'),
-            'sodium-bisulfite' => $chem('Sodium Bisulfite', 'Neutralizer for chromic acid residue.', 'Penetral sisa asam kromat.', '中和铬酸残留的中和剂。', 'مُعادِل لبقايا حمض الكروميك.', 'クロム酸の残りを中和する薬剤。'),
-            'chromic-acid' => $chem('Chromic Acid Etch', 'Etchant that prepares plastic (ABS) for plating.', 'Larutan etsa yang menyiapkan plastik (ABS) untuk pelapisan.', '为塑料（ABS）电镀做准备的蚀刻液。', 'محلول حفر يهيّئ البلاستيك (ABS) للطلاء.', 'プラスチック（ABS）のめっき前処理用エッチング液。'),
+            'mp-clearfloc-10' => ['name' => 'MP ClearFloc 10', 'image' => 'wwt-wwtp.jpg', 'brand' => true, 'descriptions' => ['en' => 'Flocculant that gathers fine solids into flocs.', 'id' => 'Flokulan yang menggumpalkan padatan halus.', 'zh' => '将细小固体聚成絮团的絮凝剂。', 'ar' => 'مادة تلبيد تجمع الجسيمات الدقيقة.', 'ja' => '微細な固形物を集める凝集剤。']],
+            'mp-ph-balance' => ['name' => 'MP pH Balance', 'image' => 'wwt-wwtp.jpg', 'brand' => false, 'descriptions' => ['en' => 'Neutralizer that brings waste water to a safe pH.', 'id' => 'Penetral yang membawa air limbah ke pH aman.', 'zh' => '将废水调节到安全 pH 的中和剂。', 'ar' => 'مُعادِل يضبط حموضة مياه الصرف إلى مستوى آمن.', 'ja' => '排水を安全な pH に調整する中和剤。']],
+            'mp-cut-compound' => ['name' => 'MP Cut Compound', 'image' => 'polishing-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Cutting compound for removing scratches.', 'id' => 'Kompon potong untuk menghilangkan goresan.', 'zh' => '用于去除划痕的切削抛光膏。', 'ar' => 'معجون قطع لإزالة الخدوش.', 'ja' => '傷を取るための切削研磨剤。']],
+            'mp-mirror-wax' => ['name' => 'MP Mirror Wax', 'image' => 'polishing-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Finishing wax for a mirror shine.', 'id' => 'Wax akhir untuk kilau seperti cermin.', 'zh' => '呈现镜面光泽的精抛蜡。', 'ar' => 'شمع تشطيب يمنح لمعان المرآة.', 'ja' => '鏡面の光沢を出す仕上げワックス。']],
+            'mp-en-200-a' => ['name' => 'MP EN-200 A', 'image' => 'electroless-nickel.jpg', 'brand' => true, 'descriptions' => ['en' => 'Make-up solution for the electroless nickel bath.', 'id' => 'Larutan awal untuk bak nikel tanpa listrik.', 'zh' => '化学镀镍槽的开缸液。', 'ar' => 'محلول تحضير لحوض النيكل اللاكهربائي.', 'ja' => '無電解ニッケル浴の建浴液。']],
+            'mp-en-200-b' => ['name' => 'MP EN-200 B', 'image' => 'electroless-nickel.jpg', 'brand' => false, 'descriptions' => ['en' => 'Replenisher that keeps the bath stable.', 'id' => 'Penambah yang menjaga bak tetap stabil.', 'zh' => '保持槽液稳定的补充液。', 'ar' => 'مُكمِّل يحافظ على استقرار الحوض.', 'ja' => '浴を安定に保つ補給液。']],
+            'mp-phos-mn-30' => ['name' => 'MP Phos Mn-30', 'image' => 'manganis-zinc-phosphate.jpg', 'brand' => true, 'descriptions' => ['en' => 'Manganese phosphate concentrate.', 'id' => 'Konsentrat mangan fosfat.', 'zh' => '磷酸锰浓缩液。', 'ar' => 'مركّز فوسفات المنغنيز.', 'ja' => 'リン酸マンガンの濃縮液。']],
+            'mp-phos-zn-40' => ['name' => 'MP Phos Zn-40', 'image' => 'manganis-zinc-phosphate.jpg', 'brand' => false, 'descriptions' => ['en' => 'Zinc phosphate concentrate.', 'id' => 'Konsentrat seng fosfat.', 'zh' => '磷酸锌浓缩液。', 'ar' => 'مركّز فوسفات الزنك.', 'ja' => 'リン酸亜鉛の濃縮液。']],
+            'mp-etch-abs' => ['name' => 'MP Etch ABS', 'image' => 'plating-on-plastic.jpg', 'brand' => true, 'descriptions' => ['en' => 'Etchant that roughens ABS so metal can hold.', 'id' => 'Larutan etsa yang membuat ABS bisa dilekati logam.', 'zh' => '粗化 ABS 使金属附着的蚀刻液。', 'ar' => 'محلول حفر يخشّن ABS ليثبت المعدن.', 'ja' => '金属が密着するよう ABS を粗化するエッチング液。']],
+            'mp-pd-activator' => ['name' => 'MP Pd Activator', 'image' => 'plating-on-plastic.jpg', 'brand' => false, 'descriptions' => ['en' => 'Catalyst that starts the metal layer on plastic.', 'id' => 'Katalis yang memulai lapisan logam pada plastik.', 'zh' => '使塑料表面开始沉积金属的催化剂。', 'ar' => 'محفِّز يبدأ طبقة المعدن على البلاستيك.', 'ja' => 'プラスチック上の金属析出を始める触媒。']],
+            'mp-hardchrome-hc-5' => ['name' => 'MP HardChrome HC-5', 'image' => 'hard-chrome-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Catalyst for a hard chrome bath.', 'id' => 'Katalis untuk bak krom keras.', 'zh' => '硬铬槽催化剂。', 'ar' => 'محفِّز لحوض الكروم الصلب.', 'ja' => '硬質クロム浴用の触媒。']],
+            'mp-mist-control' => ['name' => 'MP Mist Control', 'image' => 'hard-chrome-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Suppressant that reduces chrome mist.', 'id' => 'Penekan uap yang mengurangi kabut krom.', 'zh' => '减少铬雾的抑雾剂。', 'ar' => 'مانع رذاذ يقلل ضباب الكروم.', 'ja' => 'クロムミストを抑える抑制剤。']],
+            'mp-ano-dye-blue' => ['name' => 'MP Ano Dye Blue', 'image' => 'anodizing-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Dye that gives anodized aluminium a blue colour.', 'id' => 'Pewarna biru untuk aluminium anodize.', 'zh' => '阳极氧化铝用蓝色染料。', 'ar' => 'صبغة زرقاء للألومنيوم المؤنود.', 'ja' => 'アルマイト用の青色染料。']],
+            'mp-seal-nf' => ['name' => 'MP Seal NF', 'image' => 'anodizing-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Sealer that closes the pores of the oxide film.', 'id' => 'Sealer yang menutup pori lapisan oksida.', 'zh' => '封闭氧化膜微孔的封孔剂。', 'ar' => 'مادة تسد مسام الغشاء الأكسيدي.', 'ja' => '酸化皮膜の孔をふさぐ封孔剤。']],
+            'mp-tin-bright-70' => ['name' => 'MP Tin Bright 70', 'image' => 'tin-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Brightener for an acid tin bath.', 'id' => 'Brightener untuk bak timah asam.', 'zh' => '酸性镀锡光亮剂。', 'ar' => 'ملمِّع لحوض القصدير الحمضي.', 'ja' => '酸性スズ浴用の光沢剤。']],
+            'mp-tin-guard' => ['name' => 'MP Tin Guard', 'image' => 'tin-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Stabilizer that keeps the tin bath clear.', 'id' => 'Stabilizer yang menjaga bak timah tetap jernih.', 'zh' => '保持镀锡液澄清的稳定剂。', 'ar' => 'مثبِّت يحافظ على صفاء حوض القصدير.', 'ja' => 'スズ浴を澄んだ状態に保つ安定剤。']],
+            'mp-zinc-zn-12' => ['name' => 'MP Zinc ZN-12', 'image' => 'zinc-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Brightener for an alkaline zinc bath.', 'id' => 'Brightener untuk bak seng alkali.', 'zh' => '碱性镀锌光亮剂。', 'ar' => 'ملمِّع لحوض الزنك القلوي.', 'ja' => 'アルカリ亜鉛浴用の光沢剤。']],
+            'mp-passivate-blue' => ['name' => 'MP Passivate Blue', 'image' => 'zinc-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Trivalent passivation with a blue finish.', 'id' => 'Pasivasi trivalen dengan hasil biru.', 'zh' => '蓝色三价钝化剂。', 'ar' => 'تخميل ثلاثي التكافؤ بلون أزرق.', 'ja' => '青色の三価パッシベーション。']],
+            'mp-degrease-d-90' => ['name' => 'MP Degrease D-90', 'image' => 'steel-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Alkaline degreaser for oily steel.', 'id' => 'Degreaser alkali untuk baja berminyak.', 'zh' => '油污钢件用碱性除油剂。', 'ar' => 'مزيل دهون قلوي للفولاذ الزيتي.', 'ja' => '油の付いた鋼向けのアルカリ脱脂剤。']],
+            'mp-rust-shield' => ['name' => 'MP Rust Shield', 'image' => 'steel-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Thin oil that keeps steel from rusting.', 'id' => 'Oli tipis yang mencegah baja berkarat.', 'zh' => '防止钢材生锈的薄油。', 'ar' => 'زيت خفيف يمنع صدأ الفولاذ.', 'ja' => '鋼のさびを防ぐ薄い油。']],
+            'mp-copper-strike' => ['name' => 'MP Copper Strike', 'image' => 'copper-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Strike solution that helps copper hold on iron.', 'id' => 'Larutan strike agar tembaga melekat pada besi.', 'zh' => '使铜附着于铁的预镀液。', 'ar' => 'محلول أولي يساعد النحاس على الثبات على الحديد.', 'ja' => '鉄への密着を助けるストライク液。']],
+            'mp-copper-bright' => ['name' => 'MP Copper Bright', 'image' => 'copper-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Brightener for an acid copper bath.', 'id' => 'Brightener untuk bak tembaga asam.', 'zh' => '酸性镀铜光亮剂。', 'ar' => 'ملمِّع لحوض النحاس الحمضي.', 'ja' => '酸性銅浴用の光沢剤。']],
+            'mp-nickel-bright-55' => ['name' => 'MP Nickel Bright 55', 'image' => 'nickel-process.jpg', 'brand' => true, 'descriptions' => ['en' => 'Brightener for a nickel bath.', 'id' => 'Brightener untuk bak nikel.', 'zh' => '镀镍光亮剂。', 'ar' => 'ملمِّع لحوض النيكل.', 'ja' => 'ニッケル浴用の光沢剤。']],
+            'mp-nickel-wetter' => ['name' => 'MP Nickel Wetter', 'image' => 'nickel-process.jpg', 'brand' => false, 'descriptions' => ['en' => 'Wetting agent that prevents pitting.', 'id' => 'Wetting agent yang mencegah bintik lubang.', 'zh' => '防止针孔的润湿剂。', 'ar' => 'عامل ترطيب يمنع التنقّر.', 'ja' => 'ピットを防ぐ湿潤剤。']],
+            'mp-test-kit-cr' => ['name' => 'MP Test Kit Cr', 'image' => 'chemical-laboratory.jpg', 'brand' => true, 'descriptions' => ['en' => 'Titration kit for checking a chrome bath.', 'id' => 'Kit titrasi untuk memeriksa bak krom.', 'zh' => '检测铬槽的滴定试剂盒。', 'ar' => 'عدة معايرة لفحص حوض الكروم.', 'ja' => 'クロム浴を調べる滴定キット。']],
+            'mp-hull-cell-panel' => ['name' => 'MP Hull Cell Panel', 'image' => 'chemical-laboratory.jpg', 'brand' => false, 'descriptions' => ['en' => 'Brass panels for Hull cell tests.', 'id' => 'Panel kuningan untuk uji Hull cell.', 'zh' => '赫尔槽试验用黄铜片。', 'ar' => 'ألواح نحاس أصفر لاختبار خلية هل.', 'ja' => 'ハルセル試験用の真鍮板。']],
         ];
     }
 
     /**
-     * Sample documents, video, shop links and price of a product, so every part of the product dialog has something to
-     * show. Nothing here is real: the document and shop addresses are placeholders. The brands (the products of the
-     * sheet and the surface treatments) have all four documents and two shops; the plain chemicals have no brochure
-     * (their dialog shows "Request to admin") and one shop. Every product has a video.
+     * Placeholder documents, video, shop links and price of a product, so every part of the product dialog has something
+     * to show. A brand product has all four documents and two shops; the others have no brochure (their dialog shows
+     * "Request to admin") and one shop.
      *
      * @return array{price: int, links: list<array{label: string, url: string, is_active: bool}>, media: array<string, string>}
      */
-    public static function productSample(string $key, string $name, string $slug): array
+    public static function productSample(string $key, bool $brand, string $name, string $slug): array
     {
-        $brand = in_array($key, ['ck800-rack', 'ck800-barrel', 'ecozin-540-cpi', 'ecozin-570-cp', 'rt-130', 'palladium-activator', 'trivalent-chrome-blue', 'trivalent-chrome-yellow', 'trivalent-chrome-black'], true);
         $query = rawurlencode($name);
 
         $media = [];
@@ -176,261 +145,124 @@ final class ProcessCatalogData
     }
 
     /**
-     * @return list<array{category: string, name: string, descriptions: array<string, string>, steps: list<array<int, string|list<string>>>}>
+     * @return list<array{category: string, name: string, descriptions: array<string, string>, steps: list<array{0: string, 1: string, 2: list<string>, 3?: array<string, string>}>}>
      */
     public static function processes(): array
     {
-        // The sheet lists every rinse bath as its own row (Rinsing 1, Rinsing 2, ...). They are one station repeated, so a run of rinses is one step here ("Rinsing x2 (City Water)"). Both helpers return a one-step list, so they spread into a step list like before.
-        $r = fn (int $n, string $water): array => [['Rinsing'.($n > 1 ? " x$n" : '')." ($water)", $water === 'RO Water' ? 'rinse_ro' : 'rinse_city', '-', 'Room']];
-        $rc = fn (int $n, string $time): array => [['Rinsing'.($n > 1 ? " x$n" : '').' (RO Water)', 'rinse_ro', $time, 'Room']];
-        $citySingle = ['Rinsing (City Water)', 'rinse_city', '-', 'Room'];
-        $cityUltra = ['Rinsing & Ultrasonic Rinse (City Water)', 'ultrasonic_rinse', '-', 'Room'];
-        $dragRinse = ['Drag Out & Rinsing x4 (RO Water)', 'rinse_ro', '1', 'Room'];
-        $degrease = ['Degreasing / Soak Clean', 'soak_clean', '10', '55-60'];
-        $alkElectro = ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '2 A/dm²', '500 A - 12 V PR'];
-        $pickling = fn (string $time): array => ['Acid Pickling (HCl)', 'acid_pickling', $time, 'Room', '', '', ['hydrochloric-acid']];
-        $activation = ['Activation', 'activation', '1', 'Room'];
-        $nickel = fn (string $name, string $time, string $current, string $rect): array => [$name, 'plating_nickel', $time, '50-55', $current, $rect];
-        $nickelLayers = [
-            // The sheet has two baths each of semi-bright and bright nickel with the same settings, so each pair is one step.
-            $nickel('Semi-Bright Nickel 1 & 2', '20', '3-5 A/dm²', '1000 A - 12 V x2'),
-            $nickel('High Sulfur Nickel', '4', '3-4 A/dm²', '1000 A - 12 V'),
-            $nickel('Bright Nickel 1 & 2', '20', '2-4 A/dm²', '1000 A - 12 V'),
-            $nickel('Microporous Nickel', '4', '3-5 A/dm²', '1000 A - 12 V'),
-        ];
-        $chromeFinish = [
-            ['Chrome Decorative', 'plating_chrome', '3', '45-50', '8-15 A/dm²', '2000 A - 12 V'],
-            $dragRinse,
-        ];
-        $rawSteel = [
-            ['Loading', 'loading'],
-            $degrease,
-            ...$r(2, 'City Water'),
-            $pickling('5'),
-            ...$r(2, 'City Water'),
-            $alkElectro,
-            $cityUltra,
-            ['Activation (H2SO4)', 'activation', '1', 'Room', '', '', ['sulfuric-acid']],
-            ...$rc(1, '-'),
-        ];
-
         return [
-            ['category' => 'Decorative Plating', 'name' => 'Trilayer Nickel Chrome', 'descriptions' => [
-                'en' => 'Steel parts get a three-layer nickel finish and a bright decorative chrome top coat.',
-                'id' => 'Benda baja mendapat tiga lapisan nikel dan lapisan atas krom dekoratif yang mengilap.',
-                'zh' => '钢制零件镀三层镍，并覆盖光亮的装饰铬面层。',
-                'ar' => 'تحصل القطع الفولاذية على ثلاث طبقات من النيكل وطبقة علوية من الكروم الزخرفي اللامع.',
-                'ja' => '鋼部品に三層ニッケルめっきを施し、光沢のある装飾クロムで仕上げます。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ['Electro Clean', 'electro_clean', '5', '55-60', '2 A/dm²', '500 A - 12 V'],
-                ...$r(2, 'City Water'),
-                ['Acid Electro Clean (HCl)', 'acid_electro_clean', '5', 'Room', '1 A/dm²', '500 A - 12 V', ['hydrochloric-acid']],
-                ...$r(2, 'City Water'),
-                $alkElectro,
-                $cityUltra,
-                $activation,
-                ...$rc(1, '-'),
-                ...$nickelLayers,
-                ...$rc(3, '-'),
-                ...$chromeFinish,
-                ['Ultrasonic Rinse (RO Water)', 'ultrasonic_rinse', '-', 'Room'],
-                ['Hot Rinsing (RO Water)', 'hot_rinse', '1', '80'],
-                ['Unloading', 'unloading'],
-                ['Anti Rust Oil', 'protective_coat', '', '', '', '', ['anti-rust-oil']],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'WWT & WWTP', 'name' => 'Waste Water Treatment', 'descriptions' => ['en' => 'A sample line that neutralizes, settles and filters plating waste water.', 'id' => 'Alur contoh yang menetralkan, mengendapkan, dan menyaring air limbah pelapisan.', 'zh' => '对电镀废水进行中和、沉淀和过滤的示例流程。', 'ar' => 'خط نموذجي يعادل مياه صرف الطلاء ويرسّبها ويرشّحها.', 'ja' => 'めっき排水を中和・沈殿・ろ過するサンプル工程です。'], 'steps' => [
+                ['Waste Collection', 'loading', [], ['en' => 'Waste water from the line is collected in one tank.', 'id' => 'Air limbah dari lini dikumpulkan dalam satu bak.', 'zh' => '生产线废水汇集到一个池中。', 'ar' => 'تُجمع مياه الصرف من الخط في خزان واحد.', 'ja' => 'ラインの排水を一つの槽に集めます。']],
+                ['pH Neutralization', 'neutralization', ['mp-ph-balance'], ['en' => 'The pH is adjusted so metals can separate.', 'id' => 'pH disesuaikan agar logam bisa dipisahkan.', 'zh' => '调节 pH，使金属得以分离。', 'ar' => 'يُضبط الأس الهيدروجيني ليسهل فصل المعادن.', 'ja' => '金属が分離できるように pH を調整します。']],
+                ['Coagulation & Flocculation', 'catalyst', ['mp-clearfloc-10'], ['en' => 'Fine particles are gathered into larger flocs.', 'id' => 'Partikel halus digumpalkan menjadi flok yang lebih besar.', 'zh' => '细小颗粒聚集成较大的絮团。', 'ar' => 'تتجمع الجسيمات الدقيقة في كتل أكبر.', 'ja' => '微粒子を大きなフロックにまとめます。']],
+                ['Sedimentation', 'soak_clean', [], ['en' => 'The flocs settle to the bottom of the tank.', 'id' => 'Flok mengendap di dasar bak.', 'zh' => '絮团沉到池底。', 'ar' => 'تترسب الكتل في قاع الخزان.', 'ja' => 'フロックを槽の底に沈めます。']],
+                ['Filtration', 'rinse_city', [], ['en' => 'Clear water passes through a filter before discharge.', 'id' => 'Air jernih disaring sebelum dibuang.', 'zh' => '清水在排放前经过过滤。', 'ar' => 'يمر الماء الصافي عبر مرشّح قبل تصريفه.', 'ja' => '上澄み水をろ過してから放流します。']],
+                ['Sludge Drying', 'drying', [], ['en' => 'The sludge is dried and packed for disposal.', 'id' => 'Lumpur dikeringkan lalu dikemas untuk dibuang.', 'zh' => '污泥干燥后打包处置。', 'ar' => 'تُجفَّف الحمأة وتُعبَّأ للتخلص منها.', 'ja' => '汚泥を乾燥させ、処分用に梱包します。']],
             ]],
-            ['category' => 'Functional Plating', 'name' => 'Copper Plating (Babbitt)', 'descriptions' => [
-                'en' => 'Alkaline copper strike followed by bright acid copper on babbitt bearing parts.',
-                'id' => 'Copper strike alkali lalu tembaga asam mengilap pada komponen bantalan babbitt.',
-                'zh' => '巴氏合金轴承零件先碱性闪镀铜，再镀光亮酸性铜。',
-                'ar' => 'طلاء نحاس قلوي أولي ثم نحاس حمضي لامع على أجزاء محامل الباببت.',
-                'ja' => 'バビットメタル軸受部品にアルカリ銅ストライクを施し、続いて光沢酸性銅をめっきします。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                ['Soak Clean Low Alkaline', 'soak_clean', '10', '55-60'],
-                ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '2 A/dm²', '500 A - 12 V (cathodic)'],
-                ...$r(2, 'City Water'),
-                ['Activation Desmut', 'activation', '30 detik', 'Room'],
-                ...$rc(1, '-'),
-                ['Copper Alkaline', 'plating_copper', '30', 'Room', '1 A/dm²', '1000 A - 12 V x2'],
-                ...$rc(2, '-'),
-                ['Copper Acid Bright', 'plating_copper', '20', 'Room', '2-4 A/dm²', '1000 A - 12 V'],
-                ...$rc(2, '-'),
-                ['Anti Tarnish', 'protective_coat', '', '', '', '', ['anti-tarnish']],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'Polishing Process', 'name' => 'Mirror Polishing', 'descriptions' => ['en' => 'A sample polishing line from rough grinding to a mirror finish.', 'id' => 'Alur poles contoh dari gerinda kasar sampai mengilap seperti cermin.', 'zh' => '从粗磨到镜面效果的示例抛光流程。', 'ar' => 'خط تلميع نموذجي من التجليخ الخشن إلى لمعان المرآة.', 'ja' => '粗研削から鏡面仕上げまでのサンプル研磨工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Rough Grinding', 'spin_dry', [], ['en' => 'A coarse wheel removes burrs and deep marks.', 'id' => 'Roda kasar menghilangkan burr dan goresan dalam.', 'zh' => '粗砂轮去除毛刺和深痕。', 'ar' => 'تزيل عجلة خشنة النتوءات والعلامات العميقة.', 'ja' => '粗い砥石でバリや深い傷を取ります。']],
+                ['Sisal Buffing', 'spin_dry', ['mp-cut-compound'], ['en' => 'A sisal wheel with compound smooths the surface.', 'id' => 'Roda sisal dengan kompon menghaluskan permukaan.', 'zh' => '剑麻轮配合抛光膏使表面平整。', 'ar' => 'تنعّم عجلة السيزال مع المعجون السطح.', 'ja' => 'サイザルバフと研磨剤で表面を整えます。']],
+                ['Mirror Buffing', 'spin_dry', ['mp-mirror-wax'], ['en' => 'A soft wheel brings out the mirror shine.', 'id' => 'Roda lembut memunculkan kilau cermin.', 'zh' => '软布轮抛出镜面光泽。', 'ar' => 'تُبرز عجلة ناعمة لمعان المرآة.', 'ja' => '柔らかいバフで鏡面の光沢を出します。']],
+                ['Ultrasonic Cleaning', 'ultrasonic_rinse', []],
+                ['Drying', 'drying', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Decorative Plating', 'name' => 'Copper Plating (Iron Parts)', 'descriptions' => [
-                'en' => 'Iron parts are pickled, struck with copper and built up with bright acid copper.',
-                'id' => 'Benda besi di-pickling, di-strike tembaga, lalu ditebalkan dengan tembaga asam mengilap.',
-                'zh' => '铁制零件经酸洗、闪镀铜后，再镀光亮酸性铜加厚。',
-                'ar' => 'تُنظَّف القطع الحديدية بالحمض ثم تُطلى بنحاس أولي وتُدعَّم بنحاس حمضي لامع.',
-                'ja' => '鉄部品を酸洗し、銅ストライクの後、光沢酸性銅で厚みを付けます。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ...$r(2, 'City Water'),
-                $pickling('5'),
-                ...$r(2, 'City Water'),
-                $alkElectro,
-                $citySingle,
-                $activation,
-                ...$rc(1, '-'),
-                ['Copper Strike', 'plating_copper', '2', 'Room', '1 A/dm²', '1000 A - 12 V x2'],
-                ...$rc(2, '-'),
-                ['Copper Acid Bright', 'plating_copper', '20', 'Room', '2-4 A/dm²', '1000 A - 12 V'],
-                ...$rc(2, '-'),
-                ['Anti Tarnish', 'protective_coat', '', '', '', '', ['anti-tarnish']],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'Electroless Nickel', 'name' => 'Electroless Nickel Plating', 'descriptions' => ['en' => 'A sample electroless nickel line for precision parts.', 'id' => 'Alur nikel tanpa listrik contoh untuk komponen presisi.', 'zh' => '用于精密零件的化学镀镍示例流程。', 'ar' => 'خط نيكل لاكهربائي نموذجي للقطع الدقيقة.', 'ja' => '精密部品向けの無電解ニッケルのサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Activation', 'activation', []],
+                ['Rinsing (RO Water)', 'rinse_ro', []],
+                ['Electroless Nickel Bath', 'electroless_nickel', ['mp-en-200-a', 'mp-en-200-b']],
+                ['Hot Rinsing', 'hot_rinse', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Functional Plating', 'name' => 'Acid Tin Plating', 'descriptions' => [
-                'en' => 'A bright, solderable tin layer for electrical and electronic parts.',
-                'id' => 'Lapisan timah terang yang mudah disolder untuk komponen listrik dan elektronik.',
-                'zh' => '用于电气电子零件的光亮可焊锡层。',
-                'ar' => 'طبقة قصدير لامعة قابلة للّحام للأجزاء الكهربائية والإلكترونية.',
-                'ja' => '電気・電子部品向けの、光沢のあるはんだ付け可能なスズめっき。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                ['Soak Clean (Acid Base)', 'soak_clean', '10', '55-60'],
-                ...$r(2, 'City Water'),
-                ['Acid (H2SO4)', 'activation', '25 detik', 'Room', '', '', ['sulfuric-acid']],
-                ...$r(2, 'City Water'),
-                ['Acid Tin Plating', 'plating_tin', '20', '50-55', '1-2 A/dm²', '500 A - 12 V'],
-                ...$rc(2, '1'),
-                ['Unloading', 'unloading'],
-                ['Anti Tarnish', 'protective_coat', '1', 'Room', '', '', ['anti-tarnish']],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'Manganis & Zinc Phosphate', 'name' => 'Manganese & Zinc Phosphating', 'descriptions' => ['en' => 'A sample phosphating line for steel parts.', 'id' => 'Alur fosfat contoh untuk komponen baja.', 'zh' => '钢件磷化示例流程。', 'ar' => 'خط فسفتة نموذجي للقطع الفولاذية.', 'ja' => '鋼部品のリン酸塩処理のサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Acid Pickling', 'acid_pickling', []],
+                ['Rinsing (City Water)', 'rinse_city', []],
+                ['Phosphating Bath', 'phosphating', ['mp-phos-mn-30', 'mp-phos-zn-40']],
+                ['Anti Rust Coating', 'protective_coat', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Functional Plating', 'name' => 'Zinc Plating', 'descriptions' => [
-                'en' => 'Corrosion protection with alkaline or ammonium chloride zinc, finished with trivalent chrome in blue, yellow or black.',
-                'id' => 'Perlindungan korosi dengan seng alkali atau amonium klorida, difinishing krom trivalen biru, kuning, atau hitam.',
-                'zh' => '采用碱性或氯化铵体系镀锌防腐，并以蓝色、黄色或黑色三价铬钝化收尾。',
-                'ar' => 'حماية من التآكل بالزنك القلوي أو بكلوريد الأمونيوم، وتنتهي بتخميل الكروم الثلاثي بالأزرق أو الأصفر أو الأسود.',
-                'ja' => 'アルカリ性または塩化アンモニウム系の亜鉛で防食し、青・黄・黒の三価クロムで仕上げます。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ['Electro Clean', 'electro_clean', '5', '55-60', '2 A/dm²', '500 A - 12 V'],
-                ...$r(2, 'City Water'),
-                ['Acid Pickling (HCl)', 'acid_pickling', '5', 'Room', '1 A/dm²', '500 A - 12 V', ['hydrochloric-acid']],
-                ...$r(2, 'City Water'),
-                $alkElectro,
-                $citySingle,
-                $activation,
-                ...$rc(1, '-'),
-                // The sheet lists the rack and barrel brands under the alkaline bath, and the Ecozin brands under a second zinc bath with the same settings.
-                ['Zinc Plating (Alkaline Base)', 'plating_zinc', '60', '25-40', '1-4 A/dm²', '1000 A - 12 V x2', ['ck800-rack', 'ck800-barrel']],
-                ['Zinc Plating (Ammonium Chloride Base)', 'plating_zinc', '60', '25-40', '1-4 A/dm²', '1000 A - 12 V x2', ['ecozin-540-cpi', 'ecozin-570-cp']],
-                ...$rc(3, '-'),
-                ['Blue Trivalent', 'passivation_blue', '10 Sec', 'Room', '', '', ['trivalent-chrome-blue']],
-                ...$rc(2, '1'),
-                ['Yellow Trivalent', 'passivation_yellow', '30 Sec', 'Room', '', '', ['trivalent-chrome-yellow']],
-                ...$rc(2, '1'),
-                ['Black Trivalent', 'passivation_black', '40 Sec', 'Room', '', '', ['trivalent-chrome-black']],
-                ...$rc(2, '1'),
-                ['Sealer Finishing', 'protective_coat', '20 Sec', 'Room', '', '', ['sealer-finishing']],
-                ['Air Blower', 'drying', '5 Menit', '30-45'],
-                ['Spin Dryer (Oven)', 'spin_dry'],
+            ['category' => 'Plating on Plastic (POP)', 'name' => 'ABS Chrome Plating', 'descriptions' => ['en' => 'A sample line that etches ABS plastic and plates it with chrome.', 'id' => 'Alur contoh yang mengetsa plastik ABS lalu melapisinya dengan krom.', 'zh' => '蚀刻 ABS 塑料后镀铬的示例流程。', 'ar' => 'خط نموذجي يحفر بلاستيك ABS ثم يطليه بالكروم.', 'ja' => 'ABS 樹脂をエッチングしてクロムめっきするサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Etching', 'etching', ['mp-etch-abs']],
+                ['Neutralization', 'neutralization', []],
+                ['Catalyst', 'catalyst', ['mp-pd-activator']],
+                ['Electroless Nickel', 'electroless_nickel', []],
+                ['Chrome Plating', 'plating_chrome', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Anodizing', 'name' => 'Anodizing', 'descriptions' => [
-                'en' => 'Aluminium is etched, anodized, dyed and sealed for a hard, colored oxide finish.',
-                'id' => 'Aluminium dietsa, dianodisasi, diwarnai, dan disegel untuk hasil oksida keras berwarna.',
-                'zh' => '铝材经蚀刻、阳极氧化、染色和封孔，得到坚硬的彩色氧化层。',
-                'ar' => 'يُحفَر الألومنيوم ويُؤنوَد ويُصبَغ ويُغلَق للحصول على تشطيب أكسيدي صلب وملوّن.',
-                'ja' => 'アルミニウムをエッチング、陽極酸化、着色、封孔し、硬くて色鮮やかな酸化皮膜に仕上げます。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ...$r(2, 'City Water'),
-                ['Etching (NaOH)', 'etching', '5', '55-60', '', '', ['sodium-hydroxide']],
-                ...$r(2, 'City Water'),
-                ['Desmutting (HNO3)', 'activation', '2', 'Room', '', '', ['nitric-acid']],
-                $citySingle,
-                $activation,
-                ...$rc(1, '-'),
-                ['Anodizing', 'anodizing', '10', '20', '1-2 A/dm²', '1000 A - 15 V', ['sulfuric-acid']],
-                ...$rc(3, '-'),
-                ['Coloring', 'coloring', '1 - 5 min', 'Room'],
-                ...$rc(2, '1-2'),
-                ['Sealing', 'sealing', '5 - 15 min', '20-90'],
-                ...$rc(2, '1'),
-                ['Drying', 'drying', '10', '60'],
+            ['category' => 'Hard Chrome Process', 'name' => 'Hard Chrome Plating', 'descriptions' => ['en' => 'A sample hard chrome line for shafts and rollers.', 'id' => 'Alur krom keras contoh untuk as dan rol.', 'zh' => '轴和辊的硬铬示例流程。', 'ar' => 'خط كروم صلب نموذجي للأعمدة والأسطوانات.', 'ja' => 'シャフトやロール向けの硬質クロムのサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Activation', 'activation', []],
+                ['Hard Chrome Bath', 'plating_hard_chrome', ['mp-hardchrome-hc-5', 'mp-mist-control']],
+                ['Rinsing (City Water)', 'rinse_city', []],
+                ['Drying', 'drying', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Functional Plating', 'name' => 'Hard Chrome', 'descriptions' => [
-                'en' => 'A thick chrome layer for shafts, rods and tools that must resist wear.',
-                'id' => 'Lapisan krom tebal untuk poros, batang, dan perkakas yang harus tahan aus.',
-                'zh' => '用于轴、杆和工具的厚铬层，耐磨损。',
-                'ar' => 'طبقة كروم سميكة للأعمدة والقضبان والأدوات التي يجب أن تقاوم البلى.',
-                'ja' => '摩耗に耐える必要がある軸・ロッド・工具向けの厚いクロムめっき。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ...$r(2, 'City Water'),
-                $pickling('10'),
-                ...$r(2, 'City Water'),
-                ['Alkaline Electro Clean', 'electro_clean', '5', '50-60', '1-3 A/dm²', '500 A - 12 V PR'],
-                $cityUltra,
-                ['Activation Etching Chrome', 'etching', '1 min', 'Room', '5-10 A/dm²', '2000 A - 12 V'],
-                ['Hard Chrome', 'plating_hard_chrome', '1 - 5 jam', '45-50', '30-60 A/dm²', '2000 A - 12 V'],
-                $dragRinse,
+            ['category' => 'Anodizing Process', 'name' => 'Color Anodizing', 'descriptions' => ['en' => 'A sample line that anodizes, colours and seals aluminium.', 'id' => 'Alur contoh yang meng-anodize, mewarnai, dan menyegel aluminium.', 'zh' => '铝件阳极氧化、着色和封孔的示例流程。', 'ar' => 'خط نموذجي لأنودة الألومنيوم وتلوينه وإغلاقه.', 'ja' => 'アルミを陽極酸化し、着色して封孔するサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Etching', 'etching', []],
+                ['Rinsing (City Water)', 'rinse_city', []],
+                ['Anodizing Bath', 'anodizing', []],
+                ['Coloring', 'coloring', ['mp-ano-dye-blue']],
+                ['Sealing', 'sealing', ['mp-seal-nf']],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Decorative Plating', 'name' => 'Plating on Plastic', 'descriptions' => [
-                'en' => 'ABS plastic is etched, made conductive with electroless nickel, then plated like metal.',
-                'id' => 'Plastik ABS dietsa, dibuat konduktif dengan nikel tanpa listrik, lalu dilapis seperti logam.',
-                'zh' => 'ABS塑料经蚀刻、化学镀镍导电化后，像金属一样电镀。',
-                'ar' => 'يُحفَر بلاستيك ABS ثم يُجعَل موصلاً بالنيكل اللاكهربائي ثم يُطلى كالمعدن.',
-                'ja' => 'ABS樹脂をエッチングし、無電解ニッケルで導電化してから、金属と同様にめっきします。',
-            ], 'steps' => [
-                ['Loading', 'loading'],
-                $degrease,
-                ...$r(2, 'City Water'),
-                ['Etching (Chromic Acid & Sulfuric Acid)', 'etching', '10', '60-70', '', '', ['chromic-acid']],
-                ...$r(2, 'City Water'),
-                ['Neutralization (Sodium Bisulfite)', 'neutralization', '5', '50-60', '', '', ['sodium-bisulfite']],
-                ...$r(2, 'City Water'),
-                ['Palladium Activator', 'catalyst', '5', '30-35', '', '', ['palladium-activator']],
-                ...$rc(1, '-'),
-                // The sheet repeats "Semi-Bright Nickel 2" here with no settings; it is left out as a copy mistake.
-                ['Electroless Nickel for ABS', 'electroless_nickel', '20', '30-35'],
-                ...$rc(2, '-'),
-                ['Acid Copper Strike', 'plating_copper', '5', 'Room', '1 A/dm²', '1000 A - 12 V'],
-                ...$rc(2, '-'),
-                ['Acid Copper Bright', 'plating_copper', '15', 'Room', '1 A/dm²', '1000 A - 12 V'],
-                ...$rc(2, '-'),
-                ...$nickelLayers,
-                ...$rc(3, '-'),
-                ...$chromeFinish,
-                ['Ultrasonic Rinse (RO Water)', 'ultrasonic_rinse', '-', 'Room'],
-                ['Hot Rinsing (RO Water)', 'hot_rinse', '1', '80'],
+            ['category' => 'Tin Process', 'name' => 'Bright Tin Plating', 'descriptions' => ['en' => 'A sample bright tin line for connectors and terminals.', 'id' => 'Alur timah mengilap contoh untuk konektor dan terminal.', 'zh' => '连接器和端子的光亮镀锡示例流程。', 'ar' => 'خط قصدير لامع نموذجي للموصلات والأطراف.', 'ja' => 'コネクタや端子向けの光沢スズのサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Activation', 'activation', []],
+                ['Tin Plating Bath', 'plating_tin', ['mp-tin-bright-70', 'mp-tin-guard']],
+                ['Rinsing (RO Water)', 'rinse_ro', []],
+                ['Drying', 'drying', []],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Functional Plating', 'name' => 'Electroless Nickel on Steel', 'descriptions' => [
-                'en' => 'An even nickel-phosphorus layer on steel, deposited without current, then passivated.',
-                'id' => 'Lapisan nikel-fosfor yang merata pada baja tanpa arus listrik, lalu dipasivasi.',
-                'zh' => '无需通电在钢上沉积均匀的镍磷层，随后钝化。',
-                'ar' => 'طبقة نيكل وفوسفور منتظمة على الفولاذ دون تيار كهربائي ثم تُخمَّل.',
-                'ja' => '電流を使わず鋼に均一なニッケル・リン層を析出させ、その後パッシベーション処理します。',
-            ], 'steps' => [
-                ...$rawSteel,
-                ['Electroless Nickel 1', 'electroless_nickel', '20 - 60', '90-95'],
-                ['Electroless Nickel 2', 'electroless_nickel', '20 - 60', '90-95'],
-                ...$rc(2, '1'),
-                ['Chrome Passivation', 'passivation_blue', '1', 'Room'],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'Zinc Process', 'name' => 'Zinc Plating with Passivation', 'descriptions' => ['en' => 'A sample zinc line finished with blue passivation.', 'id' => 'Alur seng contoh dengan hasil akhir pasivasi biru.', 'zh' => '以蓝色钝化收尾的镀锌示例流程。', 'ar' => 'خط زنك نموذجي ينتهي بتخميل أزرق.', 'ja' => '青色クロメートで仕上げる亜鉛のサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Acid Pickling', 'acid_pickling', []],
+                ['Zinc Plating Bath', 'plating_zinc', ['mp-zinc-zn-12']],
+                ['Rinsing (City Water)', 'rinse_city', []],
+                ['Blue Passivation', 'passivation_blue', ['mp-passivate-blue']],
+                ['Unloading', 'unloading', []],
             ]],
-            ['category' => 'Phosphating', 'name' => 'Manganese Phosphate', 'descriptions' => [
-                'en' => 'A dark crystalline manganese phosphate coating that protects steel and holds oil.',
-                'id' => 'Lapisan mangan fosfat berkristal gelap yang melindungi baja dan menahan oli.',
-                'zh' => '深色结晶状磷酸锰皮膜，保护钢材并能储油。',
-                'ar' => 'طلاء فوسفات منغنيز بلوري داكن يحمي الفولاذ ويحتفظ بالزيت.',
-                'ja' => '鋼を保護し油を保持する、暗色で結晶質のリン酸マンガン皮膜。',
-            ], 'steps' => [
-                ...$rawSteel,
-                // The sheet writes the product code "RT-130" in the temperature column, so it is linked as the product of the bath instead.
-                ['Manganese Phosphate', 'phosphating', '5', '', '', '', ['rt-130']],
-                ...$rc(2, '1'),
-                ['Chrome Passivation', 'passivation_blue', '1', 'Room'],
-                ['Spin Dry', 'spin_dry'],
+            ['category' => 'Steel Process', 'name' => 'Steel Surface Preparation', 'descriptions' => ['en' => 'A sample line that cleans, pickles and protects steel.', 'id' => 'Alur contoh yang membersihkan, pickling, dan melindungi baja.', 'zh' => '钢材除油、酸洗和防护的示例流程。', 'ar' => 'خط نموذجي لتنظيف الفولاذ ومعالجته بالحمض وحمايته.', 'ja' => '鋼を脱脂・酸洗して保護するサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', ['mp-degrease-d-90']],
+                ['Electro Cleaning', 'electro_clean', []],
+                ['Acid Pickling', 'acid_pickling', []],
+                ['Rinsing (City Water)', 'rinse_city', []],
+                ['Anti Rust Coating', 'protective_coat', ['mp-rust-shield']],
+                ['Unloading', 'unloading', []],
+            ]],
+            ['category' => 'Copper Process', 'name' => 'Bright Acid Copper Plating', 'descriptions' => ['en' => 'A sample copper line for rollers and iron parts.', 'id' => 'Alur tembaga contoh untuk rol dan komponen besi.', 'zh' => '辊筒和铁件的镀铜示例流程。', 'ar' => 'خط نحاس نموذجي للأسطوانات والقطع الحديدية.', 'ja' => 'ロールや鉄部品向けの銅めっきサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Copper Strike', 'plating_copper', ['mp-copper-strike']],
+                ['Rinsing (RO Water)', 'rinse_ro', []],
+                ['Acid Copper Bath', 'plating_copper', ['mp-copper-bright']],
+                ['Drying', 'drying', []],
+                ['Unloading', 'unloading', []],
+            ]],
+            ['category' => 'Nickel Process', 'name' => 'Bright Nickel Plating', 'descriptions' => ['en' => 'A sample nickel line from cleaning to a bright finish.', 'id' => 'Alur nikel contoh dari pembersihan sampai hasil mengilap.', 'zh' => '从清洗到光亮成品的镀镍示例流程。', 'ar' => 'خط نيكل نموذجي من التنظيف إلى اللمعان.', 'ja' => '洗浄から光沢仕上げまでのニッケルのサンプル工程です。'], 'steps' => [
+                ['Loading', 'loading', []],
+                ['Degreasing', 'soak_clean', []],
+                ['Activation', 'activation', []],
+                ['Nickel Plating Bath', 'plating_nickel', ['mp-nickel-bright-55', 'mp-nickel-wetter']],
+                ['Rinsing (RO Water)', 'rinse_ro', []],
+                ['Drying', 'drying', []],
+                ['Unloading', 'unloading', []],
+            ]],
+            ['category' => 'Chemical Laboratory', 'name' => 'Bath Analysis', 'descriptions' => ['en' => 'A sample laboratory flow from a bath sample to its report.', 'id' => 'Alur laboratorium contoh dari sampel larutan sampai laporan.', 'zh' => '从槽液取样到出具报告的示例流程。', 'ar' => 'مسار مختبري نموذجي من عيّنة الحوض إلى التقرير.', 'ja' => '浴の採取から報告書までのサンプル手順です。'], 'steps' => [
+                ['Sample Intake', 'loading', [], ['en' => 'The bath sample is labelled and recorded.', 'id' => 'Sampel larutan diberi label dan dicatat.', 'zh' => '为槽液样品贴标签并登记。', 'ar' => 'تُوسَم عيّنة الحوض وتُسجَّل.', 'ja' => '浴の試料にラベルを付けて記録します。']],
+                ['Titration Analysis', 'catalyst', ['mp-test-kit-cr'], ['en' => 'The main components of the bath are measured.', 'id' => 'Kandungan utama larutan diukur.', 'zh' => '测定槽液的主要成分。', 'ar' => 'تُقاس المكوّنات الرئيسية للمحلول.', 'ja' => '浴の主成分を測定します。']],
+                ['Hull Cell Test', 'plating_nickel', ['mp-hull-cell-panel'], ['en' => 'A test panel shows how the bath plates.', 'id' => 'Panel uji menunjukkan kualitas pelapisan larutan.', 'zh' => '试片显示槽液的镀覆状态。', 'ar' => 'تُظهر لوحة الاختبار أداء المحلول في الطلاء.', 'ja' => '試験片で浴のめっき状態を確認します。']],
+                ['Coating Inspection', 'drying', [], ['en' => 'Thickness and appearance of the coating are checked.', 'id' => 'Ketebalan dan tampilan lapisan diperiksa.', 'zh' => '检查镀层的厚度和外观。', 'ar' => 'تُفحص سماكة الطلاء ومظهره.', 'ja' => '皮膜の厚さと外観を検査します。']],
+                ['Report', 'unloading', [], ['en' => 'The results and advice are sent to the customer.', 'id' => 'Hasil dan saran dikirim ke pelanggan.', 'zh' => '将结果和建议发送给客户。', 'ar' => 'تُرسل النتائج والتوصيات إلى العميل.', 'ja' => '結果と助言をお客様に送ります。']],
             ]],
         ];
     }
