@@ -207,22 +207,12 @@ class HomeTest extends TestCase
             ->assertDontSee('<iframe', false);
     }
 
-    public function test_video_thumbnail_uses_the_fallback_photo_until_its_own_file_exists_and_never_comes_from_youtube(): void
+    public function test_video_thumbnail_is_a_local_file_and_never_comes_from_youtube(): void
     {
         $this->get('/en')
-            ->assertSee('photos/service-consultation.webp', false)
+            ->assertSee('photos/video-thumbnail.jpg', false)
             ->assertSee(__('home.video.play'))
             ->assertDontSee('ytimg', false);
-
-        $path = public_path('images/landing/photos/video-thumbnail.webp');
-        @mkdir(dirname($path), 0777, true);
-        file_put_contents($path, 'x');
-
-        try {
-            $this->get('/en')->assertSee('photos/video-thumbnail.webp', false);
-        } finally {
-            unlink($path);
-        }
     }
 
     public function test_video_section_has_the_animation_hooks(): void
