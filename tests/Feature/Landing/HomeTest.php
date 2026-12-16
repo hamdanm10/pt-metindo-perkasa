@@ -553,22 +553,24 @@ class HomeTest extends TestCase
             ->assertSee('data-clients-next', false)
             ->assertSee('data-label="Clients"', false)
             ->assertSee('data-label="Partners"', false)
-            ->assertSee('images/landing/clients/client-1.png', false)
-            ->assertSee('alt="Client 1"', false)
-            ->assertSee('images/landing/partners/partner-1.png', false)
+            ->assertSee('images/landing/clients/hanson.webp', false)
+            ->assertSee('alt="Hanson"', false)
+            ->assertSee('images/landing/partners/dipsol.webp', false)
             ->assertDontSee('[LOGO]')
             ->assertDontSee('Furniture &amp; Hardware', false)
             ->assertDontSee('Oil &amp; Gas', false);
     }
 
-    public function test_the_clients_section_shows_a_client_and_a_partner_testimonial_with_a_logo(): void
+    public function test_the_clients_section_shows_a_client_and_a_partner_testimonial_without_a_company_logo(): void
     {
         $response = $this->get('/en')->assertOk();
 
         $this->assertSame(2, substr_count((string) $response->getContent(), 'data-clients-testimonial'));
         $response->assertSee('Sample Customer')
-            ->assertSee('Sample Partner')
-            ->assertSee('images/landing/clients/client-3.png', false);
+            ->assertSee('Sample Partner');
+
+        preg_match_all('/<figure data-clients-testimonial.*?<\/figure>/s', (string) $response->getContent(), $testimonials);
+        $this->assertStringNotContainsString('<img', implode('', $testimonials[0]));
     }
 
     public function test_clients_section_falls_back_to_partner_names_and_leaves_out_an_empty_clients_slide(): void
