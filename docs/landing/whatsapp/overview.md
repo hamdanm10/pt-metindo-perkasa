@@ -30,7 +30,7 @@ Menu "WhatsApp numbers" / "Nomor WhatsApp" (ikon `phone`) di grup Content.
 
 Nomor yang sama dipakai sebagai **nomor telepon** di landing. `LANDING_CONTACT_PHONE` dan `landing.contact.phone` dihapus.
 
-- **Telepon:** footer, kartu ajakan, dan halaman Contact menampilkan **semua** nomor aktif (tautan `tel:+<nomor>`, berlabel nama). Halaman Contact berupa **daftar pilihan** dan **satu halaman per nomor** (`/{locale}/contact/{slug}`) (lihat [`../ui/design.md`](../ui/design.md), bagian Halaman Contact), dengan tombol Copy.
+- **Telepon:** footer dan halaman Contact menampilkan **semua** nomor aktif (tautan `tel:+<nomor>`, berlabel nama). Halaman Contact berupa **daftar pilihan** dan **satu halaman per nomor** (`/{locale}/contact/{slug}`) (lihat [`../ui/design.md`](../ui/design.md), bagian Halaman Contact), dengan tombol Copy.
 - **Pemilih nomor** (`<x-landing.number-picker>`, `resources/js/landing/number-picker.js`): tombol "Enquire on WhatsApp" di detail layanan, serta "Chat on WhatsApp" di hero Contact. Satu nomor: tautan biasa. Dua nomor atau lebih: tombol membuka **dialog** berisi semua nomor (nama, nomor, tombol Chat). Tanpa JavaScript tombol membuka nomor pertama. Tombol "Send on WhatsApp" di formulir halaman kontak mengarah ke nomor kontak itu.
 - Teks dialog ada di `lang/<locale>/chat.php` (`whatsapp.*`, `call.*`) dalam lima bahasa.
 
