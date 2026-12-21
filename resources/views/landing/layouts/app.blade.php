@@ -17,8 +17,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- yieldContent returns text that @section already escaped once. --}}
-    <title>{!! $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | PT Metindo Perkasa' : 'PT Metindo Perkasa' !!}</title>
+    @php($seo = app(\App\Services\Landing\LandingSeo::class)->forRoute(request()->route()?->getName()))
+    {{-- The admin's title for the page wins, except on a search of the articles. yieldContent returns text that @section already escaped once. --}}
+    @if ($seo['title'] && ($pageQuery ?? []) === [])
+        <title>{{ $seo['title'] }}</title>
+    @else
+        <title>{!! $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | PT Metindo Perkasa' : 'PT Metindo Perkasa' !!}</title>
+    @endif
+    @if ($seo['description'])
+        <meta name="description" content="{{ $seo['description'] }}">
+        <meta property="og:description" content="{{ $seo['description'] }}">
+    @endif
     <link rel="canonical" href="{{ $urlFor($code, $pageQuery ?? []) }}">
     @foreach ($targets as $target)
         <link rel="alternate" hreflang="{{ config("locales.locales.{$target}.html_lang") }}" href="{{ $urlFor($target) }}">

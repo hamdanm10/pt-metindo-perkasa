@@ -37,8 +37,8 @@ class LandingMap
     /**
      * The given subsidiaries with their position on the map.
      *
-     * @param  list<array{key: string, name: string, lat: float, lng: float, timezone: string}>  $subsidiaries
-     * @return list<array{key: string, name: string, lat: float, lng: float, timezone: string, left: float, top: float}>
+     * @param  list<array{key: string, city: string, name: string, description: string|null, lat: float, lng: float, timezone: string}>  $subsidiaries
+     * @return list<array{key: string, city: string, name: string, description: string|null, lat: float, lng: float, timezone: string, left: float, top: float}>
      */
     public function pins(array $subsidiaries): array
     {

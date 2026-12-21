@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'status' => 'Status',
+    'on' => 'Aktif',
+    'off' => 'Mati',
+    'actions' => 'Aksi',
+    'edit' => 'Ubah',
+    'activate' => 'Nyalakan',
+    'deactivate' => 'Matikan',
+    'move_up' => 'Naik',
+    'move_down' => 'Turun',
+    'delete' => 'Hapus',
+    'offices' => [
+        'title' => 'Kantor',
+        'description' => 'Kantor-kantor grup yang tampil di peta halaman About dan Contact serta di footer. Hanya kantor aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan daftar aslinya. Untuk menyembunyikan daftar, matikan semua kantor.',
+        'create' => 'Tambah kantor',
+        'create_title' => 'Tambah kantor',
+        'edit_title' => 'Ubah kantor',
+        'form_description' => 'Kota adalah label pada penanda peta. Koordinat menempatkan penanda di peta Indonesia.',
+        'confirm_delete' => 'Hapus kantor ini? Kantor hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada kantor. Website menampilkan daftar aslinya sampai Anda menambah satu.',
+        'fields' => [
+            'city' => 'Kota',
+            'name' => 'Nama perusahaan',
+            'latitude' => 'Lintang',
+            'longitude' => 'Bujur',
+            'timezone' => 'Zona waktu',
+            'description' => 'Baris di bawah nama',
+        ],
+        'hints' => [
+            'city' => 'Tampil di penanda peta dan footer, contoh Medan.',
+            'name' => 'Nama perusahaan atau cabang, contoh PT Metindo Surface Medan.',
+            'latitude' => 'Contoh 3.5952. Di selatan khatulistiwa bernilai negatif.',
+            'longitude' => 'Contoh 98.6722.',
+            'coordinates' => 'Untuk mencarinya, buka tempatnya di Google Maps, klik kanan pada titiknya, lalu klik angka di bagian atas menu.',
+            'description' => 'Baris pendek di bawah nama perusahaan, contoh kota dan kegiatan kantor itu. Boleh kosong. Bahasa yang dikosongkan menampilkan teks bahasa Inggris.',
+        ],
+        'timezones' => [
+            'Asia/Jakarta' => 'Waktu Indonesia Barat (WIB)',
+            'Asia/Makassar' => 'Waktu Indonesia Tengah (WITA)',
+            'Asia/Jayapura' => 'Waktu Indonesia Timur (WIT)',
+        ],
+        'messages' => [
+            'created' => 'Kantor ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Kantor dihapus.',
+        ],
+    ],
+    'marketplaces' => [
+        'title' => 'Toko online',
+        'description' => 'Toko yang tampil di jendela E-commerce di beranda. Hanya toko aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan daftar aslinya. Untuk menyembunyikan tombolnya, matikan semua toko.',
+        'create' => 'Tambah toko',
+        'create_title' => 'Tambah toko',
+        'edit_title' => 'Ubah toko',
+        'form_description' => 'Nama dan tautan toko, serta warna ikonnya.',
+        'confirm_delete' => 'Hapus toko ini? Toko hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada toko. Website menampilkan daftar aslinya sampai Anda menambah satu.',
+        'fields' => [
+            'name' => 'Nama toko',
+            'url' => 'Tautan',
+            'color' => 'Warna ikon',
+        ],
+        'hints' => [
+            'name' => 'Contoh Tokopedia.',
+            'url' => 'Alamat toko Anda. Harus diawali https://.',
+            'color' => 'Kode warna seperti #03ac0e, hanya dipakai untuk ikon toko.',
+        ],
+        'messages' => [
+            'created' => 'Toko ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Toko dihapus.',
+        ],
+    ],
+    'clients' => [
+        'form_description' => 'Nama dan logo yang tampil di kisi logo beranda.',
+        'logo_current' => 'Logo saat ini. Pilih berkas hanya untuk menggantinya.',
+        'fields' => [
+            'name' => 'Nama',
+            'logo' => 'Logo',
+        ],
+        'hints' => [
+            'name' => 'Nama perusahaan, juga dibacakan sebagai keterangan logo.',
+            'logo' => 'JPG, PNG, atau WebP maksimal 2 MB. PNG atau WebP berlatar transparan paling bagus. Logo diperkecil agar muat 480 px.',
+        ],
+        'kinds' => [
+            'client' => [
+                'title' => 'Logo klien',
+                'description' => 'Kisi logo klien di beranda, sembilan logo per slide. Hanya logo aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan logo aslinya. Untuk menyembunyikan klien, matikan semua logo.',
+                'create' => 'Tambah klien',
+                'create_title' => 'Tambah klien',
+                'edit_title' => 'Ubah klien',
+                'confirm_delete' => 'Hapus klien ini beserta logonya? Klien hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+                'empty' => 'Belum ada klien. Website menampilkan logo aslinya sampai Anda menambah satu.',
+            ],
+            'partner' => [
+                'title' => 'Logo mitra',
+                'description' => 'Kisi logo mitra di beranda, sembilan logo per slide. Hanya logo aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan logo aslinya. Untuk menyembunyikan mitra, matikan semua logo.',
+                'create' => 'Tambah mitra',
+                'create_title' => 'Tambah mitra',
+                'edit_title' => 'Ubah mitra',
+                'confirm_delete' => 'Hapus mitra ini beserta logonya? Mitra hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+                'empty' => 'Belum ada mitra. Website menampilkan logo aslinya sampai Anda menambah satu.',
+            ],
+        ],
+        'messages' => [
+            'created' => 'Logo ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Logo dihapus.',
+        ],
+    ],
+    'testimonials' => [
+        'title' => 'Testimoni',
+        'description' => 'Kutipan di samping slide klien dan di samping slide mitra pada beranda. Untuk tiap kelompok, testimoni aktif pertama yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan teks contoh. Untuk menyembunyikan kutipan, matikan semua testimoni.',
+        'create' => 'Tambah testimoni',
+        'create_title' => 'Tambah testimoni',
+        'edit_title' => 'Ubah testimoni',
+        'form_description' => 'Kutipan dari klien atau mitra, ditulis dalam tiap bahasa.',
+        'confirm_delete' => 'Hapus testimoni ini? Testimoni hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada testimoni. Website menampilkan teks contoh sampai Anda menambah satu.',
+        'fields' => [
+            'kind' => 'Tampil di samping',
+            'name' => 'Orangnya',
+            'quote' => 'Kutipan',
+            'role' => 'Jabatan',
+        ],
+        'hints' => [
+            'name' => 'Nama orang yang mengatakannya. Minta izinnya dulu.',
+            'texts' => 'Tulis tiap bahasa sendiri. Kutipan bahasa Inggris wajib. Bahasa yang dikosongkan menampilkan teks bahasa Inggris.',
+        ],
+        'kinds' => [
+            'client' => 'Klien',
+            'partner' => 'Mitra',
+        ],
+        'messages' => [
+            'created' => 'Testimoni ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Testimoni dihapus.',
+        ],
+    ],
+];

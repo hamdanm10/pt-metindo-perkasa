@@ -13,7 +13,7 @@
             <a href="{{ route('landing.contact') }}" data-anim="hero-item" class="uline inline-flex items-center gap-2 text-[clamp(0.8rem,0.9vw,1.1rem)] font-extrabold uppercase tracking-wide text-brand-300"><span aria-hidden="true" class="rtl:-scale-x-100">←</span>{{ __('pages.contact.all') }}</a>
             <h1 data-anim="hero-title" class="mt-5 max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $agent['name'] }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
-                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.contact.intro') }}</p>
+                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ $texts->text('pages.contact.intro') }}</p>
                 <div data-anim="hero-item" class="flex flex-wrap gap-4">
                     <x-landing.button :href="'https://wa.me/'.$agent['number'].'?text='.rawurlencode(__('chat.whatsapp.message'))" target="_blank" rel="noopener noreferrer">{{ __('pages.contact.whatsapp') }}</x-landing.button>
                 </div>
@@ -49,15 +49,15 @@
 
                 {{-- The message: written for the visitor in WhatsApp or the email app. Nothing is kept on this site. --}}
                 <div data-contact-card class="rounded-lg bg-white p-[clamp(1.25rem,2.6vw,3.25rem)] shadow-[0_30px_80px_-40px_rgba(27,31,59,0.45)]">
-                    <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ __('pages.contact.form.title') }}</h2>
-                    <p class="mt-[0.8vw] max-w-[34em] text-[clamp(0.9rem,1.05vw,1.3rem)] leading-snug text-ink/70 max-lg:mt-3">{{ __('pages.contact.form.intro') }}</p>
+                    <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ $texts->text('pages.contact.form.title') }}</h2>
+                    <p class="mt-[0.8vw] max-w-[34em] text-[clamp(0.9rem,1.05vw,1.3rem)] leading-snug text-ink/70 max-lg:mt-3">{{ $texts->text('pages.contact.form.intro') }}</p>
 
                     <form data-contact-form novalidate class="mt-[2vw] space-y-[1.6vw] max-lg:mt-6 max-lg:space-y-6"
                           data-greeting="{{ __('pages.contact.compose.greeting') }}" data-name-label="{{ __('pages.contact.compose.name') }}" data-email-label="{{ __('pages.contact.compose.email') }}" data-subject="{{ __('pages.contact.compose.subject') }}"
                           data-mail="{{ $email }}" data-required="{{ __('pages.contact.form.required') }}" data-invalid="{{ __('pages.contact.form.invalid_email') }}">
                         @foreach ([['name', 'text', 'name', 'name'], ['email', 'email', 'email', 'email']] as [$field, $type, $key, $auto])
                             <div class="field">
-                                <label for="contact-{{ $field }}" class="field__label">{{ __("pages.contact.form.{$key}") }}<span class="text-brand-600" aria-hidden="true"> *</span></label>
+                                <label for="contact-{{ $field }}" class="field__label">{{ $texts->text("pages.contact.form.{$key}") }}<span class="text-brand-600" aria-hidden="true"> *</span></label>
                                 <div class="field__control"><input id="contact-{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $auto }}" required aria-describedby="contact-{{ $field }}-error" class="field__input" @if ($field === 'email') dir="ltr" @endif></div>
                                 <p id="contact-{{ $field }}-error" data-error class="field__error" role="alert"></p>
                             </div>

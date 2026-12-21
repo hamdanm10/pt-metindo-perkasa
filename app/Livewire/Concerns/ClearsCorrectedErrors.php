@@ -12,7 +12,7 @@ trait ClearsCorrectedErrors
 {
     public function updatedClearsCorrectedErrors(string $property): void
     {
-        if (! preg_match('/^(uploads|form\.(image|video|thumbnail|documentFiles|images|files))(\.|$)/', $property)) {
+        if (! preg_match('/^(uploads|form\.(image|video|thumbnail|documentFiles|images|files|logo|uploads))(\.|$)/', $property)) {
             $this->resetErrorBag($property);
         }
     }

@@ -14,7 +14,7 @@ class DashboardMenuTest extends TestCase
     {
         $menu = (new DashboardMenu)->forUser(User::factory()->admin()->make());
 
-        $this->assertSame(['app.dashboard', 'app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.staff.index', 'app.customers.index', 'app.distributors.index', 'app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index', 'app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($menu, 'route'));
+        $this->assertSame(['app.dashboard', 'app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.home', 'app.landing-content.about', 'app.landing-content.contact', 'app.landing-content.listings', 'app.landing-content.footer', 'app.staff.index', 'app.customers.index', 'app.distributors.index', 'app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index', 'app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($menu, 'route'));
     }
 
     public function test_staff_gets_the_home_the_articles_and_the_questions(): void
@@ -44,18 +44,18 @@ class DashboardMenuTest extends TestCase
 
         $this->assertSame(['dashboard.groups.menu', 'dashboard.groups.content', 'dashboard.groups.users', 'dashboard.groups.support', 'dashboard.groups.sales'], array_column($groups, 'label'));
         $this->assertSame(['app.dashboard'], array_column($groups[0]['items'], 'route'));
-        $this->assertSame(['app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index'], array_column($groups[1]['items'], 'route'));
+        $this->assertSame(['app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.home', 'app.landing-content.about', 'app.landing-content.contact', 'app.landing-content.listings', 'app.landing-content.footer'], array_column($groups[1]['items'], 'route'));
         $this->assertSame(['app.staff.index', 'app.customers.index', 'app.distributors.index'], array_column($groups[2]['items'], 'route'));
         $this->assertSame(['app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index'], array_column($groups[3]['items'], 'route'));
         $this->assertSame(['app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($groups[4]['items'], 'route'));
-        $this->assertSame(['home', 'document', 'wrench', 'cube', 'cube', 'cube', 'question', 'phone', 'briefcase', 'users', 'truck', 'chat', 'chat', 'clock', 'clock', 'clock', 'document', 'document'], array_column(array_merge(...array_column($groups, 'items')), 'icon'));
+        $this->assertSame(['home', 'document', 'wrench', 'cube', 'cube', 'cube', 'question', 'phone', 'document', 'document', 'document', 'document', 'document', 'briefcase', 'users', 'truck', 'chat', 'chat', 'clock', 'clock', 'clock', 'document', 'document'], array_column(array_merge(...array_column($groups, 'items')), 'icon'));
     }
 
     public function test_related_items_are_gathered_into_dropdown_entries_and_a_lone_item_stays_a_plain_item(): void
     {
         $groups = (new DashboardMenu)->groupsForUser(User::factory()->admin()->make());
 
-        $this->assertSame(['app.articles.index', 'app.services.index', 'dashboard.nav.parents.processes', 'dashboard.nav.parents.contact'], array_map(fn (array $entry): string => $entry['route'] ?? $entry['label'], $groups[1]['entries']));
+        $this->assertSame(['app.articles.index', 'app.services.index', 'dashboard.nav.parents.processes', 'dashboard.nav.parents.contact', 'dashboard.nav.parents.landing_content'], array_map(fn (array $entry): string => $entry['route'] ?? $entry['label'], $groups[1]['entries']));
         $this->assertSame(['app.staff.index', 'dashboard.nav.parents.clients'], array_map(fn (array $entry): string => $entry['route'] ?? $entry['label'], $groups[2]['entries']));
         $this->assertSame(['dashboard.nav.parents.qa', 'dashboard.nav.parents.histories'], array_column($groups[3]['entries'], 'label'));
         $this->assertSame(['dashboard.nav.parents.purchases'], array_column($groups[4]['entries'], 'label'));

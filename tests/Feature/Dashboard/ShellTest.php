@@ -104,7 +104,7 @@ class ShellTest extends TestCase
     {
         $html = (string) $this->actingAs(User::factory()->admin()->create())->get('/app/process-categories')->getContent();
 
-        $this->assertSame(6, substr_count($html, 'data-nav-group'));
+        $this->assertSame(7, substr_count($html, 'data-nav-group'));
 
         $opens = fn (string $label): bool => preg_match('/<details[^>]*data-nav-group[^>]* open\s*>\s*<summary[^>]*>\s*<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>\s*<span[^>]*>'.preg_quote($label, '/').'<\/span>/s', $html) === 1;
 
@@ -127,7 +127,7 @@ class ShellTest extends TestCase
         $this->assertLessThan($position(__('dashboard.groups.content')), (int) strpos($html, __('dashboard.nav.home')));
         $this->assertGreaterThan($position(__('dashboard.groups.content')), (int) strpos($html, __('dashboard.nav.articles')));
         $this->assertGreaterThan($position(__('dashboard.groups.users')), (int) strpos($html, __('dashboard.nav.staff')));
-        $this->assertSame(10, substr_count((string) strstr($html, '</aside>', true), 'size-5 shrink-0'));
+        $this->assertSame(11, substr_count((string) strstr($html, '</aside>', true), 'size-5 shrink-0'));
 
         $staff = (string) $this->actingAs(User::factory()->staff()->create())->get('/app/dashboard')->getContent();
         $this->assertDoesNotMatchRegularExpression('/>\s*'.preg_quote(__('dashboard.groups.users'), '/').'\s*(<\/p>|<svg)/', $staff);

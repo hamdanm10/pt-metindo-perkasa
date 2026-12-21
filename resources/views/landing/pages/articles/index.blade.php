@@ -26,8 +26,8 @@
     {{-- Opening: the headline, the intro, and the filter. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.articles.title') }}</h1>
-            <p data-anim="hero-item" class="mt-[3vw] max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85 max-lg:mt-8">{{ __('pages.articles.intro') }}</p>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $texts->text('pages.articles.title') }}</h1>
+            <p data-anim="hero-item" class="mt-[3vw] max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85 max-lg:mt-8">{{ $texts->text('pages.articles.intro') }}</p>
 
             {{-- Toolbar: the type filter on one side, the search on the other (the search comes first on a phone). --}}
             <div data-anim="hero-item" class="mt-[3.5vw] flex flex-col gap-6 border-t border-white/20 pt-[clamp(1.25rem,2vw,2.5rem)] max-lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
@@ -43,7 +43,7 @@
                     <button type="submit" class="absolute end-1.5 top-1/2 inline-flex h-9 -translate-y-1/2 items-center rounded-full bg-white px-5 text-[clamp(0.8rem,0.9vw,1.1rem)] font-bold text-ink transition-colors duration-300 hover:bg-brand-600 hover:text-white">{{ __('pages.articles.search.submit') }}</button>
                 </form>
 
-                <nav aria-label="{{ __('pages.articles.title') }}" class="lg:order-1">
+                <nav aria-label="{{ $texts->text('pages.articles.title') }}" class="lg:order-1">
                     <ul class="flex flex-wrap gap-3">
                         @foreach ($filters as $filter)
                             @php($active = $type === $filter['value'])

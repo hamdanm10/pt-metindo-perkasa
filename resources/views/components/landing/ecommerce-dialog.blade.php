@@ -1,3 +1,4 @@
+@php($texts = app(\App\Services\Landing\LandingTexts::class))
 {{--
     The dialog of the hero "E-commerce" button, in the look of the landing sections: an ink head with a small label,
     a big uppercase title and a short hint, then a lavender body with one numbered card per online store (icon, name,
@@ -15,8 +16,8 @@
                     <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
                 </button>
             </div>
-            <h2 id="{{ $id }}-title" class="mt-4 max-w-[14em] text-balance text-[clamp(2rem,5.4vw,3.5rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('home.ecommerce.title') }}</h2>
-            <p class="mt-5 max-w-md text-base text-white/80">{{ __('home.ecommerce.hint') }}</p>
+            <h2 id="{{ $id }}-title" class="mt-4 max-w-[14em] text-balance text-[clamp(2rem,5.4vw,3.5rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $texts->text('home.ecommerce.title') }}</h2>
+            <p class="mt-5 max-w-md text-base text-white/80">{{ $texts->text('home.ecommerce.hint') }}</p>
         </div>
 
         <ul class="grid gap-3 p-4 sm:grid-cols-3 sm:p-6">

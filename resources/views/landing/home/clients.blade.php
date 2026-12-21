@@ -1,16 +1,15 @@
 @php
+    $texts = app(\App\Services\Landing\LandingTexts::class);
     $slides = app(\App\Services\Landing\LandingClients::class)->slides();
-    // Example testimonials, one for each slide. They have no logo, so an invented quote is never tied to a real company.
-    $quotes = [
-        'clients' => ['quote' => 'The Metindo team understood our finishing requirements from the first meeting. Coating quality stayed consistent across every batch, and delivery was always on schedule.', 'name' => 'Sample Customer', 'role' => 'Production Manager'],
-        'partners' => ['quote' => 'Working with Metindo as a supply partner has been smooth. Their technical support helps our team solve process issues quickly, and the chemicals always arrive as specified.', 'name' => 'Sample Partner', 'role' => 'Business Development'],
-    ];
+    // One testimonial for each group (the clients and the partners). Every slide of a group repeats it.
+    $quotes = app(\App\Services\Landing\LandingTestimonials::class)->all();
+    $hasQuotes = $quotes['clients'] !== null || $quotes['partners'] !== null;
 @endphp
 
 @if ($slides)
     <section data-clients data-clients-previous="{{ __('home.clients.previous') }}" class="bg-lavender text-ink">
         <div class="container-site section-y">
-            <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ __('home.clients.eyebrow') }}</h2>
+            <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ $texts->text('home.clients.eyebrow') }}</h2>
 
             <div class="mt-[2.8vw] text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight">
                 {{-- "Our", the word of the current slide (clients or partners, it slides and its width follows), and the trailing word. --}}
@@ -29,7 +28,7 @@
 
             <div data-clients-stage class="relative mt-[3vw] lg:px-[3.9vw]">
                 <div class="grid gap-5 lg:grid-cols-5 lg:gap-[2.5vw]">
-                    <div class="lg:col-span-3">
+                    <div @class(['lg:col-span-3' => $hasQuotes, 'lg:col-span-5' => ! $hasQuotes])>
                         @foreach ($slides as $slide)
                             <ul data-clients-slide data-label="{{ $slide['label'] }}" @if (! $loop->first) hidden @endif
                                 class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-[2.5vw]">
@@ -46,10 +45,15 @@
                         @endforeach
                     </div>
 
-                    {{-- Example text. One testimonial per slide, and it changes with the slide. --}}
+                    {{-- One testimonial per slide, and it changes with the slide. A slide whose group has none keeps an empty place so the slides and the testimonials stay in step. --}}
+                    @if ($hasQuotes)
                     <div class="lg:col-span-2">
                         @foreach ($slides as $slide)
                             @php($quote = $quotes[$slide['key']])
+                            @if ($quote === null)
+                                <figure data-clients-testimonial @if (! $loop->first) hidden @endif class="invisible h-full" aria-hidden="true"></figure>
+                                @continue
+                            @endif
                             <figure data-clients-testimonial @if (! $loop->first) hidden @endif class="flex h-full flex-col justify-between rounded-lg bg-accent-blue/10 px-[clamp(1.25rem,2.22vw,2.75rem)] py-[clamp(1.5rem,2.78vw,3.5rem)]" lang="en" dir="ltr">
                                 <div>
                                     <svg class="h-[clamp(0.7rem,0.83vw,1.05rem)] w-auto" viewBox="0 0 30 17" fill="none" aria-hidden="true"><path fill="currentColor" d="M15.0742 0.109896L10.8054 16.6515H0.2668L7.4037 0.109896H15.0742ZM29.5481 0.109896L25.346 16.6515H14.7407L21.8776 0.109896H29.5481Z"/></svg>
@@ -59,12 +63,15 @@
                                 <figcaption class="mt-[2.8vw] text-[clamp(0.8125rem,0.9vw,1.1rem)] leading-[1.35]">
                                     <div>
                                         <div class="font-bold">{{ $quote['name'] }}</div>
-                                        <div>{{ $quote['role'] }}</div>
+                                        @if ($quote['role'])
+                                            <div>{{ $quote['role'] }}</div>
+                                        @endif
                                     </div>
                                 </figcaption>
                             </figure>
                         @endforeach
                     </div>
+                    @endif
                 </div>
 
                 @if (count($slides) > 1)

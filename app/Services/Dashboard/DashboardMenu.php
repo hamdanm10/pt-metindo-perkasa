@@ -24,6 +24,7 @@ class DashboardMenu
         'qa' => ['label' => 'dashboard.nav.parents.qa', 'icon' => 'chat'],
         'purchases' => ['label' => 'dashboard.nav.parents.purchases', 'icon' => 'document'],
         'histories' => ['label' => 'dashboard.nav.parents.histories', 'icon' => 'clock'],
+        'landing' => ['label' => 'dashboard.nav.parents.landing_content', 'icon' => 'document'],
     ];
 
     /**
@@ -40,6 +41,11 @@ class DashboardMenu
             ['route' => 'app.products.index', 'label' => 'dashboard.nav.products', 'active' => 'app.products.*', 'icon' => 'cube', 'group' => 'content', 'parent' => 'processes', 'roles' => [Role::Admin]],
             ['route' => 'app.chat.index', 'label' => 'dashboard.nav.chat', 'active' => 'app.chat.*', 'icon' => 'question', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
             ['route' => 'app.whatsapp.index', 'label' => 'dashboard.nav.whatsapp', 'active' => 'app.whatsapp.*', 'icon' => 'phone', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-content.home', 'label' => 'dashboard.nav.landing_home', 'active' => 'app.landing-content.home', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-content.about', 'label' => 'dashboard.nav.landing_about', 'active' => 'app.landing-content.about', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-content.contact', 'label' => 'dashboard.nav.landing_contact', 'active' => 'app.landing-content.contact', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-content.listings', 'label' => 'dashboard.nav.landing_listings', 'active' => 'app.landing-content.listings', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-content.footer', 'label' => 'dashboard.nav.landing_footer', 'active' => 'app.landing-content.footer', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
             ['route' => 'app.staff.index', 'label' => 'dashboard.nav.staff', 'active' => 'app.staff.*', 'icon' => 'briefcase', 'group' => 'users', 'parent' => null, 'roles' => [Role::Admin]],
             ['route' => 'app.customers.index', 'label' => 'dashboard.nav.customers', 'active' => 'app.customers.*', 'icon' => 'users', 'group' => 'users', 'parent' => 'clients', 'roles' => [Role::Admin]],
             ['route' => 'app.distributors.index', 'label' => 'dashboard.nav.distributors', 'active' => 'app.distributors.*', 'icon' => 'truck', 'group' => 'users', 'parent' => 'clients', 'roles' => [Role::Admin]],

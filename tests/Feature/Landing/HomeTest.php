@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Landing;
 
 use App\Models\ArticleTranslation;
+use App\Models\LandingClient;
+use App\Models\LandingMarketplace;
 use App\Models\WhatsappAgent;
 use App\Services\Articles\LandingArticles;
 use App\Services\Landing\LandingContact;
@@ -12,8 +14,10 @@ use App\Services\Landing\LandingGallery;
 use App\Services\Landing\LandingProfessorMessages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use Tests\Concerns\CreatesCatalog;
 use Tests\Concerns\CreatesServices;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class HomeTest extends TestCase
@@ -21,6 +25,7 @@ class HomeTest extends TestCase
     use CreatesCatalog;
     use CreatesServices;
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     /** @var list<array{slug: string, name: string, processes: list<string>}> */
     private array $categories = [];
@@ -31,10 +36,8 @@ class HomeTest extends TestCase
 
         $this->withoutVite();
 
-        config([
-            'landing.intro_video_id' => 'abc123',
-            'landing.contact.email' => 'hello@example.test',
-        ]);
+        $this->landing('intro.video_id', 'abc123');
+        $this->landing('contact.email', 'hello@example.test');
 
         $this->createServices();
         $this->categories = $this->createCatalog();
@@ -210,7 +213,7 @@ class HomeTest extends TestCase
     public function test_video_thumbnail_is_a_local_file_and_never_comes_from_youtube(): void
     {
         $this->get('/en')
-            ->assertSee('photos/video-thumbnail.jpg', false)
+            ->assertSee('landing/photos/seed-video-thumbnail.webp', false)
             ->assertSee(__('home.video.play'))
             ->assertDontSee('ytimg', false);
     }
@@ -232,7 +235,7 @@ class HomeTest extends TestCase
 
     public function test_video_section_is_absent_without_a_video_id(): void
     {
-        config(['landing.intro_video_id' => null]);
+        $this->landing('intro.video_id', null);
 
         $this->get('/en')->assertDontSee('data-video', false);
     }
@@ -269,9 +272,9 @@ class HomeTest extends TestCase
         $this->assertStringContainsString('<dialog id="ecommerce-dialog" data-ecommerce-dialog', $html);
         $this->assertSame(3, substr_count($html, 'data-ecommerce-store='));
 
-        foreach (config('landing.marketplaces') as $store) {
-            $this->assertStringContainsString('href="'.$store['url'].'" target="_blank" rel="noopener noreferrer" data-ecommerce-store="'.$store['key'].'"', $html);
-            $this->assertStringContainsString($store['name'], $html);
+        foreach (LandingMarketplace::query()->get() as $store) {
+            $this->assertStringContainsString('href="'.$store->url.'" target="_blank" rel="noopener noreferrer" data-ecommerce-store="'.Str::slug($store->name).'-'.$store->id.'"', $html);
+            $this->assertStringContainsString($store->name, $html);
         }
     }
 
@@ -300,7 +303,7 @@ class HomeTest extends TestCase
 
     public function test_hero_hides_the_ecommerce_button_without_stores(): void
     {
-        config(['landing.marketplaces' => []]);
+        LandingMarketplace::query()->get()->each->delete();
 
         $html = (string) $this->get('/en')->assertOk()->getContent();
 
@@ -327,14 +330,14 @@ class HomeTest extends TestCase
 
     public function test_cta_is_absent_without_an_email(): void
     {
-        config(['landing.contact.email' => null]);
+        $this->landing('contact.email', null);
 
         $this->get('/en')->assertOk()->assertDontSee('data-cta-card', false);
     }
 
     public function test_contact_links_are_absent_without_configuration(): void
     {
-        config(['landing.contact.email' => null]);
+        $this->landing('contact.email', null);
         WhatsappAgent::query()->delete();
         app(LandingContact::class)->flush();
 
@@ -555,86 +558,25 @@ class HomeTest extends TestCase
             ->assertSee('data-clients-next', false)
             ->assertSee('data-label="Clients"', false)
             ->assertSee('data-label="Partners"', false)
-            ->assertSee('images/landing/clients/astemo.webp', false)
+            ->assertSee('landing/logos/seed-client-astemo.webp', false)
             ->assertSee('alt="Astemo"', false)
-            ->assertSee('images/landing/clients/yamaha.webp', false)
-            ->assertSee('images/landing/partners/hanson.webp', false)
-            ->assertSee('images/landing/partners/dipsol.webp', false)
-            ->assertDontSee('[LOGO]')
-            ->assertDontSee('Furniture &amp; Hardware', false)
-            ->assertDontSee('Oil &amp; Gas', false);
+            ->assertSee('landing/logos/seed-partner-hanson.webp', false)
+            ->assertDontSee('[LOGO]');
     }
 
-    public function test_the_clients_section_shows_a_client_and_a_partner_testimonial_without_a_company_logo(): void
+    public function test_the_clients_section_has_no_testimonial_until_the_admin_adds_one(): void
     {
         $response = $this->get('/en')->assertOk();
 
-        // One per slide: the second clients slide repeats the clients testimonial.
-        $this->assertSame(3, substr_count((string) $response->getContent(), 'data-clients-testimonial'));
-        $response->assertSee('Sample Customer')
-            ->assertSee('Sample Partner');
-
-        preg_match_all('/<figure data-clients-testimonial.*?<\/figure>/s', (string) $response->getContent(), $testimonials);
-        $this->assertStringNotContainsString('<img', implode('', $testimonials[0]));
+        $this->assertSame(0, substr_count((string) $response->getContent(), 'data-clients-testimonial'));
+        $response->assertDontSee('Sample Customer')->assertDontSee('Sample Partner');
     }
 
-    public function test_clients_section_falls_back_to_partner_names_and_leaves_out_an_empty_clients_slide(): void
+    public function test_clients_section_is_left_out_without_logos(): void
     {
-        $empty = sys_get_temp_dir().'/landing-logos-'.uniqid();
-        mkdir($empty);
-        config(['landing.logo_directory' => $empty, 'landing.partners' => ['Alpha', 'Beta']]);
+        LandingClient::query()->get()->each->delete();
 
-        try {
-            $response = $this->get('/en')->assertOk();
-
-            $this->assertSame(1, substr_count((string) $response->getContent(), 'data-clients-slide '));
-            $response->assertSee('Alpha')->assertDontSee('[LOGO]')->assertDontSee('data-clients-next', false);
-        } finally {
-            rmdir($empty);
-        }
-    }
-
-    public function test_client_logos_are_read_from_the_logo_folder(): void
-    {
-        $directory = sys_get_temp_dir().'/landing-logos-'.uniqid();
-        mkdir($directory.'/clients', 0777, true);
-        file_put_contents($directory.'/clients/acme-motors.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
-        config(['landing.logo_directory' => $directory, 'landing.partners' => ['Alpha']]);
-
-        try {
-            $this->get('/en')->assertOk()
-                ->assertSee('images/landing/clients/acme-motors.svg', false)
-                ->assertSee('alt="Acme Motors"', false)
-                ->assertDontSee('[LOGO]');
-        } finally {
-            unlink($directory.'/clients/acme-motors.svg');
-            rmdir($directory.'/clients');
-            rmdir($directory);
-        }
-    }
-
-    public function test_logos_beyond_nine_continue_on_another_slide_under_the_same_label(): void
-    {
-        $directory = sys_get_temp_dir().'/landing-logos-'.uniqid();
-        mkdir($directory.'/clients', 0777, true);
-
-        foreach (range(1, 10) as $number) {
-            file_put_contents($directory.'/clients/client-'.sprintf('%02d', $number).'.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
-        }
-
-        config(['landing.logo_directory' => $directory, 'landing.partners' => ['Alpha']]);
-
-        try {
-            $response = $this->get('/en')->assertOk();
-
-            $this->assertSame(3, substr_count((string) $response->getContent(), 'data-clients-slide '));
-            $this->assertSame(2, substr_count((string) $response->getContent(), 'data-label="Clients"'));
-            $response->assertSee('client-09.svg', false)->assertSee('client-10.svg', false);
-        } finally {
-            array_map('unlink', glob($directory.'/clients/*') ?: []);
-            rmdir($directory.'/clients');
-            rmdir($directory);
-        }
+        $this->get('/en')->assertOk()->assertDontSee('data-clients-slide', false)->assertDontSee('data-clients-next', false);
     }
 
     public function test_the_clients_labels_exist_in_every_language(): void
@@ -662,7 +604,7 @@ class HomeTest extends TestCase
         $this->assertSame(3, substr_count((string) $response->getContent(), 'data-gallery-slide '));
 
         foreach (['celebration', 'teamwork', 'togetherness'] as $key) {
-            $response->assertSee('images/landing/photos/gallery-'.$key.'.webp', false)
+            $response->assertSee('landing/photos/seed-gallery-'.$key.'.webp', false)
                 ->assertSee('data-label="'.__("home.gallery.slides.{$key}.label").'"', false)
                 ->assertSee('data-caption="'.__("home.gallery.slides.{$key}.caption").'"', false);
         }

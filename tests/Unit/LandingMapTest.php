@@ -25,7 +25,7 @@ class LandingMapTest extends TestCase
     public function test_pins_keep_the_subsidiary_data_and_add_the_position(): void
     {
         $pins = (new LandingMap)->pins([
-            ['key' => 'medan', 'name' => 'PT Metindo Surface Medan', 'lat' => 3.5952, 'lng' => 98.6722, 'timezone' => 'Asia/Jakarta'],
+            ['key' => 'medan', 'city' => 'Medan', 'name' => 'PT Metindo Surface Medan', 'description' => null, 'lat' => 3.5952, 'lng' => 98.6722, 'timezone' => 'Asia/Jakarta'],
         ]);
 
         $this->assertCount(1, $pins);

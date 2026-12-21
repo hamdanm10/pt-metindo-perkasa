@@ -8,21 +8,23 @@ use App\Models\WhatsappAgent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class ContactPageTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        config([
-            'landing.contact.email' => 'hello@example.test',
-            'landing.contact.address' => 'Test address 1',
-            'landing.contact.hours' => 'Mon-Fri',
-        ]);
+        $this->landing('contact.email', 'hello@example.test');
+        foreach (config('locales.landing') as $code) {
+            $this->landing('contact.address', 'Test address 1', $code);
+            $this->landing('contact.hours', 'Mon-Fri', $code);
+        }
         WhatsappAgent::factory()->create(['name' => 'Sales', 'slug' => 'sales', 'number' => '6281200000001', 'position' => 0]);
         WhatsappAgent::factory()->create(['name' => 'Support', 'slug' => 'support', 'number' => '6281200000002', 'position' => 1]);
     }
@@ -77,7 +79,9 @@ class ContactPageTest extends TestCase
         $this->assertStringNotContainsString('data-contact-choice', $html);
         $this->assertStringContainsString('data-contact-tiles', $html);
 
-        config(['landing.contact.email' => null, 'landing.contact.address' => null, 'landing.contact.hours' => null]);
+        $this->landing('contact.email', null);
+        $this->landing('contact.address', null, 'en');
+        $this->landing('contact.hours', null, 'en');
 
         $this->assertStringContainsString(__('pages.contact.empty'), $this->page('/en/contact'));
     }
@@ -202,7 +206,9 @@ class ContactPageTest extends TestCase
 
     public function test_without_shared_details_there_are_no_empty_tiles(): void
     {
-        config(['landing.contact.email' => null, 'landing.contact.address' => null, 'landing.contact.hours' => null]);
+        $this->landing('contact.email', null);
+        $this->landing('contact.address', null, 'en');
+        $this->landing('contact.hours', null, 'en');
 
         $html = $this->page();
 

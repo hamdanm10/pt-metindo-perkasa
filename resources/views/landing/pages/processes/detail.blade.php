@@ -4,8 +4,8 @@
 
 @section('content')
     <x-landing.page-header :title="$process['name']" :intro="$process['description']">
-        <nav aria-label="{{ __('pages.processes.title') }}" class="mb-6 flex flex-wrap items-center gap-x-2 text-white">
-            <a href="{{ route('landing.processes.index') }}" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ __('pages.processes.title') }}</a>
+        <nav aria-label="{{ $texts->text('pages.processes.title') }}" class="mb-6 flex flex-wrap items-center gap-x-2 text-white">
+            <a href="{{ route('landing.processes.index') }}" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ $texts->text('pages.processes.title') }}</a>
             <span aria-hidden="true">/</span>
             <a href="{{ route('landing.processes.show', ['category' => $process['category']['slug']]) }}" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" lang="en" dir="ltr">{{ $process['category']['name'] }}</a>
         </nav>

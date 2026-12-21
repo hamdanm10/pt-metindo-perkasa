@@ -1,14 +1,17 @@
-@php($videoId = config('landing.intro_video_id'))
+@php
+    $texts = app(\App\Services\Landing\LandingTexts::class);
+    $videoId = $texts->get('intro.video_id');
+@endphp
 
 @if ($videoId)
     <section class="bg-white">
         <div class="container-site grid items-center gap-10 py-16 lg:grid-cols-12 lg:gap-[4vw] lg:py-[clamp(4rem,7vw,7rem)]">
             <div class="lg:col-span-5">
                 <h2 data-anim="grow" class="text-balance text-[clamp(2.25rem,4vw,4.75rem)] font-black uppercase leading-[0.98] tracking-tight text-ink">
-                    {{ __('home.video.title') }}
+                    {{ $texts->text('home.video.title') }}
                 </h2>
                 <p class="mt-5 text-lg text-muted sm:text-xl">
-                    {{ __('home.video.text') }}
+                    {{ $texts->text('home.video.text') }}
                 </p>
 
                 {{-- Decorative plating scene, free-standing: no box behind it. --}}
@@ -18,7 +21,7 @@
             </div>
 
             {{-- The thumbnail is images/landing/photos/video-thumbnail.{webp,jpg,jpeg,png}. Replace the file to change it. --}}
-            <div data-video="{{ $videoId }}" data-video-title="{{ __('home.video.title') }}"
+            <div data-video="{{ $videoId }}" data-video-title="{{ $texts->text('home.video.title') }}"
                  class="group relative aspect-video overflow-hidden rounded-lg bg-ink lg:col-span-7">
                 <div data-video-parallax class="absolute inset-x-0 -inset-y-[7%]">
                     <x-landing.photo name="video-thumbnail" fallback="service-consultation" ratio="aspect-video" bare class="absolute inset-0 size-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none" />

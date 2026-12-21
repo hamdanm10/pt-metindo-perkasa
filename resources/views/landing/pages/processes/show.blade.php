@@ -13,7 +13,7 @@
     <section class="relative overflow-hidden bg-ink text-white" style="--focus-ring: #ffffff">
         <span class="pointer-events-none absolute -bottom-[0.18em] end-[2vw] select-none text-[clamp(8.5rem,27.2vw,30.6rem)] font-black leading-none text-white/[0.04]" aria-hidden="true">{{ $number }}</span>
         <div class="container-site relative pb-[clamp(3rem,6.67vw,8rem)] pt-10 sm:pt-14 lg:pt-20">
-            <nav aria-label="{{ __('pages.processes.title') }}" class="mb-6 flex flex-wrap items-center gap-x-2 text-white">
+            <nav aria-label="{{ $texts->text('pages.processes.title') }}" class="mb-6 flex flex-wrap items-center gap-x-2 text-white">
                 <a href="{{ route('landing.processes.index') }}" class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{{ __('landing.nav.processes') }}</a>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page" lang="en" dir="ltr">{{ $category['name'] }}</span>

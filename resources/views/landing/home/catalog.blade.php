@@ -1,4 +1,5 @@
 @php
+    $texts = app(\App\Services\Landing\LandingTexts::class);
     $featured = array_slice(app(\App\Services\Landing\LandingContent::class)->categories(), 0, 4);
     $tones = ['bg-ink', 'bg-brand-600', 'bg-accent-indigo', 'bg-accent-blue'];
     // Until a category has its own photo (product-{slug}), a card uses one of the two existing landscape photos, zoomed on a different part so the four do not look alike.
@@ -17,9 +18,9 @@
         <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-[4vw]">
             <div>
                 <h2 data-anim="heading" class="text-balance text-[clamp(2.25rem,5vw,6rem)] font-black leading-[0.98] tracking-tight text-ink">
-                    {{ __('home.catalog.title') }}
+                    {{ $texts->text('home.catalog.title') }}
                 </h2>
-                <p class="mt-6 max-w-xl text-lg text-muted sm:text-xl">{{ __('home.catalog.text') }}</p>
+                <p class="mt-6 max-w-xl text-lg text-muted sm:text-xl">{{ $texts->text('home.catalog.text') }}</p>
             </div>
 
             {{-- Cascade: four landscape (4:3) cards of the same size in a 4:3 panel, each shifted right and down by the same 8.67%, stacked by z-index. Decorative, the row below holds the real links. --}}
