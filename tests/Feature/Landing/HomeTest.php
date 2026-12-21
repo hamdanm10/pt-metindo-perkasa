@@ -546,15 +546,19 @@ class HomeTest extends TestCase
     {
         $response = $this->get('/en')->assertOk();
 
-        $this->assertSame(2, substr_count((string) $response->getContent(), 'data-clients-slide '));
+        // Fifteen clients make two slides (9 and 6) and seven partners make one.
+        $this->assertSame(3, substr_count((string) $response->getContent(), 'data-clients-slide '));
+        $this->assertSame(2, substr_count((string) $response->getContent(), 'data-label="Clients"'));
 
         $response->assertSee('data-chip', false)
             ->assertSee('data-clients-prev', false)
             ->assertSee('data-clients-next', false)
             ->assertSee('data-label="Clients"', false)
             ->assertSee('data-label="Partners"', false)
-            ->assertSee('images/landing/clients/hanson.webp', false)
-            ->assertSee('alt="Hanson"', false)
+            ->assertSee('images/landing/clients/astemo.webp', false)
+            ->assertSee('alt="Astemo"', false)
+            ->assertSee('images/landing/clients/yamaha.webp', false)
+            ->assertSee('images/landing/partners/hanson.webp', false)
             ->assertSee('images/landing/partners/dipsol.webp', false)
             ->assertDontSee('[LOGO]')
             ->assertDontSee('Furniture &amp; Hardware', false)
@@ -565,7 +569,8 @@ class HomeTest extends TestCase
     {
         $response = $this->get('/en')->assertOk();
 
-        $this->assertSame(2, substr_count((string) $response->getContent(), 'data-clients-testimonial'));
+        // One per slide: the second clients slide repeats the clients testimonial.
+        $this->assertSame(3, substr_count((string) $response->getContent(), 'data-clients-testimonial'));
         $response->assertSee('Sample Customer')
             ->assertSee('Sample Partner');
 
@@ -603,6 +608,30 @@ class HomeTest extends TestCase
                 ->assertDontSee('[LOGO]');
         } finally {
             unlink($directory.'/clients/acme-motors.svg');
+            rmdir($directory.'/clients');
+            rmdir($directory);
+        }
+    }
+
+    public function test_logos_beyond_nine_continue_on_another_slide_under_the_same_label(): void
+    {
+        $directory = sys_get_temp_dir().'/landing-logos-'.uniqid();
+        mkdir($directory.'/clients', 0777, true);
+
+        foreach (range(1, 10) as $number) {
+            file_put_contents($directory.'/clients/client-'.sprintf('%02d', $number).'.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        }
+
+        config(['landing.logo_directory' => $directory, 'landing.partners' => ['Alpha']]);
+
+        try {
+            $response = $this->get('/en')->assertOk();
+
+            $this->assertSame(3, substr_count((string) $response->getContent(), 'data-clients-slide '));
+            $this->assertSame(2, substr_count((string) $response->getContent(), 'data-label="Clients"'));
+            $response->assertSee('client-09.svg', false)->assertSee('client-10.svg', false);
+        } finally {
+            array_map('unlink', glob($directory.'/clients/*') ?: []);
             rmdir($directory.'/clients');
             rmdir($directory);
         }
