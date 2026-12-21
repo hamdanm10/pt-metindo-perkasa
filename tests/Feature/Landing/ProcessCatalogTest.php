@@ -171,6 +171,35 @@ class ProcessCatalogTest extends TestCase
         $this->assertStringContainsString('"video":{"type":"embed","src":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"}', $html);
     }
 
+    public function test_a_request_flag_replaces_the_document_and_the_price_in_the_dialog(): void
+    {
+        $data = $this->catalog();
+        $data['product']->update([
+            'msds_path' => 'products/msds/m.pdf',
+            'coa_url' => 'https://example.com/coa.pdf',
+            'price' => 150000,
+            'msds_request' => true,
+            'price_request' => true,
+        ]);
+        app(LandingProcesses::class)->flush();
+
+        $html = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+
+        $this->assertStringContainsString('"msds":{"type":"request","url":""}', $html);
+        $this->assertStringNotContainsString('products/msds/m.pdf', $html);
+        $this->assertStringContainsString('"coa":{"type":"link","url":"https://example.com/coa.pdf"}', $html);
+        $this->assertStringContainsString('"price":null', $html);
+        $this->assertStringNotContainsString('150.000', $html);
+
+        $data['product']->update(['msds_request' => false, 'price_request' => false]);
+        app(LandingProcesses::class)->flush();
+
+        $html = html_entity_decode((string) $this->get('/en/process/custom-flow')->assertOk()->getContent());
+
+        $this->assertStringContainsString('"msds":{"type":"file","url":"/storage/products/msds/m.pdf"}', $html);
+        $this->assertStringContainsString('Rp 150.000', $html);
+    }
+
     public function test_the_product_dialog_carries_the_photo_and_has_a_place_for_it_before_the_video(): void
     {
         $data = $this->catalog();

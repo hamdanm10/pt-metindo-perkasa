@@ -53,6 +53,7 @@ return [
         'close' => 'Tutup',
         'unavailable' => 'Tidak tersedia',
         'open_document' => 'Buka',
+        'request' => 'Minta ke admin',
         'documents' => [
             'brochure' => 'Berkas brosur',
             'msds' => 'Berkas MSDS',

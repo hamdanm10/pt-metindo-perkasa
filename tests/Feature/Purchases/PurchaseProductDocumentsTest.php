@@ -57,6 +57,29 @@ class PurchaseProductDocumentsTest extends TestCase
             ->assertSee(__('purchases.product_dialog.unavailable', [], 'en'));
     }
 
+    public function test_a_document_with_request_to_admin_shows_the_request_link_instead_of_the_file(): void
+    {
+        $customer = User::factory()->customer()->create(['locale' => 'en']);
+        $product = $this->product(['name' => 'Epclen 62', 'slug' => 'epclen-62', 'msds_request' => true]);
+        $purchase = $this->purchase($customer, $product);
+
+        $this->actingAs($customer)->get("/customer/purchases/{$purchase->id}")
+            ->assertOk()
+            ->assertSee('/storage/products/brochure/b.pdf', false)
+            ->assertDontSee('/storage/products/msds/m.pdf', false)
+            ->assertSee(__('purchases.product_dialog.request', [], 'en'))
+            ->assertSee('href="'.route('landing.contact', ['locale' => 'en']).'"', false);
+
+        $distributor = User::factory()->distributor()->create(['locale' => 'id']);
+        $other = $this->purchase($distributor, $product);
+
+        $this->actingAs($distributor)->get("/distributor/purchases/{$other->id}")
+            ->assertOk()
+            ->assertDontSee('/storage/products/msds/m.pdf', false)
+            ->assertSee(__('purchases.product_dialog.request', [], 'id'))
+            ->assertSee('href="'.route('landing.contact', ['locale' => 'id']).'"', false);
+    }
+
     public function test_a_distributor_sees_them_too_and_the_text_follows_the_locale(): void
     {
         $distributor = User::factory()->distributor()->create(['locale' => 'id']);

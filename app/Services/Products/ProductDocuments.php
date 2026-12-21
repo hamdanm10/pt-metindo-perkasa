@@ -7,10 +7,11 @@ namespace App\Services\Products;
 use App\Models\Product;
 
 /**
- * The downloadable documents of a product (brochure, MSDS, TDS, COA), each an uploaded `file` to download or a
- * `link` to open, or null when the admin set none. Shared by the landing product dialog and the purchase pages.
+ * The downloadable documents of a product (brochure, MSDS, TDS, COA), each an uploaded `file` to download, a
+ * `link` to open, or a `request` (no address) when the admin turned on "Request to admin" for it, which wins over a stored file
+ * or link. Null when the admin set none. Shared by the landing product dialog and the purchase pages.
  *
- * @phpstan-type Document array{type: 'file'|'link', url: string}
+ * @phpstan-type Document array{type: 'file'|'link'|'request', url: string}
  */
 class ProductDocuments
 {
@@ -24,6 +25,12 @@ class ProductDocuments
         $documents = [];
 
         foreach (Product::DOCUMENTS as $kind) {
+            if ($product->{"{$kind}_request"}) {
+                $documents[$kind] = ['type' => 'request', 'url' => ''];
+
+                continue;
+            }
+
             $path = $product->{"{$kind}_path"};
             $url = $product->{"{$kind}_url"};
 

@@ -86,6 +86,45 @@ class SaveProductTest extends TestCase
         Storage::disk('public')->assertMissing($oldMsds);
     }
 
+    public function test_the_request_flags_keep_the_stored_file_link_and_price_and_a_missing_flag_stays(): void
+    {
+        Storage::fake('public');
+        $action = app(SaveProduct::class);
+        $data = $this->data();
+        $data['price'] = 90000;
+        $product = $action->execute(null, 'Epclen', 'epclen', $data, [
+            'msds' => ['file' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'), 'url' => null, 'remove' => false],
+            'coa' => ['file' => null, 'url' => 'https://example.com/coa.pdf', 'remove' => false],
+        ]);
+        $path = (string) $product->msds_path;
+
+        $this->assertFalse($product->msds_request);
+        $this->assertFalse($product->price_request);
+
+        $none = ['file' => null, 'url' => null, 'remove' => false];
+        $action->execute($product, 'Epclen', 'epclen', ['price_request' => true] + $data, ['msds' => $none + ['request' => true], 'coa' => $none + ['request' => true]]);
+
+        $product->refresh();
+        $this->assertTrue($product->msds_request);
+        $this->assertTrue($product->coa_request);
+        $this->assertTrue($product->price_request);
+        $this->assertSame($path, $product->msds_path);
+        $this->assertSame('https://example.com/coa.pdf', $product->coa_url);
+        $this->assertSame(90000, $product->price);
+        Storage::disk('public')->assertExists($path);
+
+        $action->execute($product, 'Epclen', 'epclen', $data, ['msds' => $none]);
+
+        $this->assertTrue($product->refresh()->msds_request);
+        $this->assertTrue($product->price_request);
+
+        $action->execute($product, 'Epclen', 'epclen', ['price_request' => false] + $data, ['msds' => $none + ['request' => false]]);
+
+        $this->assertFalse($product->refresh()->msds_request);
+        $this->assertFalse($product->price_request);
+        $this->assertTrue($product->coa_request);
+    }
+
     public function test_an_unknown_kind_is_ignored(): void
     {
         $product = app(SaveProduct::class)->execute(null, 'Epclen', 'epclen', $this->data(), [

@@ -89,6 +89,8 @@
                             <span class="font-bold">{{ __("purchases.product_dialog.documents.{$kind}") }}</span>
                             @if ($document === null)
                                 <span class="text-sm text-muted">{{ __('purchases.product_dialog.unavailable') }}</span>
+                            @elseif ($document['type'] === 'request')
+                                <a href="{{ route('landing.contact', ['locale' => app()->getLocale()]) }}" class="row-action">{{ __('purchases.product_dialog.request') }}<span class="sr-only"> {{ __("purchases.product_dialog.documents.{$kind}") }}</span></a>
                             @elseif ($document['type'] === 'file')
                                 <a href="{{ $document['url'] }}" download="{{ $item->product->slug }}-{{ $kind }}.pdf" class="row-action">{{ __('purchases.download') }}<span class="sr-only"> {{ __("purchases.product_dialog.documents.{$kind}") }}</span></a>
                             @else

@@ -19,11 +19,12 @@ use Illuminate\Support\Facades\Cache;
  * its own translation shows the English one, and stays null when there is none. Cached per language and cleared
  * whenever the admin saves or moves a category, process, or product. The video of a process is a player address
  * (`embed`, YouTube or Vimeo) or a video file the page plays itself (`file`, uploaded or linked). A product has
- * the same kind of video, and four documents (brochure, MSDS, TDS, COA), each an uploaded `file` to download or a
- * `link` to open, or null when the admin set none. Only the shop links the admin left on are sent, and the
+ * the same kind of video, and four documents (brochure, MSDS, TDS, COA), each an uploaded `file` to download, a
+ * `link` to open, or a `request` ("Request to admin", no address) when the admin turned it on, or null when the admin set none.
+ * The price is null (also "Request to admin") when it is empty or the admin turned the request on. Only the shop links the admin left on are sent, and the
  * dialog hides the E-commerce part when there are none.
  *
- * @phpstan-type Document array{type: 'file'|'link', url: string}
+ * @phpstan-type Document array{type: 'file'|'link'|'request', url: string}
  * @phpstan-type Product array{slug: string, name: string, description: string|null, image: string|null, documents: array<string, Document|null>, video: Video|null, price: string|null, links: list<array{label: string, url: string}>}
  * @phpstan-type Step array{name: string, animation: string|null, description: string|null, products: list<Product>}
  * @phpstan-type Video array{type: 'embed'|'file', src: string}
@@ -119,7 +120,7 @@ class LandingProcesses
                             'image' => $product->image_path === null ? null : $this->productImages->url($product->image_path),
                             'documents' => $this->documents->of($product),
                             'video' => $this->video($this->productFile($product->video_path), $product->video_url),
-                            'price' => $product->price === null ? null : 'Rp '.number_format($product->price, 0, ',', '.'),
+                            'price' => $product->price === null || $product->price_request ? null : 'Rp '.number_format($product->price, 0, ',', '.'),
                             'links' => $links,
                         ];
                     }
