@@ -1,0 +1,62 @@
+# Konten landing yang dinamis (L9)
+
+Permintaan client (Des 2026): **semua konten landing bisa diubah admin lewat panel**, tanpa developer. Dokumen ini adalah rancangan untuk semua tahap. Proses, kategori, produk, layanan, artikel, chat, dan nomor WhatsApp sudah dinamis (L4, L7, L8) dan tidak dibahas ulang di sini. Status tahap di [`../implementation-plan.md`](../implementation-plan.md).
+
+## Keputusan
+
+| # | Keputusan | Alasan |
+| --- | --- | --- |
+| 1 | **Cakupan: seluruh halaman landing**: beranda, About, Contact, daftar Processes, Services, dan Articles, footer, kartu ajakan, dan judul serta deskripsi meta. **Teks antarmuka tetap di `lang/`**: menu navigasi, label tombol ("Read", "Back to top"), pesan galat, dan teks widget. Animasi dan layar intro tetap bagian desain: hanya teks dan gambarnya yang bisa diubah | Teks antarmuka adalah bagian sistem, bukan isi. Menjadikannya dinamis menambah pekerjaan tanpa manfaat |
+| 2 | **Hanya admin** yang mengubah (Policy), di grup Content, satu menu "Landing content" / "Konten Landing" berisi dropdown per halaman | Aturan konten landing di `CLAUDE.md` |
+| 3 | **Admin mengisi sendiri kelima bahasa** (`en`, `id`, `zh`, `ar`, `ja`) lewat tab bahasa seperti form produk dan artikel. Tidak ada terjemahan otomatis | Keputusan client |
+| 4 | **Bahasa kosong memakai teks bawaan.** Tiap teks yang bisa diubah sudah punya isi di `lang/<locale>/...` (teks sekarang). Isian admin menggantikannya; mengosongkan isian mengembalikan teks bawaan bahasa itu. Urutan pembacaan: isian admin bahasa halaman, isian admin `en`, teks bawaan bahasa halaman, teks bawaan `en` | Landing tidak pernah kosong, tampilan tidak berubah saat fitur dirilis, dan tidak ada seeder. Ini juga mengubah aturan "cadangan `en`" dari konten database menjadi rantai yang berakhir di teks bawaan |
+| 5 | **Tiga jenis penyimpanan.** (a) **Nilai tunggal** (judul, paragraf, email, alamat, jam kerja, gambar bagian): tabel `landing_contents`. (b) **Daftar** (anak perusahaan, toko online, klien, mitra, testimoni): satu tabel per daftar, dengan `position` dan `is_active` seperti `whatsapp_agents`. (c) **Gambar**: berkas di disk `public` dengan nama acak, diubah ke WebP dan diperkecil seperti foto produk | Daftar butuh urutan dan sakelar aktif, nilai tunggal tidak. Satu tabel kunci-nilai cukup untuk ratusan teks |
+| 6 | **`landing_contents`**: `key` (misalnya `home.hero.title`), `locale` (kode bahasa, atau `*` untuk nilai yang sama di semua bahasa seperti email), `value` (teks, boleh kosong), cap waktu. Unik pada `key` dan `locale`. **Kunci sama dengan kunci terjemahan di `lang/`** (`home.hero.title`), jadi teks bawaannya langsung ditemukan | Satu nama untuk satu teks, tanpa tabel pemetaan |
+| 7 | **Daftar kunci yang boleh diubah ada di `config/landing_content.php`**: per halaman, urutan tampil di form, tipe (`text`, `textarea`, `email`, `url`, `image`), batas panjang, dan apakah per bahasa. Kunci di luar daftar ditolak. Form admin dibangun dari daftar ini, jadi menambah teks yang bisa diubah cukup menambah satu baris | Satu sumber kebenaran, tanpa form khusus per teks, dan kunci liar tidak bisa disimpan |
+| 8 | **Pembacaan lewat satu service** `App\Services\Landing\LandingTexts` dan pembantu Blade `landing_text('home.hero.title')`, yang dipakai di view sebagai ganti `__()` untuk teks yang bisa diubah. Teks yang bukan bagian daftar tetap `__()`. Seluruh isian disimpan di satu cache (`landing.contents`) dan **dibersihkan saat admin menyimpan** | Sesuai aturan cache konten landing. Satu query dingin untuk seluruh isian, jadi jumlah query halaman tetap |
+| 9 | **Teks biasa saja**, tanpa HTML. Selalu di-escape di view. Baris baru dipertahankan pada tipe `textarea`. Tiap isian punya batas panjang (judul besar landing berukuran sangat besar dan huruf kapital, jadi batasnya ketat) | Aman dari XSS dan tata letak tidak pecah. Teks kaya (artikel) sudah punya editor sendiri |
+| 10 | **Gambar** bagian (foto galeri, foto layanan, gambar hero, bila ada) diunggah di form halamannya: JPG, PNG, atau WebP maks 2 MB, diubah ke WebP. Gambar lama dihapus dari disk saat diganti. Tanpa gambar, landing memakai berkas bawaan di `public/images/landing` | Pola yang sama dengan `ProductImageStore`. Berkas bawaan membuat landing tetap utuh tanpa data |
+| 11 | **Teks alternatif gambar** (`alt`) adalah isian per bahasa di samping gambarnya | Aksesibilitas dan SEO |
+| 12 | **Judul dan deskripsi meta per halaman** ada di daftar kunci (`seo.<halaman>.title`, `seo.<halaman>.description`), per bahasa, dengan batas 70 dan 160 karakter | `CLAUDE.md`: judul halaman dan deskripsi meta disimpan per bahasa di database |
+
+## Tahap
+
+Tiap tahap satu branch dari `development`, dengan test dan pembaruan dokumen ini.
+
+| Tahap | Isi | Catatan |
+| --- | --- | --- |
+| C1 | **Data perusahaan.** Mekanisme `landing_contents` dan `LandingTexts`, halaman admin pertama: email (semua bahasa), alamat dan jam kerja (per bahasa), ID video pengantar. Daftar **anak perusahaan** (nama, kota, deskripsi per bahasa, koordinat, zona waktu) dan daftar **toko online** (nama, tautan `https`, warna) | Semuanya sekarang di `config/landing.php` dan `.env`, jadi mengubahnya butuh developer. `LANDING_CONTACT_*` dan `LANDING_INTRO_VIDEO_ID` dihapus dari `.env.example` setelah dipindah |
+| C2 | **Klien, mitra, dan testimoni.** Daftar klien dan mitra (logo unggahan, nama, urutan, aktif), testimoni (kutipan, nama, jabatan per bahasa, tampil di slide klien atau mitra) | Menggantikan folder `public/images/landing/clients` dan `partners` dan testimoni contoh. Logo yang sudah ada diimpor sekali oleh migration agar tidak hilang |
+| C3 | **Beranda**: teks dan gambar hero, video pengantar, pendekatan, galeri (foto dan keterangan), bagian klien, bagian About, kartu ajakan | Daftar kunci dari `lang/<locale>/home.php` dan `landing.php` |
+| C4 | **Halaman dalam**: About, Contact, daftar Processes, Services, dan Articles | Daftar kunci dari `lang/<locale>/pages.php` |
+| C5 | **Footer dan SEO**: teks footer, judul dan deskripsi meta semua halaman | Bergantung pada L6 untuk `hreflang` dan sitemap |
+
+## Halaman admin
+
+Menu "Landing content" / "Konten Landing" (grup Content, dropdown) berisi satu item per halaman yang sudah dikerjakan: Company data, Home, About, Contact, dan seterusnya. Satu halaman admin = satu form berisi semua teks halaman itu, dengan **tab bahasa** (penanda bahasa yang terisi) dan satu tombol simpan. Daftar (anak perusahaan, toko online, klien, mitra, testimoni) punya halaman daftar dan form sendiri seperti Nomor WhatsApp. Hanya admin; staf, customer, dan distributor mendapat 403.
+
+## Struktur kode (ringkas)
+
+- Model `LandingText` (satu baris `landing_contents`) dan model per daftar. Action `SaveLandingTexts` (menyimpan, menghapus baris yang dikosongkan, mengganti gambar, dan membersihkan cache dalam satu transaksi) dan Action per daftar. Service `LandingTexts` (pembacaan dengan rantai keputusan 4) dan penyimpan gambar bersama.
+- Livewire `LandingContent\Editor` satu komponen generik untuk semua halaman (halaman diambil dari route) dan `Form` dari daftar kunci. Policy `LandingContentPolicy`.
+- Label dashboard di `lang/{en,id}`. Teks bawaan landing tetap di `lang/<locale>`.
+
+## Aturan keamanan dan kasus tepi
+
+- Kunci dan bahasa diperiksa terhadap `config/landing_content.php` dan `config/locales.php` sebelum disimpan. Gambar diperiksa jenis dan ukurannya, dan nama berkas asli tidak dipakai.
+- Teks selalu di-escape. Tautan (`url`) harus `https`. Email divalidasi.
+- Mengosongkan isian tidak merusak halaman: teks bawaan tampil lagi.
+- Bahasa Arab tetap RTL dari locale halaman, bukan dari isinya.
+- Judul besar dengan teks panjang dibatasi oleh batas karakter, dan tata letak diuji dengan teks terpanjang yang diizinkan.
+- Tiap daftar tanpa baris aktif menyembunyikan bagiannya, seperti klien dan nomor WhatsApp sekarang.
+
+## Test
+
+Akses per peran dan tamu, kunci di luar daftar ditolak, batas panjang dan tipe, rantai bahasa (isian bahasa, isian `en`, teks bawaan), mengosongkan isian, cache dibersihkan saat menyimpan, gambar (jenis, ukuran, penggantian menghapus berkas lama), landing memakai isian admin di lima bahasa, dan jumlah query halaman tetap saat isian bertambah.
+
+## Ditunda
+
+- Teks kaya (tebal, tautan) pada teks landing.
+- Terjemahan otomatis.
+- Riwayat perubahan dan pratinjau sebelum simpan.
+- Mengubah animasi, layar intro, dan susunan bagian.
