@@ -451,6 +451,109 @@ class PurchaseTest extends TestCase
         $this->assertSame([$old->id, $new->id], $both);
     }
 
+    public function test_the_list_filters_by_product_name_and_purchase_dates(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $buyer = User::factory()->customer()->create();
+        $january = Purchase::factory()->create(['buyer_id' => $buyer->id, 'purchased_at' => '2026-01-10']);
+        $june = Purchase::factory()->create(['buyer_id' => $buyer->id, 'purchased_at' => '2026-06-10']);
+        $january->items()->create(['product_id' => null, 'product_name' => 'Nickel Brightener', 'quantity' => 1]);
+        $june->items()->create(['product_id' => null, 'product_name' => 'Zinc Cleaner', 'quantity' => 1]);
+        $june->items()->create(['product_id' => null, 'product_name' => 'Nickel Salt', 'quantity' => 1]);
+
+        $ids = function (array $filters) use ($staff): array {
+            $found = Livewire::actingAs($staff)->test(Index::class, ['kind' => 'customer'])->set($filters)->viewData('purchases')->pluck('id')->all();
+            sort($found);
+
+            return $found;
+        };
+
+        $both = [$january->id, $june->id];
+
+        $this->assertSame([$january->id], $ids(['product' => 'brightener']));
+        $this->assertSame([$june->id], $ids(['product' => 'zinc']));
+        $this->assertSame($both, $ids(['product' => 'nickel']));
+        $this->assertSame([], $ids(['product' => 'chrome']));
+        $this->assertSame($both, $ids(['product' => '   ']));
+        $this->assertSame([], $ids(['product' => '%']));
+
+        $this->assertSame([$june->id], $ids(['from' => '2026-06-10']));
+        $this->assertSame([$january->id], $ids(['to' => '2026-01-10']));
+        $this->assertSame([$june->id], $ids(['from' => '2026-02-01', 'to' => '2026-12-31']));
+        $this->assertSame($both, $ids(['from' => '2026-01-10', 'to' => '2026-06-10']));
+        $this->assertSame([], $ids(['from' => '2026-06-11', 'to' => '2026-01-01']));
+        $this->assertSame($both, $ids(['from' => 'not a date', 'to' => '2026-13-45']));
+        $this->assertSame([$june->id], $ids(['product' => 'nickel', 'from' => '2026-02-01']));
+    }
+
+    public function test_a_deleted_product_can_still_be_found_by_the_saved_name(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $product = Product::factory()->create(['name' => 'Gone Soon']);
+        $purchase = Purchase::factory()->create();
+        $purchase->items()->create(['product_id' => $product->id, 'product_name' => 'Gone Soon', 'quantity' => 1]);
+        $product->delete();
+
+        $this->assertSame([$purchase->id], Livewire::actingAs($staff)->test(Index::class, ['kind' => 'customer'])->set('product', 'gone')->viewData('purchases')->pluck('id')->all());
+    }
+
+    public function test_a_buyer_filters_only_their_own_purchases_and_sees_the_filtered_empty_text(): void
+    {
+        foreach (['customer', 'distributor'] as $role) {
+            $buyer = User::factory()->{$role}()->create();
+            $own = Purchase::factory()->create(['buyer_id' => $buyer->id, 'purchased_at' => '2026-03-01']);
+            $other = Purchase::factory()->create(['buyer_id' => User::factory()->{$role}()->create()->id, 'purchased_at' => '2026-03-01']);
+            $own->items()->create(['product_id' => null, 'product_name' => 'Shared Chemical', 'quantity' => 1]);
+            $other->items()->create(['product_id' => null, 'product_name' => 'Shared Chemical', 'quantity' => 1]);
+
+            $found = Livewire::actingAs($buyer)->test(Index::class)->set('product', 'shared')->set('from', '2026-03-01')->set('to', '2026-03-31')->viewData('purchases')->pluck('id')->all();
+            $this->assertSame([$own->id], $found);
+
+            Livewire::actingAs($buyer)->test(Index::class)->set('product', 'nothing like it')->assertSeeText(__('purchases.empty_filtered'));
+            $this->actingAs($buyer)->get("/{$role}/purchases?product=shared&from=2026-03-01&to=2026-03-31")->assertOk()->assertSeeText(__('purchases.filters.product'));
+        }
+    }
+
+    public function test_changing_a_filter_goes_back_to_the_first_page(): void
+    {
+        $staff = User::factory()->staff()->create();
+        Purchase::factory()->count(16)->create(['purchased_at' => '2026-05-01']);
+
+        Livewire::actingAs($staff)->test(Index::class, ['kind' => 'customer'])
+            ->call('gotoPage', 2)
+            ->set('from', '2026-01-01')
+            ->assertSet('paginators.page', 1)
+            ->call('gotoPage', 2)
+            ->set('to', '2026-12-31')
+            ->assertSet('paginators.page', 1)
+            ->call('gotoPage', 2)
+            ->set('product', 'x')
+            ->assertSet('paginators.page', 1);
+    }
+
+    public function test_the_filtered_list_query_count_does_not_grow_with_rows(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $make = function (int $count) use ($staff): void {
+            Purchase::factory()->count($count)->create(['created_by' => $staff->id, 'purchased_at' => '2026-05-01'])->each(function (Purchase $purchase): void {
+                $purchase->items()->create(['product_id' => null, 'product_name' => 'Filter Me', 'quantity' => 1]);
+                $this->withFile($purchase);
+            });
+        };
+        $filters = ['product' => 'filter', 'from' => '2026-01-01', 'to' => '2026-12-31'];
+
+        $make(2);
+        DB::enableQueryLog();
+        Livewire::actingAs($staff)->test(Index::class, ['kind' => 'customer'])->set($filters);
+        $few = count(DB::getQueryLog());
+
+        $make(8);
+        DB::flushQueryLog();
+        Livewire::actingAs($staff)->test(Index::class, ['kind' => 'customer'])->set($filters);
+
+        $this->assertSame($few, count(DB::getQueryLog()));
+    }
+
     public function test_deleting_a_product_keeps_the_purchase_and_the_saved_name(): void
     {
         $purchase = Purchase::factory()->create();

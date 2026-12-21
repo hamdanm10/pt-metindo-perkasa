@@ -24,6 +24,15 @@ class Index extends Component
     #[Url(except: '')]
     public string $buyer = '';
 
+    #[Url(except: '')]
+    public string $product = '';
+
+    #[Url(except: '')]
+    public string $from = '';
+
+    #[Url(except: '')]
+    public string $to = '';
+
     public function mount(string $kind = ''): void
     {
         $this->setKind($kind);
@@ -36,6 +45,21 @@ class Index extends Component
     }
 
     public function updatedBuyer(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedProduct(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFrom(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedTo(): void
     {
         $this->resetPage();
     }
@@ -58,10 +82,11 @@ class Index extends Component
         $actor = $this->actor();
 
         return view('livewire.purchases.index', [
-            'purchases' => $listPurchases->execute($actor, $this->buyerRole(), $this->search, ctype_digit($this->buyer) ? (int) $this->buyer : null),
+            'purchases' => $listPurchases->execute($actor, $this->buyerRole(), $this->search, ctype_digit($this->buyer) ? (int) $this->buyer : null, $this->product, $this->from, $this->to),
             'area' => $actor->role->area(),
             'kind' => $this->kind,
             'routes' => $this->routePrefix(),
+            'filtered' => $this->search !== '' || $this->buyer !== '' || $this->product !== '' || $this->from !== '' || $this->to !== '',
             'canCreate' => $actor->can('create', Purchase::class),
         ])->layout('components.dashboard.layout', ['title' => $this->kind === '' ? __('purchases.title') : __("purchases.kinds.{$this->kind}.title")]);
     }

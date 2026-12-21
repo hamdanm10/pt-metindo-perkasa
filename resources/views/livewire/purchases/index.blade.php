@@ -18,6 +18,12 @@
             @endif
         </div>
 
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            <x-dashboard.field name="product" :label="__('purchases.filters.product')" type="search" wire:model.live.debounce.300ms="product" />
+            <x-dashboard.field name="from" :label="__('purchases.filters.from')" type="date" wire:model.live="from" :max="$to ?: null" />
+            <x-dashboard.field name="to" :label="__('purchases.filters.to')" type="date" wire:model.live="to" :min="$from ?: null" />
+        </div>
+
         <div class="mt-6">
             <x-dashboard.table>
                 <thead>
@@ -65,7 +71,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $area === 'app' ? 6 : 4 }}" class="py-12 text-center text-muted">{{ $search !== '' || $buyer !== '' ? __('purchases.empty_filtered') : __('purchases.empty') }}</td>
+                            <td colspan="{{ $area === 'app' ? 6 : 4 }}" class="py-12 text-center text-muted">{{ $filtered ? __('purchases.empty_filtered') : __('purchases.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -39,7 +39,12 @@ return [
     'back' => 'Back to the list',
     'actions' => 'Actions',
     'empty' => 'No purchases yet.',
-    'empty_filtered' => 'No purchase matches your search.',
+    'empty_filtered' => 'No purchase matches your filters.',
+    'filters' => [
+        'product' => 'Product',
+        'from' => 'From date',
+        'to' => 'To date',
+    ],
     'contents' => 'Contents',
     'products_count' => '{1} :count product|[0,*] :count products',
     'files_count' => '{1} :count file|[2,*] :count files',

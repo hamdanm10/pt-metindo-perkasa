@@ -28,16 +28,25 @@ Rancangan awal karena detail dari client belum lengkap. Harga dan total sengaja 
 
 | Halaman | Alamat | Isi |
 | --- | --- | --- |
-| Daftar | `/app/customer-purchases`, `/app/distributor-purchases` | Pembeli, nomor invoice, tanggal, jumlah produk dan berkas, ditambah oleh. Pencarian di nomor invoice dan nama pembeli (tanpa membedakan huruf), saringan pembeli, terbaru dulu, 15 per halaman. Tombol Edit dan Delete muncul sesuai Policy |
+| Daftar | `/app/customer-purchases`, `/app/distributor-purchases` | Pembeli, nomor invoice, tanggal, jumlah produk dan berkas, ditambah oleh. Pencarian di nomor invoice dan nama pembeli (tanpa membedakan huruf), saringan pembeli, saringan produk dan rentang tanggal (lihat "Saringan daftar"), terbaru dulu, 15 per halaman. Tombol Edit dan Delete muncul sesuai Policy |
 | Baca | `/app/customer-purchases/{id}`, `/app/distributor-purchases/{id}` | Pembeli, tanggal, invoice, catatan, tabel produk dan jumlah, daftar berkas dengan tombol unduh, penambahnya |
 | Tambah | `/app/customer-purchases/create`, `/app/distributor-purchases/create` | Customer atau Distributor\* (pilihan akun sesuai halaman), tanggal\*, nomor invoice, catatan, baris produk (dropdown pencarian produk dan jumlah, bisa tambah dan hapus baris), unggah banyak berkas |
 | Ubah | `/app/customer-purchases/{id}/edit`, `/app/distributor-purchases/{id}/edit` | Sama dengan Tambah. Berkas tersimpan bisa ditandai untuk dihapus (bisa dibatalkan sebelum simpan), berkas baru bisa ditarik sebelum simpan |
-| Daftar dan baca pembeli | `/customer/purchases`, `/customer/purchases/{id}`, `/distributor/purchases`, `/distributor/purchases/{id}` | Sama seperti daftar dan baca staf, tanpa kolom pembeli, saringan pembeli, penambah, dan tombol ubah atau hapus, dengan tombol Detail per produk (keputusan 8). Pencarian di nomor invoice. Catatan pembeli lain: 404 |
+| Daftar dan baca pembeli | `/customer/purchases`, `/customer/purchases/{id}`, `/distributor/purchases`, `/distributor/purchases/{id}` | Sama seperti daftar dan baca staf, tanpa kolom pembeli, saringan pembeli, penambah, dan tombol ubah atau hapus, dengan tombol Detail per produk (keputusan 8). Pencarian di nomor invoice, serta saringan produk dan rentang tanggal yang sama dengan daftar staf. Catatan pembeli lain: 404 |
 | Berkas | `/app/purchase-files/{id}`, `/customer/purchase-files/{id}`, `/distributor/purchase-files/{id}` | Mengirim berkas sebagai unduhan. Guest diarahkan ke login, peran yang salah mendapat 403, berkas milik pembeli lain 404 |
 
 - Hapus lewat dialog konfirmasi situs. Menghapus catatan ikut menghapus berkasnya dari disk.
 - Menu staf: grup "Sales" / "Penjualan", dropdown "Purchases" / "Pembelian" berisi "Customer purchases" / "Pembelian Customer" dan "Distributor purchases" / "Pembelian Distributor" (ikon `document`) untuk admin dan staf, seperti dropdown Q&A. Customer dan distributor mendapat satu item "Purchases" / "Pembelian" di grup yang sama.
 - Teks di `lang/{en,id}/purchases.php` (judul dan label per kind di `kinds`), `dashboard.nav.purchases` (area pembeli), `dashboard.nav.customer_purchases`, `dashboard.nav.distributor_purchases`, dan `dashboard.groups.sales`.
+
+## Saringan daftar
+
+Daftar di keempat area (staf dan pembeli) memakai komponen yang sama, jadi saringannya sama.
+
+- **Produk:** kotak teks. Menampilkan catatan yang punya paling sedikit satu baris produk dengan nama memuat teks itu (tanpa membedakan huruf). Pencocokan memakai nama yang disalin ke baris (`product_name`), sehingga produk yang sudah dihapus tetap bisa dicari. Kotak teks dipilih, bukan dropdown, karena dropdown produk (`lookup`) hanya boleh dipakai admin dan staf.
+- **Dari tanggal dan Sampai tanggal:** dua kolom tanggal terhadap `purchased_at`, kedua ujung termasuk. Salah satu boleh kosong. Bila "dari" lebih besar dari "sampai", tidak ada hasil. Nilai yang bukan tanggal valid (misalnya dari URL) diabaikan.
+- Semua saringan, pencarian, dan saringan pembeli digabung (dan). Nilainya ada di URL (`?product=`, `?from=`, `?to=`), dan mengubahnya kembali ke halaman 1. Saringan tidak melonggarkan batas per pembeli.
+- Saringan harga **ditunda** sampai harga dicatat (lihat "Ditunda").
 
 ## Struktur kode
 
@@ -57,10 +66,10 @@ Rancangan awal karena detail dari client belum lengkap. Harga dan total sengaja 
 
 ## Ditunda
 
-- Harga, total, dan satuan produk (menunggu kejelasan client), status pembelian, dan ekspor.
+- Harga, total, dan satuan produk (menunggu kejelasan client), saringan harga (menunggu harga), status pembelian, dan ekspor.
 
 ## Test
 
-`tests/Feature/Purchases/PurchaseProductDocumentsTest.php`: dialog dokumen produk untuk customer dan distributor (berkas, tautan, tidak tersedia), dua bahasa, produk terhapus tanpa tombol, area admin dan staf tanpa dialog, pembeli lain 404, dan jumlah query tetap. `tests/Feature/Purchases/PurchaseTest.php`: akses per peran, matriks Policy (staf hanya miliknya, admin semua, pembeli membaca miliknya), halaman dan berkas pembeli (hanya miliknya, 404 untuk pembeli lain, tanpa data staf), pemisahan halaman customer dan distributor (daftar, baca, ubah, dan peran pembeli), membuat dan mengubah (termasuk penggantian baris produk), validasi (pembeli harus berperan sesuai halaman, produk ganda, jumlah, tanggal), berkas (tersimpan privat dengan nama acak, tipe dan ukuran, batas 10, menghapus dan membatalkan), unduhan per peran, pencarian dan saringan, `nullOnDelete` produk, jumlah query tetap, menu, dan teks dua bahasa.
+`tests/Feature/Purchases/PurchaseProductDocumentsTest.php`: dialog dokumen produk untuk customer dan distributor (berkas, tautan, tidak tersedia), dua bahasa, produk terhapus tanpa tombol, area admin dan staf tanpa dialog, pembeli lain 404, dan jumlah query tetap. `tests/Feature/Purchases/PurchaseTest.php`: akses per peran, matriks Policy (staf hanya miliknya, admin semua, pembeli membaca miliknya), halaman dan berkas pembeli (hanya miliknya, 404 untuk pembeli lain, tanpa data staf), pemisahan halaman customer dan distributor (daftar, baca, ubah, dan peran pembeli), membuat dan mengubah (termasuk penggantian baris produk), validasi (pembeli harus berperan sesuai halaman, produk ganda, jumlah, tanggal), berkas (tersimpan privat dengan nama acak, tipe dan ukuran, batas 10, menghapus dan membatalkan), unduhan per peran, pencarian dan saringan (termasuk saringan produk dan tanggal untuk staf dan pembeli, produk terhapus, dan kembali ke halaman 1), `nullOnDelete` produk, jumlah query tetap, menu, dan teks dua bahasa.
 
 Tata letak form fitur ini mengikuti pola form dashboard: [`../dashboard/overview.md`](../dashboard/overview.md), bagian "Form".
