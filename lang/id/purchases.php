@@ -39,7 +39,12 @@ return [
     'back' => 'Kembali ke daftar',
     'actions' => 'Aksi',
     'empty' => 'Belum ada pembelian.',
-    'empty_filtered' => 'Tidak ada pembelian yang cocok dengan pencarian Anda.',
+    'empty_filtered' => 'Tidak ada pembelian yang cocok dengan filter Anda.',
+    'filters' => [
+        'product' => 'Produk',
+        'from' => 'Dari tanggal',
+        'to' => 'Sampai tanggal',
+    ],
     'contents' => 'Isi',
     'products_count' => ':count produk',
     'files_count' => ':count berkas',
