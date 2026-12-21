@@ -22,7 +22,7 @@
                     <img src="{{ asset('images/brand/logo-white.svg') }}" alt="" width="612" height="256" class="h-[clamp(2.25rem,3.3vw,4rem)] w-auto">
                     <span class="footer-brand__name"><span class="footer-brand__first">Metindo</span> <span class="footer-brand__second">Perkasa</span></span>
                 </a>
-                <p class="max-w-[38.9vw] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.42] max-lg:max-w-xl">{{ __('landing.footer.description') }}</p>
+                <p class="max-w-[38.9vw] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.42] max-lg:max-w-xl">{{ $texts->text('landing.footer.description') }}</p>
                 <x-landing.button :href="route('landing.contact')" class="mt-[1.7vw] max-lg:mt-6">{{ __('landing.talk') }}</x-landing.button>
             </div>
 
@@ -80,7 +80,7 @@
         <div class="mt-[clamp(2.5rem,4.5vw,5.5rem)] flex flex-col gap-2 border-t border-white/15 py-[clamp(1.25rem,1.9vw,2.5rem)] pe-20 {{ $label }} sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ now()->year }} PT Metindo Perkasa. {{ __('landing.footer.rights') }}</p>
             <div class="flex items-center gap-[1.4vw] max-sm:justify-between">
-                <p>{{ __('landing.footer.tagline') }}</p>
+                <p>{{ $texts->text('landing.footer.tagline') }}</p>
                 <button type="button" data-to-top aria-label="{{ __('landing.footer.top') }}" class="flex size-[clamp(2.5rem,3.06vw,3.5rem)] shrink-0 items-center justify-center rounded-lg border border-white/30 text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-ink">
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M10 16.5V3.5M4.5 9 10 3.5 15.5 9"/></svg>
                 </button>

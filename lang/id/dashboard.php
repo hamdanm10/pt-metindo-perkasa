@@ -56,6 +56,8 @@ return [
         'landing_home' => 'Halaman beranda',
         'landing_photos' => 'Foto',
         'landing_pages' => 'Halaman dalam',
+        'landing_footer' => 'Footer',
+        'landing_seo' => 'Mesin pencari',
         'landing_offices' => 'Kantor',
         'landing_marketplaces' => 'Toko online',
         'landing_clients' => 'Logo klien',

@@ -149,6 +149,30 @@ return [
                 'pages.contact.form.intro' => ['type' => 'textarea', 'translatable' => true, 'max' => 350, 'lang' => true, 'section' => 'contact_form'],
             ],
         ],
+
+        'footer' => [
+            'fields' => [
+                'landing.footer.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'lang' => true, 'label' => 'landing_content.labels.paragraph'],
+                'landing.footer.tagline' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'lang' => true, 'label' => 'landing_content.labels.tagline'],
+            ],
+        ],
+
+        'seo' => [
+            'fields' => [
+                'seo.home.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_home'],
+                'seo.home.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_home'],
+                'seo.about.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_about'],
+                'seo.about.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_about'],
+                'seo.processes.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_processes'],
+                'seo.processes.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_processes'],
+                'seo.services.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_services'],
+                'seo.services.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_services'],
+                'seo.articles.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_articles'],
+                'seo.articles.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_articles'],
+                'seo.contact.title' => ['type' => 'text', 'translatable' => true, 'max' => 70, 'lang' => true, 'label' => 'landing_content.labels.seo_title', 'section' => 'seo_contact'],
+                'seo.contact.description' => ['type' => 'textarea', 'translatable' => true, 'max' => 160, 'lang' => true, 'label' => 'landing_content.labels.seo_description', 'section' => 'seo_contact'],
+            ],
+        ],
     ],
 
 ];
