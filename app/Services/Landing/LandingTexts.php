@@ -51,6 +51,16 @@ class LandingTexts
     }
 
     /**
+     * The address of the photo the admin uploaded for an image field (`photo.<name>`), or null when there is none.
+     */
+    public function imageUrl(string $key): ?string
+    {
+        $path = $this->all()[$key][LandingText::ALL_LOCALES] ?? '';
+
+        return $path === '' ? null : app(LandingPhotoStore::class)->url($path);
+    }
+
+    /**
      * What the landing shows for a language when the admin has set nothing: the text in `lang/` (the config value for company data).
      */
     public function defaultFor(string $key, string $locale): string

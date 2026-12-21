@@ -46,6 +46,10 @@ class LandingGallery
 
     private function hasPhoto(string $key): bool
     {
+        if ($this->texts->imageUrl("photo.gallery-{$key}") !== null) {
+            return true;
+        }
+
         foreach (['webp', 'svg', 'jpg', 'jpeg', 'png'] as $extension) {
             if (is_file(public_path("images/landing/photos/gallery-{$key}.{$extension}"))) {
                 return true;

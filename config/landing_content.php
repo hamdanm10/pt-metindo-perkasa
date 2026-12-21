@@ -10,7 +10,7 @@ declare(strict_types=1);
 | One entry per admin page, and in it the fields of that page in the order the form shows them. Nothing outside this
 | list is saved. A field has:
 |
-|   type         text, textarea, email, or url
+|   type         text, textarea, email, url, or image (a photo the admin uploads; the site's own file is used until then)
 |   translatable true for one value per landing language, false for one value in all of them
 |   max          the longest text, in characters
 |   default      the config key read when the admin has set nothing (the text the site had before this list existed)
@@ -68,6 +68,17 @@ return [
                 'home.about.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 400, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'about'],
                 'landing.cta.title' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'cta'],
                 'landing.cta.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'cta'],
+            ],
+        ],
+
+        'photos' => [
+            'fields' => [
+                'photo.gallery-celebration' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_celebration'],
+                'photo.gallery-teamwork' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_teamwork'],
+                'photo.gallery-togetherness' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_togetherness'],
+                'photo.video-thumbnail' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_video'],
+                'photo.about-company' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_about_company'],
+                'photo.about-facilities' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_about_facilities'],
             ],
         ],
     ],

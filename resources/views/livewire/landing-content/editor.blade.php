@@ -55,6 +55,34 @@
             </x-dashboard.card>
         @endif
 
-        <x-dashboard.form.actions :cancel="route('app.dashboard')" />
+        @if ($images)
+            <x-dashboard.card class="max-w-3xl">
+                <div class="space-y-8">
+                    @foreach ($images as $key => $field)
+                        @php($id = \App\Livewire\Forms\LandingContentForm::fieldId($key))
+                        @php($current = $texts->imageUrl($key))
+                        <div wire:key="image-{{ $id }}" class="space-y-4">
+                            <x-dashboard.form.dropzone :name="'form.uploads.'.$id" :label="$labelOf($key)" :hint="$hintOf($key) ?? __('landing_content.hints.photo')" badge="optional" :file="($form->uploads[$id] ?? null)?->getClientOriginalName()" wire:model="form.uploads.{{ $id }}" accept="image/jpeg,image/png,image/webp" />
+                            @if (($form->uploads[$id] ?? null) && $form->uploads[$id]->isPreviewable() && ! $errors->has('form.uploads.'.$id))
+                                <img src="{{ $form->uploads[$id]->temporaryUrl() }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
+                            @elseif ($current && ! ($form->removals[$id] ?? false))
+                                <figure>
+                                    <img src="{{ $current }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
+                                    <figcaption class="mt-1 text-sm text-muted">{{ __('landing_content.photo_current') }}</figcaption>
+                                </figure>
+                                <x-dashboard.form.switch wire:model="form.removals.{{ $id }}" :label="__('landing_content.photo_remove')" :hint="__('landing_content.hints.photo_remove')" />
+                            @elseif (! $current)
+                                <p class="text-sm text-muted">{{ __('landing_content.photo_default') }}</p>
+                            @else
+                                <p class="text-sm font-semibold">{{ __('landing_content.photo_will_remove') }}</p>
+                                <x-dashboard.form.switch wire:model="form.removals.{{ $id }}" :label="__('landing_content.photo_remove')" :hint="__('landing_content.hints.photo_remove')" />
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </x-dashboard.card>
+        @endif
+
+        <x-dashboard.form.actions :cancel="route('app.dashboard')" target="save,form.uploads" />
     </form>
 </div>

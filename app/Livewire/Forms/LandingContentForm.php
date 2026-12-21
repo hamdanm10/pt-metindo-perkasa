@@ -6,6 +6,7 @@ namespace App\Livewire\Forms;
 
 use App\Models\LandingText;
 use App\Services\Landing\LandingTexts;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 
 /**
@@ -20,7 +21,16 @@ class LandingContentForm extends Form
     /** @var array<string, array<string, string>> */
     public array $values = [];
 
+    /** @var array<string, TemporaryUploadedFile|null> a new photo for each image field, keyed by `fieldId()` */
+    public array $uploads = [];
+
+    /** @var array<string, bool> the image fields whose photo is taken away, keyed by `fieldId()` */
+    public array $removals = [];
+
     public const ALL = 'all';
+
+    /** The largest photo upload, in kilobytes (4 MB). */
+    public const MAX_IMAGE_KB = 4096;
 
     public static function fieldId(string $key): string
     {
@@ -38,6 +48,54 @@ class LandingContentForm extends Form
         return $fields;
     }
 
+    /**
+     * The fields that are text, not photos.
+     *
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
+     */
+    public function textFields(): array
+    {
+        return array_filter($this->fields(), fn (array $field): bool => $field['type'] !== 'image');
+    }
+
+    /**
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
+     */
+    public function imageFields(): array
+    {
+        return array_filter($this->fields(), fn (array $field): bool => $field['type'] === 'image');
+    }
+
+    /**
+     * The new photos to store, keyed by the real key.
+     *
+     * @return array<string, TemporaryUploadedFile>
+     */
+    public function uploadsPayload(): array
+    {
+        $uploads = [];
+
+        foreach ($this->imageFields() as $key => $field) {
+            $file = $this->uploads[self::fieldId($key)] ?? null;
+
+            if ($file !== null) {
+                $uploads[$key] = $file;
+            }
+        }
+
+        return $uploads;
+    }
+
+    /**
+     * The image fields whose photo is taken away, by real key.
+     *
+     * @return list<string>
+     */
+    public function removalsPayload(): array
+    {
+        return array_values(array_filter(array_keys($this->imageFields()), fn (string $key): bool => (bool) ($this->removals[self::fieldId($key)] ?? false)));
+    }
+
     public function labelOf(string $key): string
     {
         return __($this->fields()[$key]['label'] ?? 'landing_content.fields.'.str_replace('.', '_', $key));
@@ -47,9 +105,16 @@ class LandingContentForm extends Form
     {
         $this->page = $page;
         $this->values = [];
+        $this->uploads = [];
+        $this->removals = [];
         $stored = $texts->stored();
 
-        foreach ($this->fields() as $key => $field) {
+        foreach ($this->imageFields() as $key => $field) {
+            $this->uploads[self::fieldId($key)] = null;
+            $this->removals[self::fieldId($key)] = false;
+        }
+
+        foreach ($this->textFields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
                 $this->values[self::fieldId($key)][$locale] = $stored[$key][$this->storedLocale($locale)] ?? '';
             }
@@ -65,7 +130,7 @@ class LandingContentForm extends Form
     {
         $payload = [];
 
-        foreach ($this->fields() as $key => $field) {
+        foreach ($this->textFields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
                 $payload[$key][$this->storedLocale($locale)] = $this->values[self::fieldId($key)][$locale] ?? '';
             }
@@ -86,7 +151,12 @@ class LandingContentForm extends Form
     {
         $rules = [];
 
-        foreach ($this->fields() as $key => $field) {
+        foreach ($this->imageFields() as $key => $field) {
+            $rules['uploads.'.self::fieldId($key)] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB];
+            $rules['removals.'.self::fieldId($key)] = ['boolean'];
+        }
+
+        foreach ($this->textFields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
                 $rules['values.'.self::fieldId($key).'.'.$locale] = ['nullable', 'string', 'max:'.$field['max'], ...$this->typeRules($key, $field['type'])];
             }
@@ -102,7 +172,11 @@ class LandingContentForm extends Form
     {
         $attributes = [];
 
-        foreach ($this->fields() as $key => $field) {
+        foreach ($this->imageFields() as $key => $field) {
+            $attributes['uploads.'.self::fieldId($key)] = $this->labelOf($key);
+        }
+
+        foreach ($this->textFields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
                 $label = $this->labelOf($key);
 
