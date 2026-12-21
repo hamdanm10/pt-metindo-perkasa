@@ -71,7 +71,25 @@ class NumberPickerTest extends TestCase
         $this->assertStringNotContainsString('wa.me', $this->html('/en/services/electroplating-service'));
     }
 
-    public function test_the_phone_lines_of_the_footer_cta_and_contact_page_list_all_numbers_and_follow_the_admin(): void
+    public function test_the_cta_card_has_no_phone_numbers(): void
+    {
+        $this->threeNumbers();
+
+        foreach (['/en', '/en/contact', '/en/about'] as $path) {
+            $html = $this->html($path);
+
+            if (preg_match('/<div data-cta-card.*?data-cta-art/s', $html, $card) === 1) {
+                $this->assertStringContainsString('mailto:', $card[0], $path);
+                $this->assertStringNotContainsString('tel:', $card[0], $path);
+            }
+        }
+
+        $home = $this->html('/en');
+        $this->assertSame(1, preg_match('/<div data-cta-card.*?data-cta-art/s', $home));
+        $this->assertStringContainsString('href="tel:+6281200000001"', $home);
+    }
+
+    public function test_the_phone_lines_of_the_footer_and_contact_page_list_all_numbers_and_follow_the_admin(): void
     {
         $this->threeNumbers();
 
