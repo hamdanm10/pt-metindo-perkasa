@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Landing;
 
 /**
- * The two slides of the clients section: clients and partners. Logos come from
- * public/images/landing/clients and public/images/landing/partners. Partners fall back to the
- * names in config. A slide with nothing to show is left out.
+ * The slides of the clients section: clients first, then partners. Logos come from
+ * public/images/landing/clients and public/images/landing/partners, PER_SLIDE to a slide, so a
+ * group with more logos spans several slides under the same label. Partners fall back to the
+ * names in config. A group with nothing to show is left out.
  *
  * @phpstan-type Item array{src: string|null, name: string}
  * @phpstan-type Slide array{key: string, label: string, items: list<Item>}
@@ -24,8 +25,6 @@ class LandingClients
      */
     public function slides(): array
     {
-        $clients = $this->logos('clients');
-
         $partners = $this->logos('partners');
 
         if ($partners === []) {
@@ -37,12 +36,10 @@ class LandingClients
 
         $slides = [];
 
-        if ($clients !== []) {
-            $slides[] = ['key' => 'clients', 'label' => __('home.clients.clients'), 'items' => $clients];
-        }
-
-        if ($partners !== []) {
-            $slides[] = ['key' => 'partners', 'label' => __('home.clients.partners'), 'items' => $partners];
+        foreach (['clients' => $this->logos('clients'), 'partners' => $partners] as $key => $items) {
+            foreach (array_chunk($items, self::PER_SLIDE) as $chunk) {
+                $slides[] = ['key' => $key, 'label' => __("home.clients.{$key}"), 'items' => $chunk];
+            }
         }
 
         return $slides;
@@ -70,6 +67,6 @@ class LandingClients
             ];
         }
 
-        return array_slice($items, 0, self::PER_SLIDE);
+        return $items;
     }
 }
