@@ -29,9 +29,13 @@ class LandingContentTest extends TestCase
         $this->assertNull($this->content()->category('unknown'));
     }
 
-    public function test_the_locations_come_from_the_configuration(): void
+    public function test_the_locations_come_from_the_configuration_until_the_admin_adds_one(): void
     {
-        $this->assertSame(config('landing.subsidiaries'), $this->content()->locations());
+        $locations = $this->content()->locations();
+
+        $this->assertSame(array_column(config('landing.subsidiaries'), 'key'), array_column($locations, 'key'));
+        $this->assertSame(array_column(config('landing.subsidiaries'), 'name'), array_column($locations, 'name'));
+        $this->assertSame('Medan', $locations[0]['city']);
     }
 
     public function test_menu_lists_articles_only_for_a_language_with_a_published_article(): void

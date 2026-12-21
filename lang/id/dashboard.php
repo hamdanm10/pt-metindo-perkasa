@@ -53,6 +53,8 @@ return [
         'chat' => 'Asisten chat',
         'whatsapp' => 'Nomor WhatsApp',
         'landing_company' => 'Data perusahaan',
+        'landing_offices' => 'Kantor',
+        'landing_marketplaces' => 'Toko online',
         'inquiries' => 'Tanya Jawab',
         'customer_inquiries' => 'Tanya Jawab Customer',
         'distributor_inquiries' => 'Tanya Jawab Distributor',

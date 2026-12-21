@@ -104,7 +104,7 @@ class ShellTest extends TestCase
     {
         $html = (string) $this->actingAs(User::factory()->admin()->create())->get('/app/process-categories')->getContent();
 
-        $this->assertSame(6, substr_count($html, 'data-nav-group'));
+        $this->assertSame(7, substr_count($html, 'data-nav-group'));
 
         $opens = fn (string $label): bool => preg_match('/<details[^>]*data-nav-group[^>]* open\s*>\s*<summary[^>]*>\s*<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>\s*<span[^>]*>'.preg_quote($label, '/').'<\/span>/s', $html) === 1;
 

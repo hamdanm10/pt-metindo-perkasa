@@ -140,13 +140,13 @@ class LandingContent
     }
 
     /**
-     * The group locations from the configuration.
+     * The group's offices, as the admin set them (or the configured ones until then).
      *
-     * @return list<array{key: string, name: string, lat: float, lng: float, timezone: string}>
+     * @return list<array{key: string, city: string, name: string, description: string|null, lat: float, lng: float, timezone: string}>
      */
     public function locations(): array
     {
-        return config('landing.subsidiaries');
+        return app(LandingOffices::class)->all();
     }
 
     /**

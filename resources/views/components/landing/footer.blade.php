@@ -70,7 +70,7 @@
                     <h2 class="{{ $heading }}">{{ __('landing.footer.offices') }}</h2>
                     <dl class="mt-[0.9vw] grid gap-x-[1.5vw] gap-y-[1.2vw] max-lg:mt-3 max-lg:gap-y-4 sm:grid-cols-2" lang="en" dir="ltr">
                         @foreach ($offices as $office)
-                            <div><dt class="{{ $label }}">{{ ucfirst($office['key']) }}</dt><dd class="{{ $link }}">{{ $office['name'] }}</dd></div>
+                            <div><dt class="{{ $label }}">{{ $office['city'] }}</dt><dd class="{{ $link }}">{{ $office['name'] }}</dd></div>
                         @endforeach
                     </dl>
                 </div>

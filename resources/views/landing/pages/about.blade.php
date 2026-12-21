@@ -102,14 +102,14 @@
                     <x-landing.indonesia-map :label="__('pages.about.subsidiaries.map')">
                         @foreach ($subsidiaries as $subsidiary)
                             <a href="https://www.google.com/maps/search/?api=1&query={{ $subsidiary['lat'] }},{{ $subsidiary['lng'] }}" target="_blank" rel="noopener noreferrer"
-                               data-pin="{{ $subsidiary['key'] }}" aria-label="{{ $subsidiary['name'] }}, {{ ucfirst($subsidiary['key']) }} — {{ __('pages.about.subsidiaries.open_map') }}"
+                               data-pin="{{ $subsidiary['key'] }}" aria-label="{{ $subsidiary['name'] }}, {{ $subsidiary['city'] }} — {{ __('pages.about.subsidiaries.open_map') }}"
                                style="left: {{ $subsidiary['left'] }}%; top: {{ $subsidiary['top'] }}%"
                                class="map-pin group absolute z-10 -translate-x-1/2 -translate-y-full rounded-full p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                                 <span class="map-pin__ring" aria-hidden="true"></span>
                                 <svg viewBox="0 0 24 24" fill="currentColor" class="map-pin__icon relative size-6 text-brand-500 drop-shadow sm:size-8 lg:size-10" aria-hidden="true">
                                     <path fill-rule="evenodd" clip-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z"/>
                                 </svg>
-                                <span class="map-pin__label" lang="en" dir="ltr" aria-hidden="true">{{ ucfirst($subsidiary['key']) }}</span>
+                                <span class="map-pin__label" lang="en" dir="ltr" aria-hidden="true">{{ $subsidiary['city'] }}</span>
                             </a>
                         @endforeach
                     </x-landing.indonesia-map>
@@ -119,7 +119,9 @@
                             <li data-sub="{{ $subsidiary['key'] }}" class="map-card rounded-lg border border-white/20 p-[clamp(1.25rem,1.8vw,2.25rem)]">
                                 <span class="text-[clamp(0.8125rem,0.9vw,1.1rem)] font-extrabold text-brand-300" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                 <h3 class="mt-[0.8vw] text-[clamp(1.1rem,1.5vw,1.9rem)] font-bold leading-snug max-lg:mt-3" lang="en" dir="ltr">{{ $subsidiary['name'] }}</h3>
-                                <p class="mt-[0.4vw] text-[clamp(0.875rem,1vw,1.25rem)] text-white/70 max-lg:mt-2">{{ __("pages.about.subsidiaries.items.{$subsidiary['key']}") }}</p>
+                                @if ($subsidiary['description'])
+                                    <p class="mt-[0.4vw] text-[clamp(0.875rem,1vw,1.25rem)] text-white/70 max-lg:mt-2">{{ $subsidiary['description'] }}</p>
+                                @endif
                                 <a href="https://www.google.com/maps/search/?api=1&query={{ $subsidiary['lat'] }},{{ $subsidiary['lng'] }}" target="_blank" rel="noopener noreferrer"
                                    class="mt-[1.2vw] inline-flex min-h-11 items-center text-[clamp(0.875rem,1vw,1.25rem)] font-bold max-lg:mt-4"><span class="uline">{{ __('pages.about.subsidiaries.open_map') }}</span><span aria-hidden="true" class="ms-2 rtl:-scale-x-100">↗</span></a>
                             </li>

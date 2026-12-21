@@ -42,6 +42,8 @@ class DashboardMenu
             ['route' => 'app.chat.index', 'label' => 'dashboard.nav.chat', 'active' => 'app.chat.*', 'icon' => 'question', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
             ['route' => 'app.whatsapp.index', 'label' => 'dashboard.nav.whatsapp', 'active' => 'app.whatsapp.*', 'icon' => 'phone', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
             ['route' => 'app.landing-content.company', 'label' => 'dashboard.nav.landing_company', 'active' => 'app.landing-content.company', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-offices.index', 'label' => 'dashboard.nav.landing_offices', 'active' => 'app.landing-offices.*', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
+            ['route' => 'app.landing-marketplaces.index', 'label' => 'dashboard.nav.landing_marketplaces', 'active' => 'app.landing-marketplaces.*', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
             ['route' => 'app.staff.index', 'label' => 'dashboard.nav.staff', 'active' => 'app.staff.*', 'icon' => 'briefcase', 'group' => 'users', 'parent' => null, 'roles' => [Role::Admin]],
             ['route' => 'app.customers.index', 'label' => 'dashboard.nav.customers', 'active' => 'app.customers.*', 'icon' => 'users', 'group' => 'users', 'parent' => 'clients', 'roles' => [Role::Admin]],
             ['route' => 'app.distributors.index', 'label' => 'dashboard.nav.distributors', 'active' => 'app.distributors.*', 'icon' => 'truck', 'group' => 'users', 'parent' => 'clients', 'roles' => [Role::Admin]],
