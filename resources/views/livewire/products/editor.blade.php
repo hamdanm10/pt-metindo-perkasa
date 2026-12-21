@@ -19,6 +19,7 @@
         <x-dashboard.form.section wire:key="section-1" :number="1" :current="$section" :title="$sections[0][0]" :help="$sections[0][1]">
             <x-dashboard.field name="form.name" :label="__('products.fields.name')" :hint="__('products.hints.name')" wire:model.live.blur="form.name" autocomplete="off" badge="required" />
             <x-dashboard.field name="form.price" :label="__('products.fields.price')" :hint="__('products.hints.price')" inputmode="numeric" wire:model="form.price" autocomplete="off" badge="optional" />
+            <x-dashboard.form.switch wire:model="form.priceRequest" :label="__('products.fields.request_price')" :hint="__('products.hints.request_price')" />
 
             <div>
                 <x-dashboard.form.dropzone name="form.image" :label="__('products.fields.image')" :hint="__('products.hints.image')" badge="optional" :file="$form->image?->getClientOriginalName()" wire:model="form.image" accept="image/jpeg,image/png,image/webp" />
@@ -58,6 +59,7 @@
             @foreach (\App\Models\Product::DOCUMENTS as $kind)
                 <div wire:key="document-{{ $kind }}" class="space-y-4 rounded-lg border border-ink/15 p-4">
                     <x-dashboard.form.choice :name="'source-'.$kind" :legend="__('products.documents.'.$kind)" :options="$sources" :model="'form.documentSources.'.$kind" />
+                    <x-dashboard.form.switch wire:model="form.documentRequests.{{ $kind }}" :label="__('products.fields.request')" :hint="__('products.hints.request')" />
 
                     @if ($form->documentSources[$kind] === 'file')
                         <x-dashboard.form.dropzone :name="'form.documentFiles.'.$kind" :label="__('products.fields.document_file')" :hint="__('products.hints.document_file')" :file="($form->documentFiles[$kind] ?? null)?->getClientOriginalName()" wire:model="form.documentFiles.{{ $kind }}" accept="application/pdf" />

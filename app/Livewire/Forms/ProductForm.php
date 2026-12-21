@@ -40,12 +40,18 @@ class ProductForm extends Form
 
     public string $price = '';
 
+    /** Show "Request to admin" in place of the price, which stays saved. */
+    public bool $priceRequest = false;
+
     public ?TemporaryUploadedFile $image = null;
 
     public bool $removeImage = false;
 
     /** @var array<string, string> where each document comes from: `file`, `url`, or empty for none */
     public array $documentSources = [];
+
+    /** @var array<string, bool> show "Request to admin" in place of the document, which stays saved */
+    public array $documentRequests = [];
 
     /** @var array<string, string> */
     public array $documentUrls = [];
@@ -71,15 +77,18 @@ class ProductForm extends Form
         $this->name = $product->name ?? '';
         $this->isActive = $product->is_active ?? true;
         $this->price = $product?->price === null ? '' : (string) $product->price;
+        $this->priceRequest = $product->price_request ?? false;
         $this->image = null;
         $this->removeImage = false;
         $this->documentSources = [];
+        $this->documentRequests = [];
         $this->documentUrls = [];
         $this->documentFiles = [];
 
         foreach (Product::DOCUMENTS as $kind) {
             $this->documentSources[$kind] = $this->sourceOf($product, $kind);
             $this->documentUrls[$kind] = $product->{"{$kind}_url"} ?? '';
+            $this->documentRequests[$kind] = $product->{"{$kind}_request"} ?? false;
             $this->documentFiles[$kind] = null;
         }
 
@@ -135,6 +144,7 @@ class ProductForm extends Form
             ],
             'isActive' => ['boolean'],
             'price' => ['nullable', 'integer', 'min:0', 'max:9999999999'],
+            'priceRequest' => ['boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB],
             'removeImage' => ['boolean'],
             'links' => ['array', 'max:'.self::MAX_LINKS],
@@ -150,6 +160,7 @@ class ProductForm extends Form
 
         foreach (Product::DOCUMENTS as $kind) {
             $rules["documentSources.{$kind}"] = ['nullable', Rule::in(['file', 'url'])];
+            $rules["documentRequests.{$kind}"] = ['boolean'];
             $rules["documentFiles.{$kind}"] = [
                 Rule::excludeIf(($this->documentSources[$kind] ?? '') !== 'file'),
                 Rule::requiredIf($this->product?->{"{$kind}_path"} === null),
@@ -193,6 +204,7 @@ class ProductForm extends Form
             'name' => __('products.fields.name'),
             'isActive' => __('products.fields.active'),
             'price' => __('products.fields.price'),
+            'priceRequest' => __('products.fields.request'),
             'image' => __('products.fields.image'),
             'videoSource' => __('products.fields.video'),
             'video' => __('products.fields.video_file'),
@@ -206,6 +218,7 @@ class ProductForm extends Form
 
         foreach (Product::DOCUMENTS as $kind) {
             $attributes["documentSources.{$kind}"] = __("products.documents.{$kind}");
+            $attributes["documentRequests.{$kind}"] = __('products.fields.request');
             $attributes["documentFiles.{$kind}"] = __("products.documents.{$kind}");
             $attributes["documentUrls.{$kind}"] = __("products.documents.{$kind}");
         }
@@ -257,7 +270,7 @@ class ProductForm extends Form
     }
 
     /**
-     * @return array{price: int|null, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
+     * @return array{price: int|null, price_request: bool, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
      */
     public function payload(): array
     {
@@ -269,6 +282,7 @@ class ProductForm extends Form
 
         return [
             'price' => $this->price !== '' ? (int) $this->price : null,
+            'price_request' => $this->priceRequest,
             'is_active' => $this->isActive,
             'links' => array_map(fn (array $link): array => ['label' => $link['label'], 'url' => $link['url'], 'is_active' => $link['active']], array_values($this->links)),
             'descriptions' => $descriptions,
@@ -279,7 +293,7 @@ class ProductForm extends Form
      * What to do with each document and the video: a new upload, a link, or taking it away. A source that
      * stays on `file` with no new upload keeps the file the product already has.
      *
-     * @return array<string, array{file: TemporaryUploadedFile|null, url: string|null, remove: bool}>
+     * @return array<string, array{file: TemporaryUploadedFile|null, url: string|null, remove: bool, request?: bool}>
      */
     public function media(): array
     {
@@ -292,6 +306,7 @@ class ProductForm extends Form
                 'file' => $source === 'file' ? ($this->documentFiles[$kind] ?? null) : null,
                 'url' => $source === 'url' ? ($this->documentUrls[$kind] ?? '') : null,
                 'remove' => $source === '',
+                'request' => (bool) ($this->documentRequests[$kind] ?? false),
             ];
         }
 

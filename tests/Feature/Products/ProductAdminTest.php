@@ -301,6 +301,46 @@ class ProductAdminTest extends TestCase
         Storage::disk('public')->assertMissing($newPath);
     }
 
+    public function test_the_request_switches_are_saved_without_touching_the_files_or_the_price(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/msds/a.pdf', 'a');
+        $product = Product::factory()->create(['msds_path' => 'products/msds/a.pdf', 'coa_url' => 'https://example.com/coa.pdf', 'price' => 150000]);
+        $product->translations()->create(['locale' => 'en', 'description' => 'x']);
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->assertSet('form.documentRequests.msds', false)
+            ->assertSet('form.priceRequest', false)
+            ->set('form.documentRequests.msds', true)
+            ->set('form.documentRequests.coa', true)
+            ->set('form.priceRequest', true)
+            ->call('save')->assertHasNoErrors();
+
+        $product->refresh();
+        $this->assertTrue($product->msds_request);
+        $this->assertTrue($product->coa_request);
+        $this->assertFalse($product->tds_request);
+        $this->assertTrue($product->price_request);
+        $this->assertSame('products/msds/a.pdf', $product->msds_path);
+        $this->assertSame('https://example.com/coa.pdf', $product->coa_url);
+        $this->assertSame(150000, $product->price);
+        Storage::disk('public')->assertExists('products/msds/a.pdf');
+
+        Livewire::actingAs($admin)->test(Editor::class, ['product' => $product])
+            ->assertSet('form.documentRequests.msds', true)
+            ->assertSet('form.priceRequest', true)
+            ->set('form.documentRequests.msds', false)
+            ->set('form.priceRequest', false)
+            ->call('save')->assertHasNoErrors();
+
+        $product->refresh();
+        $this->assertFalse($product->msds_request);
+        $this->assertFalse($product->price_request);
+        $this->assertSame('products/msds/a.pdf', $product->msds_path);
+        $this->assertSame(150000, $product->price);
+    }
+
     public function test_saving_without_changes_keeps_the_files_and_links(): void
     {
         Storage::fake('public');

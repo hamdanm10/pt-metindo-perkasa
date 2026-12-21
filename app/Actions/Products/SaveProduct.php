@@ -20,8 +20,11 @@ use Illuminate\Support\Facades\DB;
  * and a kind missing from `$media` is not touched. A new `$image` replaces the photo, and `$removeImage` takes it
  * away. Replaced files are deleted from the disk.
  *
- * @phpstan-type ProductInput array{price: int|null, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
- * @phpstan-type MediaChange array{file: UploadedFile|null, url: string|null, remove: bool}
+ * The "Request to admin" flags only switch what is shown: `price_request` in `$data` and `request` in a `$media` kind.
+ * They never touch the stored file, link, or price, and a flag that is left out stays as it is.
+ *
+ * @phpstan-type ProductInput array{price: int|null, price_request?: bool, is_active: bool, links: list<array{label: string, url: string, is_active: bool}>, descriptions: array<string, string>}
+ * @phpstan-type MediaChange array{file: UploadedFile|null, url: string|null, remove: bool, request?: bool}
  */
 class SaveProduct
 {
@@ -55,11 +58,19 @@ class SaveProduct
                 'is_active' => $data['is_active'],
             ]);
 
+            if (isset($data['price_request'])) {
+                $product->price_request = $data['price_request'];
+            }
+
             if ($newImage !== null || $removeImage) {
                 $product->image_path = $newImage;
             }
 
             foreach ($media as $kind => $change) {
+                if (isset($change['request']) && in_array($kind, Product::DOCUMENTS, true)) {
+                    $product->{"{$kind}_request"} = $change['request'];
+                }
+
                 if ($stored[$kind] === null && $change['url'] === null && ! $change['remove']) {
                     continue;
                 }

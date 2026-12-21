@@ -53,6 +53,7 @@ return [
         'close' => 'Close',
         'unavailable' => 'Not available',
         'open_document' => 'Open',
+        'request' => 'Request to admin',
         'documents' => [
             'brochure' => 'Brochure file',
             'msds' => 'MSDS file',
