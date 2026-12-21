@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Landing;
 
 use App\Services\Landing\LandingProfessorMessages;
-use Illuminate\Support\Facades\Lang;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class LandingProfessorMessagesTest extends TestCase
 {
+    use RefreshDatabase;
+    use SeedsLandingContent;
+
     public function test_it_gives_three_lines_opening_with_the_tagline_in_every_landing_locale(): void
     {
         foreach (config('locales.landing') as $code) {
@@ -21,10 +25,10 @@ class LandingProfessorMessagesTest extends TestCase
         $this->assertNotSame(app(LandingProfessorMessages::class)->all('en'), app(LandingProfessorMessages::class)->all('id'));
     }
 
-    public function test_it_skips_empty_lines_and_lists_the_rest_in_order(): void
+    public function test_it_skips_a_missing_line_and_lists_the_rest_in_order(): void
     {
-        Lang::addLines(['home.hero.bubble' => ['First', '', 'Third']], 'en');
+        $this->landing('home.hero.bubble.1', null, 'en');
 
-        $this->assertSame(['First', 'Third'], app(LandingProfessorMessages::class)->all('en'));
+        $this->assertSame([trans('home.hero.bubble.0', [], 'en'), trans('home.hero.bubble.2', [], 'en')], app(LandingProfessorMessages::class)->all('en'));
     }
 }

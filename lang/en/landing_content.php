@@ -4,29 +4,25 @@ declare(strict_types=1);
 
 return [
     'pages' => [
-        'company' => [
-            'title' => 'Company data',
-            'description' => 'The email, address, opening hours and intro video shown across the website. A field left empty shows the text the website already had.',
-        ],
         'home' => [
             'title' => 'Home page',
-            'description' => 'The headings and texts of the home page and of the call to action at the bottom of most pages. A field left empty shows the text the website already had, which you see in grey inside the field.',
+            'description' => 'Everything on the home page: the headings and texts, the intro video, the team photos, and the cover of the video. Every field must be filled in. The website shows exactly what is saved here, so an empty field is empty on the website.',
         ],
-        'pages' => [
-            'title' => 'Inner pages',
-            'description' => 'The headings and texts of the About, Processes, Services, Articles and Contact pages. A field left empty shows the text the website already had, which you see in grey inside the field.',
+        'about' => [
+            'title' => 'About page',
+            'description' => 'The texts and the two photos of the About page, and the title and intro of the offices map. Every field must be filled in. The website shows exactly what is saved here.',
+        ],
+        'contact' => [
+            'title' => 'Contact page',
+            'description' => 'The email, address and opening hours shown across the website, and the texts of the Contact page. Every field must be filled in. The website shows exactly what is saved here.',
+        ],
+        'listings' => [
+            'title' => 'Processes, Services and Articles',
+            'description' => 'The headings and texts of the Processes, Services and Articles pages. Every field must be filled in. The website shows exactly what is saved here.',
         ],
         'footer' => [
-            'title' => 'Footer',
-            'description' => 'The text at the bottom of every page. A field left empty shows the text the website already had, which you see in grey inside the field.',
-        ],
-        'seo' => [
-            'title' => 'Search engines',
-            'description' => 'How each page appears in Google and when it is shared. The title is the line people click, up to 70 characters; the description is the short text under it, up to 160. Leave the title empty to keep the website\'s own title. A description left empty shows the intro of the page.',
-        ],
-        'photos' => [
-            'title' => 'Photos',
-            'description' => 'The photos of the team gallery, the cover of the intro video and the About page. Until you upload one, the website shows its own photo for that place.',
+            'title' => 'Footer and search engines',
+            'description' => 'The footer and the call to action at the bottom of most pages, and how each page appears in Google: the title is the line people click, up to 70 characters, and the description the short text under it, up to 160. Every field must be filled in.',
         ],
     ],
     'labels' => [
@@ -96,12 +92,13 @@ return [
         'seo_services' => 'Services page',
         'seo_articles' => 'Articles page',
         'seo_contact' => 'Contact page',
+        'contact_details' => 'Company details',
+        'footer' => 'Footer',
         'cta' => 'Call to action (bottom of most pages)',
     ],
     'photo_current' => 'Current photo. Choose a file only to replace it.',
-    'photo_default' => 'The website shows its own photo here until you upload one.',
-    'photo_will_remove' => 'The photo is removed when you save, and the website shows its own photo again.',
-    'photo_remove' => 'Use the website\'s own photo again',
+    'lists_title' => 'Also on this page',
+    'lists_hint' => 'These lists are managed on their own pages. They show on this page of the website.',
     'per_language' => 'Text per language',
     'fields' => [
         'contact_email' => 'Email',
@@ -111,7 +108,6 @@ return [
     ],
     'hints' => [
         'photo' => 'JPG, PNG or WebP up to 4 MB. Wide photos (16:9) work best. It is scaled down to fit 1920 px.',
-        'photo_remove' => 'Deletes the uploaded photo when you save.',
         'per_language' => 'Write each language yourself. A language left empty shows the English text.',
         'contact_email' => 'Shown in the footer, the Contact page and the call to action. Leave empty to hide it.',
         'contact_address' => 'Shown in the footer and on the Contact page.',

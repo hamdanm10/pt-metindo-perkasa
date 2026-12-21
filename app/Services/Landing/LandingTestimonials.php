@@ -8,9 +8,8 @@ use App\Models\LandingTestimonial;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The testimonial beside the clients slides and the one beside the partners slide, in the language of the page (a language the admin
- * left empty shows the English text). Once the admin has added a testimonial of a kind, its first active one with a quote is
- * shown, and none when all are off. Until then the sample text of the site is shown. Cached and cleared whenever a testimonial
+ * The testimonial beside the clients slides and the one beside the partners slide, in the language of the page: the first active one
+ * of the kind with a quote in that language, and none when there is no such testimonial. Cached and cleared whenever a testimonial
  * changes (see `LandingTestimonial`).
  *
  * @phpstan-type Testimonial array{quote: string, name: string, role: string|null}
@@ -24,7 +23,7 @@ class LandingTestimonials
      */
     public function all(): array
     {
-        return ['clients' => $this->of('client', 'clients'), 'partners' => $this->of('partner', 'partners')];
+        return ['clients' => $this->of('client'), 'partners' => $this->of('partner')];
     }
 
     public function flush(): void
@@ -35,42 +34,19 @@ class LandingTestimonials
     /**
      * @return Testimonial|null
      */
-    private function of(string $kind, string $key): ?array
+    private function of(string $kind): ?array
     {
-        $rows = array_values(array_filter($this->rows(), fn (array $row): bool => $row['kind'] === $kind));
-
-        if ($rows === []) {
-            return $this->sample($key);
-        }
-
         $locale = app()->getLocale();
-        $fallback = config()->string('locales.default');
 
-        foreach ($rows as $row) {
-            $quote = ($row['quotes'][$locale] ?? '') ?: ($row['quotes'][$fallback] ?? '');
+        foreach ($this->rows() as $row) {
+            $quote = $row['quotes'][$locale] ?? '';
 
-            if ($row['is_active'] && $quote !== '') {
-                return [
-                    'quote' => $quote,
-                    'name' => $row['name'],
-                    'role' => ($row['roles'][$locale] ?? '') ?: ($row['roles'][$fallback] ?? '') ?: null,
-                ];
+            if ($row['kind'] === $kind && $row['is_active'] && $quote !== '') {
+                return ['quote' => $quote, 'name' => $row['name'], 'role' => ($row['roles'][$locale] ?? '') ?: null];
             }
         }
 
         return null;
-    }
-
-    /**
-     * Example texts without a company logo, so an invented quote is never tied to a real company.
-     *
-     * @return Testimonial
-     */
-    private function sample(string $key): array
-    {
-        return $key === 'clients'
-            ? ['quote' => 'The Metindo team understood our finishing requirements from the first meeting. Coating quality stayed consistent across every batch, and delivery was always on schedule.', 'name' => 'Sample Customer', 'role' => 'Production Manager']
-            : ['quote' => 'Working with Metindo as a supply partner has been smooth. Their technical support helps our team solve process issues quickly, and the chemicals always arrive as specified.', 'name' => 'Sample Partner', 'role' => 'Business Development'];
     }
 
     /**

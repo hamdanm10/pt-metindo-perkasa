@@ -10,11 +10,13 @@ use App\Services\Articles\LandingArticles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class LandingArticlesTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     protected function setUp(): void
     {

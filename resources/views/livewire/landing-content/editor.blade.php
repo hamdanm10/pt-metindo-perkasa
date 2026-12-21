@@ -20,7 +20,7 @@
                 <div class="space-y-6">
                     @foreach ($shared as $key => $field)
                         @php($id = \App\Livewire\Forms\LandingContentForm::fieldId($key))
-                        <x-dashboard.field :name="'form.values.'.$id.'.all'" :label="$labelOf($key)" :hint="$hintOf($key)" :type="$field['type'] === 'email' ? 'email' : 'text'" dir="ltr" maxlength="{{ $field['max'] }}" wire:model="form.values.{{ $id }}.all" autocomplete="off" badge="optional" />
+                        <x-dashboard.field :name="'form.values.'.$id.'.all'" :label="$labelOf($key)" :hint="$hintOf($key)" :type="$field['type'] === 'email' ? 'email' : 'text'" dir="ltr" maxlength="{{ $field['max'] }}" wire:model="form.values.{{ $id }}.all" autocomplete="off" badge="required" />
                     @endforeach
                 </div>
             </x-dashboard.card>
@@ -42,11 +42,11 @@
                                     <h3 class="border-t border-ink/15 pt-6 text-lg font-bold first:border-0 first:pt-0">{{ __('landing_content.sections.'.$section) }}</h3>
                                 @endif
                                 @if ($field['type'] === 'textarea')
-                                    <x-dashboard.form.textarea :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" rows="3" maxlength="{{ $field['max'] }}" placeholder="{{ $texts->defaultFor($key, $code) }}"
-                                        dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" />
+                                    <x-dashboard.form.textarea :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" rows="3" maxlength="{{ $field['max'] }}"
+                                        dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" required />
                                 @else
-                                    <x-dashboard.field :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" maxlength="{{ $field['max'] }}" placeholder="{{ $texts->defaultFor($key, $code) }}"
-                                        dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" autocomplete="off" badge="optional" />
+                                    <x-dashboard.field :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" maxlength="{{ $field['max'] }}"
+                                        dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" autocomplete="off" badge="required" />
                                 @endif
                             @endforeach
                         </div>
@@ -62,20 +62,14 @@
                         @php($id = \App\Livewire\Forms\LandingContentForm::fieldId($key))
                         @php($current = $texts->imageUrl($key))
                         <div wire:key="image-{{ $id }}" class="space-y-4">
-                            <x-dashboard.form.dropzone :name="'form.uploads.'.$id" :label="$labelOf($key)" :hint="$hintOf($key) ?? __('landing_content.hints.photo')" badge="optional" :file="($form->uploads[$id] ?? null)?->getClientOriginalName()" wire:model="form.uploads.{{ $id }}" accept="image/jpeg,image/png,image/webp" />
+                            <x-dashboard.form.dropzone :name="'form.uploads.'.$id" :label="$labelOf($key)" :hint="$hintOf($key) ?? __('landing_content.hints.photo')" :badge="$current ? 'optional' : 'required'" :file="($form->uploads[$id] ?? null)?->getClientOriginalName()" wire:model="form.uploads.{{ $id }}" accept="image/jpeg,image/png,image/webp" />
                             @if (($form->uploads[$id] ?? null) && $form->uploads[$id]->isPreviewable() && ! $errors->has('form.uploads.'.$id))
                                 <img src="{{ $form->uploads[$id]->temporaryUrl() }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
-                            @elseif ($current && ! ($form->removals[$id] ?? false))
+                            @elseif ($current)
                                 <figure>
                                     <img src="{{ $current }}" alt="" class="max-h-56 w-auto max-w-full rounded-lg object-contain">
                                     <figcaption class="mt-1 text-sm text-muted">{{ __('landing_content.photo_current') }}</figcaption>
                                 </figure>
-                                <x-dashboard.form.switch wire:model="form.removals.{{ $id }}" :label="__('landing_content.photo_remove')" :hint="__('landing_content.hints.photo_remove')" />
-                            @elseif (! $current)
-                                <p class="text-sm text-muted">{{ __('landing_content.photo_default') }}</p>
-                            @else
-                                <p class="text-sm font-semibold">{{ __('landing_content.photo_will_remove') }}</p>
-                                <x-dashboard.form.switch wire:model="form.removals.{{ $id }}" :label="__('landing_content.photo_remove')" :hint="__('landing_content.hints.photo_remove')" />
                             @endif
                         </div>
                     @endforeach
@@ -84,5 +78,17 @@
         @endif
 
         <x-dashboard.form.actions :cancel="route('app.dashboard')" target="save,form.uploads" />
+
+        @if ($lists)
+            <x-dashboard.card class="max-w-3xl">
+                <h2 class="text-xl font-bold">{{ __('landing_content.lists_title') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __('landing_content.lists_hint') }}</p>
+                <ul class="mt-4 flex flex-wrap gap-3">
+                    @foreach ($lists as $route => $label)
+                        <li><x-dashboard.button :href="route($route)" variant="secondary">{{ __($label) }}</x-dashboard.button></li>
+                    @endforeach
+                </ul>
+            </x-dashboard.card>
+        @endif
     </form>
 </div>

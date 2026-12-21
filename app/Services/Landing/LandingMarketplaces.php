@@ -9,9 +9,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * The online stores the hero "E-commerce" button lists in its dialog. Once the admin has added a store, only the active ones are
- * shown, in the admin's order; turn them all off to hide the button. Until then the stores in `config/landing.php`
- * (`marketplaces`) are shown. Cached and cleared whenever a store changes (see `LandingMarketplace`).
+ * The online stores the hero "E-commerce" button lists in its dialog: the active ones the admin set, in the admin's order. None, no
+ * button. Cached and cleared whenever a store changes (see `LandingMarketplace`).
  */
 class LandingMarketplaces
 {
@@ -25,7 +24,7 @@ class LandingMarketplaces
         $rows = $this->rows();
         $stores = [];
 
-        foreach ($rows === [] ? $this->defaults() : array_filter($rows, fn (array $row): bool => $row['is_active']) as $store) {
+        foreach (array_filter($rows, fn (array $row): bool => $row['is_active']) as $store) {
             if (! str_starts_with($store['url'], 'https://')) {
                 continue;
             }
@@ -69,21 +68,5 @@ class LandingMarketplaces
             ->all());
 
         return $rows;
-    }
-
-    /**
-     * @return list<array{key: string, name: string, url: string, color: string, is_active: bool}>
-     */
-    private function defaults(): array
-    {
-        $stores = [];
-
-        foreach ((array) config('landing.marketplaces', []) as $store) {
-            if (is_array($store) && is_string($store['url'] ?? null)) {
-                $stores[] = ['key' => (string) $store['key'], 'name' => (string) $store['name'], 'url' => $store['url'], 'color' => (string) $store['color'], 'is_active' => true];
-            }
-        }
-
-        return $stores;
     }
 }

@@ -10,6 +10,7 @@ use App\Services\Landing\LandingContact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCatalog;
 use Tests\Concerns\CreatesServices;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class PagesTest extends TestCase
@@ -17,6 +18,7 @@ class PagesTest extends TestCase
     use CreatesCatalog;
     use CreatesServices;
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     /** @var list<array{slug: string, name: string, processes: list<string>}> */
     private array $categories = [];
@@ -27,11 +29,11 @@ class PagesTest extends TestCase
 
         $this->withoutVite();
 
-        config([
-            'landing.contact.email' => 'hello@example.test',
-            'landing.contact.address' => 'Test address',
-            'landing.contact.hours' => 'Mon-Fri',
-        ]);
+        $this->landing('contact.email', 'hello@example.test');
+        foreach (config('locales.landing') as $code) {
+            $this->landing('contact.address', 'Test address', $code);
+            $this->landing('contact.hours', 'Mon-Fri', $code);
+        }
         WhatsappAgent::factory()->create(['name' => 'Sales', 'number' => '6281200000000']);
 
         $this->createServices();
@@ -238,7 +240,9 @@ class PagesTest extends TestCase
             ->assertSee('href="mailto:hello@example.test"', false)
             ->assertSee('href="https://wa.me/6281200000000?text=', false);
 
-        config(['landing.contact' => ['email' => null, 'address' => null, 'hours' => null]]);
+        $this->landing('contact.email', null);
+        $this->landing('contact.address', null, 'en');
+        $this->landing('contact.hours', null, 'en');
         WhatsappAgent::query()->get()->each->delete();
 
         $this->get('/en/contact')
@@ -255,7 +259,7 @@ class PagesTest extends TestCase
         $this->assertSame(6, substr_count($html, 'data-sub="'));
         $this->assertStringContainsString('data-map-land', $html);
         $this->assertStringContainsString('aria-label="'.__('pages.about.subsidiaries.map', [], 'en').'"', $html);
-        $this->assertMatchesRegularExpression('/data-pin="jakarta"[^>]*style="left: 26\.27%; top: 70\.6%"/s', $html);
+        $this->assertMatchesRegularExpression('/data-pin="jakarta-\d+"[^>]*style="left: 26\.27%; top: 70\.6%"/s', $html);
         $this->assertStringContainsString('google.com/maps/search/?api=1&query=3.5952,98.6722', $html);
     }
 

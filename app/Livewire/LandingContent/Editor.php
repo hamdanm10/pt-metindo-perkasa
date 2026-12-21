@@ -64,7 +64,7 @@ class Editor extends Component
         $this->form->normalize();
         $this->form->validate();
 
-        $saveLandingTexts->execute($this->page, $this->form->payload(), $this->form->uploadsPayload(), $this->form->removalsPayload());
+        $saveLandingTexts->execute($this->page, $this->form->payload(), $this->form->uploadsPayload());
 
         session()->flash('status', __('landing_content.messages.saved'));
 
@@ -76,6 +76,7 @@ class Editor extends Component
         return view('livewire.landing-content.editor', [
             'fields' => $this->form->textFields(),
             'images' => $this->form->imageFields(),
+            'lists' => config()->array("landing_content.pages.{$this->page}.lists", []),
             'languages' => config()->array('locales.landing'),
         ])->layout('components.dashboard.layout', ['title' => __("landing_content.pages.{$this->page}.title")]);
     }

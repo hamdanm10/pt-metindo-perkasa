@@ -4,29 +4,25 @@ declare(strict_types=1);
 
 return [
     'pages' => [
-        'company' => [
-            'title' => 'Data perusahaan',
-            'description' => 'Email, alamat, jam kerja, dan video pengantar yang tampil di seluruh website. Isian yang dikosongkan menampilkan teks yang sudah ada di website.',
-        ],
         'home' => [
             'title' => 'Halaman beranda',
-            'description' => 'Judul dan teks halaman beranda serta ajakan di bagian bawah sebagian besar halaman. Isian yang dikosongkan menampilkan teks yang sudah ada di website, yang terlihat abu-abu di dalam isian.',
+            'description' => 'Semua isi halaman beranda: judul dan teks, video pengantar, foto tim, dan sampul video. Semua isian wajib diisi. Website menampilkan persis apa yang tersimpan di sini, jadi isian kosong akan kosong di website.',
         ],
-        'pages' => [
-            'title' => 'Halaman dalam',
-            'description' => 'Judul dan teks halaman About, Processes, Services, Articles, dan Contact. Isian yang dikosongkan menampilkan teks yang sudah ada di website, yang terlihat abu-abu di dalam isian.',
+        'about' => [
+            'title' => 'Halaman About',
+            'description' => 'Teks dan dua foto halaman About, serta judul dan pengantar peta kantor. Semua isian wajib diisi. Website menampilkan persis apa yang tersimpan di sini.',
+        ],
+        'contact' => [
+            'title' => 'Halaman Contact',
+            'description' => 'Email, alamat, dan jam kerja yang tampil di seluruh website, serta teks halaman Contact. Semua isian wajib diisi. Website menampilkan persis apa yang tersimpan di sini.',
+        ],
+        'listings' => [
+            'title' => 'Processes, Services, dan Articles',
+            'description' => 'Judul dan teks halaman Processes, Services, dan Articles. Semua isian wajib diisi. Website menampilkan persis apa yang tersimpan di sini.',
         ],
         'footer' => [
-            'title' => 'Footer',
-            'description' => 'Teks di bagian bawah setiap halaman. Isian yang dikosongkan menampilkan teks yang sudah ada di website, yang terlihat abu-abu di dalam isian.',
-        ],
-        'seo' => [
-            'title' => 'Mesin pencari',
-            'description' => 'Cara tiap halaman tampil di Google dan saat dibagikan. Judul adalah baris yang diklik orang, maksimal 70 karakter; deskripsi adalah teks pendek di bawahnya, maksimal 160. Kosongkan judul untuk memakai judul bawaan website. Deskripsi yang dikosongkan menampilkan pengantar halaman itu.',
-        ],
-        'photos' => [
-            'title' => 'Foto',
-            'description' => 'Foto galeri tim, sampul video pengantar, dan halaman About. Sebelum Anda mengunggah satu, website menampilkan fotonya sendiri di tempat itu.',
+            'title' => 'Footer dan mesin pencari',
+            'description' => 'Footer dan ajakan di bagian bawah sebagian besar halaman, serta cara tiap halaman tampil di Google: judul adalah baris yang diklik orang, maksimal 70 karakter, dan deskripsi adalah teks pendek di bawahnya, maksimal 160. Semua isian wajib diisi.',
         ],
     ],
     'labels' => [
@@ -96,12 +92,13 @@ return [
         'seo_services' => 'Halaman Services',
         'seo_articles' => 'Halaman Articles',
         'seo_contact' => 'Halaman Contact',
+        'contact_details' => 'Data perusahaan',
+        'footer' => 'Footer',
         'cta' => 'Ajakan (di bawah sebagian besar halaman)',
     ],
     'photo_current' => 'Foto saat ini. Pilih berkas hanya untuk menggantinya.',
-    'photo_default' => 'Website menampilkan fotonya sendiri di sini sampai Anda mengunggah satu.',
-    'photo_will_remove' => 'Foto dihapus saat Anda menyimpan, dan website menampilkan fotonya sendiri lagi.',
-    'photo_remove' => 'Pakai lagi foto bawaan website',
+    'lists_title' => 'Juga di halaman ini',
+    'lists_hint' => 'Daftar ini dikelola di halamannya sendiri. Isinya tampil di halaman ini pada website.',
     'per_language' => 'Teks per bahasa',
     'fields' => [
         'contact_email' => 'Email',
@@ -111,7 +108,6 @@ return [
     ],
     'hints' => [
         'photo' => 'JPG, PNG, atau WebP maksimal 4 MB. Foto lebar (16:9) paling bagus. Foto diperkecil agar muat 1920 px.',
-        'photo_remove' => 'Menghapus foto yang diunggah saat Anda menyimpan.',
         'per_language' => 'Tulis tiap bahasa sendiri. Bahasa yang dikosongkan menampilkan teks bahasa Inggris.',
         'contact_email' => 'Tampil di footer, halaman Contact, dan kartu ajakan. Kosongkan untuk menyembunyikannya.',
         'contact_address' => 'Tampil di footer dan halaman Contact.',

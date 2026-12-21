@@ -176,10 +176,10 @@ class ListsTest extends TestCase
         $this->assertFalse($b->refresh()->is_active);
     }
 
-    public function test_the_landing_shows_the_configured_offices_and_stores_until_the_admin_adds_one(): void
+    public function test_the_landing_shows_no_offices_or_stores_until_the_admin_adds_one(): void
     {
-        $this->get('/en/contact')->assertOk()->assertSee('Medan')->assertSee('PT Metindo Surface Medan');
-        $this->get('/en')->assertOk()->assertSee('data-ecommerce-store="shopee"', false);
+        $this->get('/en/about')->assertOk()->assertDontSee('data-pin=', false)->assertDontSee('PT Metindo Surface Medan');
+        $this->get('/en')->assertOk()->assertDontSee('data-ecommerce-store', false);
     }
 
     public function test_the_landing_shows_the_admin_offices_in_order_with_the_line_of_the_page_language(): void
@@ -236,7 +236,7 @@ class ListsTest extends TestCase
         $this->assertSame(['Blibli'], array_column(app(LandingMarketplaces::class)->all(), 'name'));
 
         $store->delete();
-        $this->assertSame(['Shopee', 'Lazada', 'Tokopedia'], array_column(app(LandingMarketplaces::class)->all(), 'name'));
+        $this->assertSame([], app(LandingMarketplaces::class)->all());
     }
 
     public function test_the_page_query_count_does_not_grow_with_the_rows(): void

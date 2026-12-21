@@ -9,9 +9,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * The offices of the group on the landing. Once the admin has added an office, only the active ones are shown, in the admin's
- * order; turn them all off to hide the list. Until then the list in `config/landing.php` is shown. Cached and cleared whenever an
- * office changes (see `LandingOffice`).
+ * The offices of the group on the landing: the active ones the admin set, in the admin's order. None, no list. Cached and cleared
+ * whenever an office changes (see `LandingOffice`).
  *
  * @phpstan-type Office array{key: string, city: string, name: string, description: string|null, lat: float, lng: float, timezone: string}
  */
@@ -25,11 +24,6 @@ class LandingOffices
     public function all(): array
     {
         $rows = $this->rows();
-
-        if ($rows === []) {
-            return $this->defaults();
-        }
-
         $locale = app()->getLocale();
         $fallback = config()->string('locales.default');
         $offices = [];
@@ -83,21 +77,5 @@ class LandingOffices
             ->all());
 
         return $rows;
-    }
-
-    /**
-     * @return list<Office>
-     */
-    private function defaults(): array
-    {
-        return array_map(fn (array $office): array => [
-            'key' => $office['key'],
-            'city' => ucfirst($office['key']),
-            'name' => $office['name'],
-            'description' => __("pages.about.subsidiaries.items.{$office['key']}"),
-            'lat' => $office['lat'],
-            'lng' => $office['lng'],
-            'timezone' => $office['timezone'],
-        ], array_values(config()->array('landing.subsidiaries')));
     }
 }

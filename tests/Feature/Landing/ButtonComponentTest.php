@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Landing;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class ButtonComponentTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     public function test_a_button_with_an_href_is_a_link_with_two_label_copies_and_an_arrow(): void
     {
@@ -54,7 +56,7 @@ class ButtonComponentTest extends TestCase
 
     public function test_every_button_on_the_home_page_is_the_shared_component(): void
     {
-        config(['landing.contact.email' => 'hello@example.test']);
+        $this->landing('contact.email', 'hello@example.test');
 
         // The round icon buttons of the floating chat and WhatsApp are not text buttons; they show only with a number or a question, so this page has none.
         $html = (string) $this->get('/en')->getContent();

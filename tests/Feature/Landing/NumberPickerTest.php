@@ -9,19 +9,21 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreatesServices;
+use Tests\Concerns\SeedsLandingContent;
 use Tests\TestCase;
 
 class NumberPickerTest extends TestCase
 {
     use CreatesServices;
     use RefreshDatabase;
+    use SeedsLandingContent;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutVite();
-        config(['landing.contact.email' => 'hello@example.test']);
+        $this->landing('contact.email', 'hello@example.test');
         $this->createServices();
     }
 

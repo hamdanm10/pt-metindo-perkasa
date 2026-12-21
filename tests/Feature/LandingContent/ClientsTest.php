@@ -13,6 +13,7 @@ use App\Models\LandingTestimonial;
 use App\Models\User;
 use App\Services\Landing\LandingClients;
 use App\Services\Landing\LandingTestimonials;
+use Database\Seeders\LandingContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,15 @@ class ClientsTest extends TestCase
     private function clientsTestimonialName(): ?string
     {
         return app(LandingTestimonials::class)->all()['clients']['name'] ?? null;
+    }
+
+    /**
+     * The texts of the landing only, so the logos and testimonials of a test are the only ones.
+     */
+    private function seedTexts(): void
+    {
+        config(['landing.contact' => ['email' => 'info@example.test', 'address' => 'Address', 'hours' => 'Hours'], 'landing.intro_video_id' => 'dQw4w9WgXcQ']);
+        app(LandingContentSeeder::class)->seedTexts(false);
     }
 
     protected function setUp(): void
@@ -164,18 +174,14 @@ class ClientsTest extends TestCase
         $this->assertSame(2, LandingClient::query()->count());
     }
 
-    public function test_the_landing_uses_the_folder_logos_until_the_admin_adds_one_of_that_kind(): void
+    public function test_the_landing_shows_no_logos_until_the_admin_adds_one_of_that_kind(): void
     {
-        $slides = app(LandingClients::class)->slides();
-        $this->assertCount(3, $slides);
-        $this->assertStringContainsString('images/landing/clients/astemo.webp', (string) $slides[0]['items'][0]['src']);
+        $this->assertCount(0, app(LandingClients::class)->slides());
 
         $this->logo('only-client');
-        $slides = app(LandingClients::class)->slides();
 
-        $this->assertSame(['clients', 'partners'], array_column($slides, 'key'));
-        $this->assertSame(['only-client'], array_column($slides[0]['items'], 'name'));
-        $this->assertStringContainsString('images/landing/partners/', (string) $slides[1]['items'][0]['src']);
+        $this->assertSame(['clients'], array_column(app(LandingClients::class)->slides(), 'key'));
+        $this->assertSame(['only-client'], array_column(array_merge(...array_column(app(LandingClients::class)->slides(), 'items')), 'name'));
     }
 
     public function test_the_landing_shows_the_active_admin_logos_in_order_nine_to_a_slide(): void
@@ -263,23 +269,30 @@ class ClientsTest extends TestCase
         $this->assertSame(2, LandingTestimonial::query()->count());
     }
 
-    public function test_the_landing_shows_the_sample_texts_until_the_admin_adds_a_testimonial_of_that_kind(): void
+    public function test_the_landing_shows_no_testimonial_until_the_admin_adds_one_of_that_kind(): void
     {
-        $this->get('/en')->assertOk()->assertSee('Sample Customer')->assertSee('Sample Partner');
+        $this->seedTexts();
+        $this->logo('c1');
+        $this->logo('p1', 'partner');
+        $this->get('/en')->assertOk()->assertDontSee('data-clients-testimonial', false)->assertDontSee('Sample Customer');
 
         $this->testimonial('Dewi', 'client');
 
-        $this->get('/en')->assertOk()->assertSee('Dewi says hello')->assertSee('Dewi')->assertDontSee('Sample Customer')->assertSee('Sample Partner');
+        $this->get('/en')->assertOk()->assertSee('Dewi says hello')->assertSee('Dewi')->assertDontSee('Sample Partner');
     }
 
     public function test_the_testimonial_follows_the_language_then_english_and_only_the_first_active_one_shows(): void
     {
+        $this->seedTexts();
+        $this->logo('c1');
+        $this->logo('p1', 'partner');
         $this->testimonial('Off', 'client', ['is_active' => false]);
         $this->testimonial('Dewi', 'client');
         $this->testimonial('Second', 'client');
 
         $this->get('/id')->assertOk()->assertSee('Dewi menyapa')->assertDontSee('Second menyapa')->assertDontSee('Off menyapa');
-        $this->get('/ja')->assertOk()->assertSee('Dewi says hello');
+        $this->get('/ja')->assertOk()->assertDontSee('Dewi says hello');
+        app()->setLocale('en');
         $this->assertSame('Dewi', $this->clientsTestimonialName());
     }
 

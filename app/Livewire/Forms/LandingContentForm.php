@@ -26,8 +26,8 @@ class LandingContentForm extends Form
     /** @var array<string, TemporaryUploadedFile|null> a new photo for each image field, keyed by `fieldId()` */
     public array $uploads = [];
 
-    /** @var array<string, bool> the image fields whose photo is taken away, keyed by `fieldId()` */
-    public array $removals = [];
+    /** @var array<string, bool> the image fields that already have a photo, keyed by `fieldId()` */
+    public array $hasPhoto = [];
 
     public const ALL = 'all';
 
@@ -89,16 +89,6 @@ class LandingContentForm extends Form
     }
 
     /**
-     * The image fields whose photo is taken away, by real key.
-     *
-     * @return list<string>
-     */
-    public function removalsPayload(): array
-    {
-        return array_values(array_filter(array_keys($this->imageFields()), fn (string $key): bool => (bool) ($this->removals[self::fieldId($key)] ?? false)));
-    }
-
-    /**
      * The label of a field: its own `label` key, else the label of its kind (the last part of the key: title, text, intro...),
      * followed by the name of the item for one of several repeated items.
      */
@@ -126,12 +116,12 @@ class LandingContentForm extends Form
         $this->page = $page;
         $this->values = [];
         $this->uploads = [];
-        $this->removals = [];
+        $this->hasPhoto = [];
         $stored = $texts->stored();
 
         foreach ($this->imageFields() as $key => $field) {
             $this->uploads[self::fieldId($key)] = null;
-            $this->removals[self::fieldId($key)] = false;
+            $this->hasPhoto[self::fieldId($key)] = ($stored[$key][LandingText::ALL_LOCALES] ?? '') !== '';
         }
 
         foreach ($this->textFields() as $key => $field) {
@@ -172,13 +162,13 @@ class LandingContentForm extends Form
         $rules = [];
 
         foreach ($this->imageFields() as $key => $field) {
-            $rules['uploads.'.self::fieldId($key)] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB];
-            $rules['removals.'.self::fieldId($key)] = ['boolean'];
+            // A photo is required: either the one already stored or a new one.
+            $rules['uploads.'.self::fieldId($key)] = [($this->hasPhoto[self::fieldId($key)] ?? false) ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_IMAGE_KB];
         }
 
         foreach ($this->textFields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
-                $rules['values.'.self::fieldId($key).'.'.$locale] = ['nullable', 'string', 'max:'.$field['max'], ...$this->typeRules($key, $field['type'])];
+                $rules['values.'.self::fieldId($key).'.'.$locale] = ['required', 'string', 'max:'.$field['max'], ...$this->typeRules($key, $field['type'])];
             }
         }
 

@@ -8,11 +8,10 @@ use App\Models\LandingText;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The texts of the landing the admin can change (`config/landing_content.php`). A field with a default in `lang/` shows, for a
- * language, what the admin set for it, else the default of that language, else English (the admin's, then the default). Any other
- * translatable field shows what the admin set for the language, else for English, else its config default. Empty means
- * nothing is set, and the section that needs it stays hidden. All values are cached together and the cache
- * is cleared whenever one changes (see `LandingText`).
+ * The texts and photos of the landing the admin manages (`config/landing_content.php`). The landing shows exactly what is stored:
+ * for a language, the value stored for it, and for a field of every language, its single value. There is no fallback to another
+ * language or to a file, so a field with nothing stored is empty and the section that needs it stays hidden. All values are cached
+ * together and the cache is cleared whenever one changes (see `LandingText`).
  */
 class LandingTexts
 {
@@ -20,30 +19,17 @@ class LandingTexts
 
     public function get(string $key, ?string $locale = null): ?string
     {
-        $field = $this->fieldOf($key);
         $values = $this->all()[$key] ?? [];
-        $locale ??= app()->getLocale();
 
-        $english = config()->string('locales.default');
-
-        if (! ($field['translatable'] ?? false)) {
-            $value = $values[LandingText::ALL_LOCALES] ?? '';
-        } elseif ($field['lang'] ?? false) {
-            $value = ($values[$locale] ?? '') ?: $this->langText($key, $locale) ?: ($values[$english] ?? '') ?: $this->langText($key, $english);
-        } else {
-            $value = ($values[$locale] ?? '') ?: ($values[$english] ?? '');
-        }
-
-        if ($value === '' && isset($field['default'])) {
-            $default = config($field['default']);
-            $value = is_string($default) ? $default : '';
-        }
+        $value = ($this->fieldOf($key)['translatable'] ?? false)
+            ? ($values[$locale ?? app()->getLocale()] ?? '')
+            : ($values[LandingText::ALL_LOCALES] ?? '');
 
         return $value === '' ? null : $value;
     }
 
     /**
-     * The text for the page, or an empty string when nothing is set.
+     * The text for the page, or an empty string when nothing is stored.
      */
     public function text(string $key): string
     {
@@ -51,45 +37,8 @@ class LandingTexts
     }
 
     /**
-     * The address of the photo the admin uploaded for an image field (`photo.<name>`), or null when there is none.
-     */
-    public function imageUrl(string $key): ?string
-    {
-        $path = $this->all()[$key][LandingText::ALL_LOCALES] ?? '';
-
-        return $path === '' ? null : app(LandingPhotoStore::class)->url($path);
-    }
-
-    /**
-     * What the landing shows for a language when the admin has set nothing: the text in `lang/` (the config value for company data).
-     */
-    public function defaultFor(string $key, string $locale): string
-    {
-        $field = $this->fieldOf($key);
-
-        if ($field === null) {
-            return '';
-        }
-
-        if ($field['lang'] ?? false) {
-            return $this->langText($key, $locale) ?: $this->langText($key, config()->string('locales.default'));
-        }
-
-        $default = isset($field['default']) ? config($field['default']) : null;
-
-        return is_string($default) ? $default : '';
-    }
-
-    private function langText(string $key, string $locale): string
-    {
-        $text = trans($key, [], $locale);
-
-        return $text !== $key && is_string($text) ? $text : '';
-    }
-
-    /**
      * The company details the footer, the Contact page, and the call to action show, for the language of the page.
-     * Only the ones that are set.
+     * Only the ones that are stored.
      *
      * @return array{email?: string, address?: string, hours?: string}
      */
@@ -109,7 +58,25 @@ class LandingTexts
     }
 
     /**
-     * What the admin has set, as stored: key => locale => value. Defaults are not in it.
+     * The address of the photo the admin uploaded for an image field (`photo.<name>`), or null when there is none.
+     */
+    public function imageUrl(string $key): ?string
+    {
+        $path = $this->all()[$key][LandingText::ALL_LOCALES] ?? '';
+
+        return $path === '' ? null : app(LandingPhotoStore::class)->url($path);
+    }
+
+    /**
+     * Whether the field is one of the photos the admin manages, so the landing must not look for a file of its own.
+     */
+    public function isPhotoSlot(string $key): bool
+    {
+        return ($this->fieldOf($key)['type'] ?? null) === 'image';
+    }
+
+    /**
+     * What is stored, as saved: key => locale => value.
      *
      * @return array<string, array<string, string>>
      */
@@ -145,7 +112,7 @@ class LandingTexts
     /**
      * The definition of a field, looked up by its whole key (the keys have dots, so `config()` cannot reach them).
      *
-     * @return array{translatable?: bool, default?: string, lang?: bool}|null
+     * @return array{type?: string, translatable?: bool}|null
      */
     private function fieldOf(string $key): ?array
     {
