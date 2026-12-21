@@ -26,7 +26,7 @@ Halaman lain: About Us, Processes (di prototipe Products), Services, Articles (d
 | L6 | SEO dan performa: `hreflang`, sitemap, meta per bahasa, ukur Lighthouse (termasuk dampak layar intro) | belum ditulis | `feat/landing-seo` | Rencana |
 | L7 | Chat berbasis aturan yang dinamis: pertanyaan, jawaban, dan pertanyaan lanjutan bersarang ditulis admin per bahasa | [`chat/overview.md`](chat/overview.md) | `feat/dynamic-chat` | Selesai di kode, menunggu tinjauan |
 | L8 | Nomor WhatsApp yang dinamis: dikelola admin (nama, nomor, urutan, aktif atau nonaktif), menggantikan `.env` | [`whatsapp/overview.md`](whatsapp/overview.md) | `feat/dynamic-whatsapp` | Selesai di kode, menunggu tinjauan |
-| L9 | Konten landing yang dinamis: semua teks, gambar, dan daftar landing bisa diubah admin per bahasa (data perusahaan, klien dan mitra, beranda, halaman dalam, footer, SEO) | [`content/overview.md`](content/overview.md) | `feat/landing-content-*` (satu branch per tahap C1a sampai C5) | Rancangan; C1a, C1b, dan C2 dikerjakan |
+| L9 | Konten landing yang dinamis: semua teks, gambar, dan daftar landing bisa diubah admin per bahasa (data perusahaan, klien dan mitra, beranda, halaman dalam, footer, SEO) | [`content/overview.md`](content/overview.md) | `feat/landing-content-*` (satu branch per tahap C1a sampai C5) | Rancangan; C1a, C1b, C2, dan C3a dikerjakan |
 
 Dokumen fitur ditulis **sebelum** kodenya tiap fase, lalu baris tabel ini diubah menjadi tautan.
 

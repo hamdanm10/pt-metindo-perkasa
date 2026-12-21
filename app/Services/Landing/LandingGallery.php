@@ -7,7 +7,7 @@ namespace App\Services\Landing;
 /**
  * The slides of the full-screen gallery. Each slide is one team photo at
  * public/images/landing/photos/gallery-<key>.{webp,jpg,jpeg,png,svg} with a label and a caption
- * that describe the photo (lang/<locale>/home.php, `gallery.slides`). A slide whose photo is
+ * that describe the photo (the admin's texts, else lang/<locale>/home.php, `gallery.slides`). A slide whose photo is
  * missing is skipped.
  *
  * @phpstan-type Slide array{key: string, label: string, caption: string}
@@ -19,11 +19,14 @@ class LandingGallery
      */
     public const KEYS = ['celebration', 'teamwork', 'togetherness'];
 
+    public function __construct(private readonly LandingTexts $texts) {}
+
     /**
      * @return list<Slide>
      */
     public function slides(): array
     {
+        $texts = $this->texts;
         $slides = [];
 
         foreach (self::KEYS as $key) {
@@ -33,8 +36,8 @@ class LandingGallery
 
             $slides[] = [
                 'key' => $key,
-                'label' => __("home.gallery.slides.{$key}.label"),
-                'caption' => __("home.gallery.slides.{$key}.caption"),
+                'label' => $texts->text("home.gallery.slides.{$key}.label"),
+                'caption' => $texts->text("home.gallery.slides.{$key}.caption"),
             ];
         }
 

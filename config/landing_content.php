@@ -14,8 +14,12 @@ declare(strict_types=1);
 |   translatable true for one value per landing language, false for one value in all of them
 |   max          the longest text, in characters
 |   default      the config key read when the admin has set nothing (the text the site had before this list existed)
+|   lang         true when the default is the text of the same key in lang/<locale>
+|   label        the translation key of the field label (default: landing_content.fields.<key with dots as underscores>)
+|   section      the heading the form groups the field under (landing_content.sections.<section>)
 |
-| A language the admin leaves empty shows the English value, and then the default. See docs/landing/content/overview.md.
+| For a field with a default in lang/, a language the admin leaves empty shows the default of that language. For the others it
+| shows the English value, and then the default. See docs/landing/content/overview.md.
 |
 */
 
@@ -32,6 +36,40 @@ return [
             ],
         ],
 
+        'home' => [
+            'fields' => [
+                'home.hero.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'hero'],
+                'home.hero.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 300, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'hero'],
+                'home.hero.bubble.0' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'lang' => true, 'label' => 'landing_content.labels.bubble1', 'section' => 'hero'],
+                'home.hero.bubble.1' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'lang' => true, 'label' => 'landing_content.labels.bubble2', 'section' => 'hero'],
+                'home.hero.bubble.2' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'lang' => true, 'label' => 'landing_content.labels.bubble3', 'section' => 'hero'],
+                'home.ecommerce.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'ecommerce'],
+                'home.ecommerce.hint' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'ecommerce'],
+                'home.video.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'video'],
+                'home.video.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 250, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'video'],
+                'home.catalog.title' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'catalog'],
+                'home.catalog.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 400, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'catalog'],
+                'home.services.title' => ['type' => 'text', 'translatable' => true, 'max' => 40, 'lang' => true, 'label' => 'landing_content.labels.small_heading', 'section' => 'services'],
+                'home.services.intro' => ['type' => 'text', 'translatable' => true, 'max' => 100, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'services'],
+                'home.clients.eyebrow' => ['type' => 'text', 'translatable' => true, 'max' => 40, 'lang' => true, 'label' => 'landing_content.labels.small_heading', 'section' => 'clients'],
+                'home.gallery.label' => ['type' => 'text', 'translatable' => true, 'max' => 40, 'lang' => true, 'label' => 'landing_content.labels.small_heading', 'section' => 'gallery'],
+                'home.gallery.slides.celebration.label' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.photo_label_celebration', 'section' => 'gallery'],
+                'home.gallery.slides.celebration.caption' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.photo_caption_celebration', 'section' => 'gallery'],
+                'home.gallery.slides.teamwork.label' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.photo_label_teamwork', 'section' => 'gallery'],
+                'home.gallery.slides.teamwork.caption' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.photo_caption_teamwork', 'section' => 'gallery'],
+                'home.gallery.slides.togetherness.label' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.photo_label_togetherness', 'section' => 'gallery'],
+                'home.gallery.slides.togetherness.caption' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.photo_caption_togetherness', 'section' => 'gallery'],
+                'home.articles.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'articles'],
+                'home.articles.intro' => ['type' => 'text', 'translatable' => true, 'max' => 200, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'articles'],
+                'home.about.label' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.small_heading', 'section' => 'about'],
+                'home.about.lines.0' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.line1', 'section' => 'about'],
+                'home.about.lines.1' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.line2', 'section' => 'about'],
+                'home.about.lines.2' => ['type' => 'text', 'translatable' => true, 'max' => 30, 'lang' => true, 'label' => 'landing_content.labels.line3', 'section' => 'about'],
+                'home.about.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 400, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'about'],
+                'landing.cta.title' => ['type' => 'text', 'translatable' => true, 'max' => 80, 'lang' => true, 'label' => 'landing_content.labels.heading', 'section' => 'cta'],
+                'landing.cta.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'lang' => true, 'label' => 'landing_content.labels.paragraph', 'section' => 'cta'],
+            ],
+        ],
     ],
 
 ];

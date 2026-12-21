@@ -3,8 +3,9 @@
     $perLanguage = array_filter($fields, fn ($field) => $field['translatable']);
     $written = array_values(array_filter($languages, fn ($code) => collect($perLanguage)->contains(fn ($field, $key) => trim($form->values[\App\Livewire\Forms\LandingContentForm::fieldId($key)][$code] ?? '') !== '')));
     $erroredLocales = collect($errors->keys())->map(fn ($key) => preg_match('/^form\.values\.[a-z_-]+\.([a-z]{2})$/', $key, $m) ? $m[1] : null)->filter()->unique()->all();
-    $labelOf = fn (string $key) => __('landing_content.fields.'.str_replace('.', '_', $key));
-    $hintOf = fn (string $key) => __('landing_content.hints.'.str_replace('.', '_', $key));
+    $texts = app(\App\Services\Landing\LandingTexts::class);
+    $labelOf = fn (string $key) => $form->labelOf($key);
+    $hintOf = fn (string $key) => \Illuminate\Support\Facades\Lang::has('landing_content.hints.'.str_replace('.', '_', $key)) ? __('landing_content.hints.'.str_replace('.', '_', $key)) : null;
 @endphp
 
 <div class="form-friendly space-y-6">
@@ -33,13 +34,18 @@
                     <x-dashboard.form.languages :label="__('landing_content.per_language')" :active="$activeLocale" :written="$written" :errored="$erroredLocales" :required="false" />
                     @foreach ($languages as $code)
                         <div wire:key="language-{{ $code }}" @class(['hidden' => $activeLocale !== $code, 'space-y-6'])>
+                            @php($section = null)
                             @foreach ($perLanguage as $key => $field)
                                 @php($id = \App\Livewire\Forms\LandingContentForm::fieldId($key))
+                                @if (isset($field['section']) && $field['section'] !== $section)
+                                    @php($section = $field['section'])
+                                    <h3 class="border-t border-ink/15 pt-6 text-lg font-bold first:border-0 first:pt-0">{{ __('landing_content.sections.'.$section) }}</h3>
+                                @endif
                                 @if ($field['type'] === 'textarea')
-                                    <x-dashboard.form.textarea :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" rows="3" maxlength="{{ $field['max'] }}"
+                                    <x-dashboard.form.textarea :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" rows="3" maxlength="{{ $field['max'] }}" placeholder="{{ $texts->defaultFor($key, $code) }}"
                                         dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" />
                                 @else
-                                    <x-dashboard.field :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" maxlength="{{ $field['max'] }}"
+                                    <x-dashboard.field :name="'form.values.'.$id.'.'.$code" :label="$labelOf($key).' ('.config('locales.locales.'.$code.'.name').')'" :hint="$hintOf($key)" maxlength="{{ $field['max'] }}" placeholder="{{ $texts->defaultFor($key, $code) }}"
                                         dir="{{ config('locales.locales.'.$code.'.dir') }}" lang="{{ config('locales.locales.'.$code.'.html_lang') }}" wire:model="form.values.{{ $id }}.{{ $code }}" autocomplete="off" badge="optional" />
                                 @endif
                             @endforeach

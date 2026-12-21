@@ -28,14 +28,19 @@ class LandingContentForm extends Form
     }
 
     /**
-     * @return array<string, array{type: string, translatable: bool, max: int, default?: string}>
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
      */
     public function fields(): array
     {
-        /** @var array<string, array{type: string, translatable: bool, max: int, default?: string}> $fields */
+        /** @var array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}> $fields */
         $fields = config()->array("landing_content.pages.{$this->page}.fields");
 
         return $fields;
+    }
+
+    public function labelOf(string $key): string
+    {
+        return __($this->fields()[$key]['label'] ?? 'landing_content.fields.'.str_replace('.', '_', $key));
     }
 
     public function setPage(string $page, LandingTexts $texts): void
@@ -99,7 +104,7 @@ class LandingContentForm extends Form
 
         foreach ($this->fields() as $key => $field) {
             foreach ($this->localesOf($field) as $locale) {
-                $label = __('landing_content.fields.'.str_replace('.', '_', $key));
+                $label = $this->labelOf($key);
 
                 $attributes['values.'.self::fieldId($key).'.'.$locale] = $locale === self::ALL ? $label : $label.' ('.config()->string("locales.locales.{$locale}.name").')';
             }

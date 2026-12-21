@@ -1,4 +1,5 @@
 @php
+    $texts = app(\App\Services\Landing\LandingTexts::class);
     $slides = app(\App\Services\Landing\LandingGallery::class)->slides();
     $tones = ['bg-ink', 'bg-accent-indigo', 'bg-accent-blue', 'bg-brand-600'];
     $first = $slides[0] ?? null;
@@ -7,7 +8,7 @@
 
 @if ($slides)
     {{-- Full-screen photos that slide into each other by themselves every 3 seconds, with a label, a caption, and a counter below. --}}
-    <section data-gallery aria-label="{{ __('home.gallery.label') }}" class="relative w-full overflow-hidden bg-lavender text-ink">
+    <section data-gallery aria-label="{{ $texts->text('home.gallery.label') }}" class="relative w-full overflow-hidden bg-lavender text-ink">
         <div class="relative h-[100svh] overflow-hidden bg-ink">
             @foreach ($slides as $slide)
                 <figure data-gallery-slide data-label="{{ $slide['label'] }}" data-caption="{{ $slide['caption'] }}"

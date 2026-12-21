@@ -53,6 +53,7 @@ return [
         'chat' => 'Chat assistant',
         'whatsapp' => 'WhatsApp numbers',
         'landing_company' => 'Company data',
+        'landing_home' => 'Home page',
         'landing_offices' => 'Offices',
         'landing_marketplaces' => 'Online stores',
         'landing_clients' => 'Client logos',

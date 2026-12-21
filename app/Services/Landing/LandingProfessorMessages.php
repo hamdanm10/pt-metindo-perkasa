@@ -5,22 +5,28 @@ declare(strict_types=1);
 namespace App\Services\Landing;
 
 /**
- * The lines the hero professor says in his speech bubble, one after another. For now they are fixed texts in
- * `lang/<locale>/home.php` (`home.hero.bubble`); later the admin will manage them, and only this class changes.
+ * The lines the hero professor says in his speech bubble, one after another: the three lines the admin can write
+ * (`home.hero.bubble.0` to `2`), else the ones in `lang/<locale>/home.php`. An empty line is skipped.
  */
 class LandingProfessorMessages
 {
+    public function __construct(private readonly LandingTexts $texts) {}
+
     /**
      * @return list<string>
      */
     public function all(string $locale): array
     {
-        $messages = trans('home.hero.bubble', [], $locale);
+        $messages = [];
 
-        if (! is_array($messages)) {
-            return [];
+        foreach (range(0, 2) as $index) {
+            $message = $this->texts->get("home.hero.bubble.{$index}", $locale);
+
+            if ($message !== null) {
+                $messages[] = $message;
+            }
         }
 
-        return array_values(array_filter($messages, fn (mixed $message): bool => is_string($message) && $message !== ''));
+        return $messages;
     }
 }

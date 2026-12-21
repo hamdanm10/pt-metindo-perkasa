@@ -1,4 +1,5 @@
 @php
+    $texts = app(\App\Services\Landing\LandingTexts::class);
     $slides = app(\App\Services\Landing\LandingClients::class)->slides();
     // One testimonial for each group (the clients and the partners). Every slide of a group repeats it.
     $quotes = app(\App\Services\Landing\LandingTestimonials::class)->all();
@@ -8,7 +9,7 @@
 @if ($slides)
     <section data-clients data-clients-previous="{{ __('home.clients.previous') }}" class="bg-lavender text-ink">
         <div class="container-site section-y">
-            <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ __('home.clients.eyebrow') }}</h2>
+            <h2 data-anim="heading" class="text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase">{{ $texts->text('home.clients.eyebrow') }}</h2>
 
             <div class="mt-[2.8vw] text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight">
                 {{-- "Our", the word of the current slide (clients or partners, it slides and its width follows), and the trailing word. --}}

@@ -1,3 +1,4 @@
+@php($texts = app(\App\Services\Landing\LandingTexts::class))
 {{-- Hidden by CSS until a script in <head> marks this session as new. The home page is already in the HTML behind it. --}}
 <div id="intro" role="dialog" aria-modal="true" aria-label="PT Metindo Perkasa" tabindex="-1"
      class="intro-stage fixed inset-0 z-[80] flex-col overflow-x-hidden overflow-y-auto bg-ink text-white outline-none" style="--focus-ring: #ffffff">
@@ -18,7 +19,7 @@
     </div>
 
     <div class="container-site flex flex-col items-center pt-[clamp(0.5rem,4.5svh,3.5rem)] text-center max-sm:portrait:pt-[10svh]">
-        <p data-intro-item class="text-balance text-[clamp(1.625rem,min(3.6vw,6.4svh),3.5rem)] font-semibold leading-tight tracking-tight">{{ __('home.hero.title') }}</p>
+        <p data-intro-item class="text-balance text-[clamp(1.625rem,min(3.6vw,6.4svh),3.5rem)] font-semibold leading-tight tracking-tight">{{ $texts->text('home.hero.title') }}</p>
         <button type="button" data-intro-close data-intro-item
                 class="mt-[clamp(0.75rem,3svh,2rem)] inline-flex min-h-12 items-center rounded-full bg-lavender px-9 text-[0.9375rem] font-bold text-ink transition-colors duration-300 hover:bg-white">
             {{ __('home.intro.begin') }}

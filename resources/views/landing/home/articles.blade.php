@@ -1,9 +1,10 @@
+@php($texts = app(\App\Services\Landing\LandingTexts::class))
 @if ($articles)
     <section class="bg-white">
         <div class="container-site section-y">
             <div class="mx-auto flex max-w-[130rem] flex-col items-center text-center">
-                <h2 data-anim="grow" class="text-balance text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight text-ink">{{ __('home.articles.title') }}</h2>
-                <p data-anim="heading" class="mt-5 max-w-[54rem] text-[clamp(1rem,1.22vw,1.5rem)] text-muted">{{ __('home.articles.intro') }}</p>
+                <h2 data-anim="grow" class="text-balance text-[clamp(2.55rem,7.65vw,9.35rem)] font-black uppercase leading-[0.9] tracking-tight text-ink">{{ $texts->text('home.articles.title') }}</h2>
+                <p data-anim="heading" class="mt-5 max-w-[54rem] text-[clamp(1rem,1.22vw,1.5rem)] text-muted">{{ $texts->text('home.articles.intro') }}</p>
             </div>
 
             <div class="mt-[2.8vw] grid grid-cols-1 gap-x-[3.6vw] gap-y-10 md:grid-cols-2 lg:grid-cols-4">

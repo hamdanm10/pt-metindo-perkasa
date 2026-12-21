@@ -8,9 +8,10 @@ use App\Models\LandingText;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The texts of the landing the admin can change (`config/landing_content.php`). For a language the value is the one the
- * admin set for it, else the one set for English, else the default of the field (the config value the site had before).
- * Empty means nothing is set, and the section that needs it stays hidden. All values are cached together and the cache
+ * The texts of the landing the admin can change (`config/landing_content.php`). A field with a default in `lang/` shows, for a
+ * language, what the admin set for it, else the default of that language, else English (the admin's, then the default). Any other
+ * translatable field shows what the admin set for the language, else for English, else its config default. Empty means
+ * nothing is set, and the section that needs it stays hidden. All values are cached together and the cache
  * is cleared whenever one changes (see `LandingText`).
  */
 class LandingTexts
@@ -23,9 +24,15 @@ class LandingTexts
         $values = $this->all()[$key] ?? [];
         $locale ??= app()->getLocale();
 
-        $value = ($field['translatable'] ?? false)
-            ? ($values[$locale] ?? '') ?: ($values[config()->string('locales.default')] ?? '')
-            : ($values[LandingText::ALL_LOCALES] ?? '');
+        $english = config()->string('locales.default');
+
+        if (! ($field['translatable'] ?? false)) {
+            $value = $values[LandingText::ALL_LOCALES] ?? '';
+        } elseif ($field['lang'] ?? false) {
+            $value = ($values[$locale] ?? '') ?: $this->langText($key, $locale) ?: ($values[$english] ?? '') ?: $this->langText($key, $english);
+        } else {
+            $value = ($values[$locale] ?? '') ?: ($values[$english] ?? '');
+        }
 
         if ($value === '' && isset($field['default'])) {
             $default = config($field['default']);
@@ -33,6 +40,41 @@ class LandingTexts
         }
 
         return $value === '' ? null : $value;
+    }
+
+    /**
+     * The text for the page, or an empty string when nothing is set.
+     */
+    public function text(string $key): string
+    {
+        return $this->get($key) ?? '';
+    }
+
+    /**
+     * What the landing shows for a language when the admin has set nothing: the text in `lang/` (the config value for company data).
+     */
+    public function defaultFor(string $key, string $locale): string
+    {
+        $field = $this->fieldOf($key);
+
+        if ($field === null) {
+            return '';
+        }
+
+        if ($field['lang'] ?? false) {
+            return $this->langText($key, $locale) ?: $this->langText($key, config()->string('locales.default'));
+        }
+
+        $default = isset($field['default']) ? config($field['default']) : null;
+
+        return is_string($default) ? $default : '';
+    }
+
+    private function langText(string $key, string $locale): string
+    {
+        $text = trans($key, [], $locale);
+
+        return $text !== $key && is_string($text) ? $text : '';
     }
 
     /**
@@ -93,7 +135,7 @@ class LandingTexts
     /**
      * The definition of a field, looked up by its whole key (the keys have dots, so `config()` cannot reach them).
      *
-     * @return array{translatable?: bool, default?: string}|null
+     * @return array{translatable?: bool, default?: string, lang?: bool}|null
      */
     private function fieldOf(string $key): ?array
     {
