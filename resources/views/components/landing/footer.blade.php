@@ -2,7 +2,7 @@
     $content = app(\App\Services\Landing\LandingContent::class);
     $menu = $content->menu();
     $offices = $content->locations();
-    $contact = config('landing.contact');
+    $contact = app(\App\Services\Landing\LandingTexts::class)->contact();
     $email = $contact['email'] ?? null;
     $phones = app(\App\Services\Landing\LandingContact::class)->agents();
     $address = $contact['address'] ?? null;

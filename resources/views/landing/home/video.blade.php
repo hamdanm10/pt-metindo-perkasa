@@ -1,4 +1,4 @@
-@php($videoId = config('landing.intro_video_id'))
+@php($videoId = app(\App\Services\Landing\LandingTexts::class)->get('intro.video_id'))
 
 @if ($videoId)
     <section class="bg-white">

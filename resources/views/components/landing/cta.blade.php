@@ -1,5 +1,5 @@
 @php
-    $email = config('landing.contact.email');
+    $email = app(\App\Services\Landing\LandingTexts::class)->get('contact.email');
 @endphp
 
 @if ($email)
