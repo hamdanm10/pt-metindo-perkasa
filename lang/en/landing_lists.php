@@ -74,4 +74,70 @@ return [
             'deleted' => 'Store deleted.',
         ],
     ],
+    'clients' => [
+        'form_description' => 'The name and the logo shown in the logo grid of the home page.',
+        'logo_current' => 'Current logo. Choose a file only to replace it.',
+        'fields' => [
+            'name' => 'Name',
+            'logo' => 'Logo',
+        ],
+        'hints' => [
+            'name' => 'The company name, also read aloud for the logo.',
+            'logo' => 'JPG, PNG or WebP up to 2 MB. A PNG or WebP with a transparent background looks best. It is scaled down to fit 480 px.',
+        ],
+        'kinds' => [
+            'client' => [
+                'title' => 'Client logos',
+                'description' => 'The clients logo grid of the home page, nine logos to a slide. Only active logos are shown, in this order. Until you add one, the website shows its original logos. To hide the clients, turn every logo off.',
+                'create' => 'Add client',
+                'create_title' => 'Add client',
+                'edit_title' => 'Edit client',
+                'confirm_delete' => 'Delete this client and its logo? It disappears from the website. To hide it for a while, turn it off instead.',
+                'empty' => 'No clients yet. The website shows its original logos until you add one.',
+            ],
+            'partner' => [
+                'title' => 'Partner logos',
+                'description' => 'The partners logo grid of the home page, nine logos to a slide. Only active logos are shown, in this order. Until you add one, the website shows its original logos. To hide the partners, turn every logo off.',
+                'create' => 'Add partner',
+                'create_title' => 'Add partner',
+                'edit_title' => 'Edit partner',
+                'confirm_delete' => 'Delete this partner and its logo? It disappears from the website. To hide it for a while, turn it off instead.',
+                'empty' => 'No partners yet. The website shows its original logos until you add one.',
+            ],
+        ],
+        'messages' => [
+            'created' => 'Logo added.',
+            'updated' => 'Changes saved.',
+            'deleted' => 'Logo deleted.',
+        ],
+    ],
+    'testimonials' => [
+        'title' => 'Testimonials',
+        'description' => 'The quote beside the clients slides and the one beside the partners slides on the home page. For each group the first active testimonial is shown, in this order. Until you add one, the website shows a sample text. To hide the quotes, turn every testimonial off.',
+        'create' => 'Add testimonial',
+        'create_title' => 'Add testimonial',
+        'edit_title' => 'Edit testimonial',
+        'form_description' => 'A quote from a client or a partner, written in each language.',
+        'confirm_delete' => 'Delete this testimonial? It disappears from the website. To hide it for a while, turn it off instead.',
+        'empty' => 'No testimonials yet. The website shows a sample text until you add one.',
+        'fields' => [
+            'kind' => 'Shown beside',
+            'name' => 'Person',
+            'quote' => 'Quote',
+            'role' => 'Job title',
+        ],
+        'hints' => [
+            'name' => 'The name of the person who said it. Ask for their permission first.',
+            'texts' => 'Write each language yourself. The English quote is required. A language left empty shows the English text.',
+        ],
+        'kinds' => [
+            'client' => 'Clients',
+            'partner' => 'Partners',
+        ],
+        'messages' => [
+            'created' => 'Testimonial added.',
+            'updated' => 'Changes saved.',
+            'deleted' => 'Testimonial deleted.',
+        ],
+    ],
 ];

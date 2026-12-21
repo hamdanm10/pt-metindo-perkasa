@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\LandingContent;
 
 use App\Actions\LandingContent\MoveListItem;
+use App\Models\LandingClient;
 use App\Models\LandingMarketplace;
 use App\Models\LandingOffice;
+use App\Models\LandingTestimonial;
 use App\Models\LandingText;
 use Livewire\Component;
 
@@ -16,7 +18,7 @@ use Livewire\Component;
 abstract class ListIndex extends Component
 {
     /**
-     * @return class-string<LandingOffice|LandingMarketplace>
+     * @return class-string<LandingOffice|LandingMarketplace|LandingClient|LandingTestimonial>
      */
     abstract protected function model(): string;
 

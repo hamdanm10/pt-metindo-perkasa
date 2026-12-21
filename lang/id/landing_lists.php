@@ -74,4 +74,70 @@ return [
             'deleted' => 'Toko dihapus.',
         ],
     ],
+    'clients' => [
+        'form_description' => 'Nama dan logo yang tampil di kisi logo beranda.',
+        'logo_current' => 'Logo saat ini. Pilih berkas hanya untuk menggantinya.',
+        'fields' => [
+            'name' => 'Nama',
+            'logo' => 'Logo',
+        ],
+        'hints' => [
+            'name' => 'Nama perusahaan, juga dibacakan sebagai keterangan logo.',
+            'logo' => 'JPG, PNG, atau WebP maksimal 2 MB. PNG atau WebP berlatar transparan paling bagus. Logo diperkecil agar muat 480 px.',
+        ],
+        'kinds' => [
+            'client' => [
+                'title' => 'Logo klien',
+                'description' => 'Kisi logo klien di beranda, sembilan logo per slide. Hanya logo aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan logo aslinya. Untuk menyembunyikan klien, matikan semua logo.',
+                'create' => 'Tambah klien',
+                'create_title' => 'Tambah klien',
+                'edit_title' => 'Ubah klien',
+                'confirm_delete' => 'Hapus klien ini beserta logonya? Klien hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+                'empty' => 'Belum ada klien. Website menampilkan logo aslinya sampai Anda menambah satu.',
+            ],
+            'partner' => [
+                'title' => 'Logo mitra',
+                'description' => 'Kisi logo mitra di beranda, sembilan logo per slide. Hanya logo aktif yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan logo aslinya. Untuk menyembunyikan mitra, matikan semua logo.',
+                'create' => 'Tambah mitra',
+                'create_title' => 'Tambah mitra',
+                'edit_title' => 'Ubah mitra',
+                'confirm_delete' => 'Hapus mitra ini beserta logonya? Mitra hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+                'empty' => 'Belum ada mitra. Website menampilkan logo aslinya sampai Anda menambah satu.',
+            ],
+        ],
+        'messages' => [
+            'created' => 'Logo ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Logo dihapus.',
+        ],
+    ],
+    'testimonials' => [
+        'title' => 'Testimoni',
+        'description' => 'Kutipan di samping slide klien dan di samping slide mitra pada beranda. Untuk tiap kelompok, testimoni aktif pertama yang tampil, sesuai urutan ini. Sebelum Anda menambah satu, website menampilkan teks contoh. Untuk menyembunyikan kutipan, matikan semua testimoni.',
+        'create' => 'Tambah testimoni',
+        'create_title' => 'Tambah testimoni',
+        'edit_title' => 'Ubah testimoni',
+        'form_description' => 'Kutipan dari klien atau mitra, ditulis dalam tiap bahasa.',
+        'confirm_delete' => 'Hapus testimoni ini? Testimoni hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada testimoni. Website menampilkan teks contoh sampai Anda menambah satu.',
+        'fields' => [
+            'kind' => 'Tampil di samping',
+            'name' => 'Orangnya',
+            'quote' => 'Kutipan',
+            'role' => 'Jabatan',
+        ],
+        'hints' => [
+            'name' => 'Nama orang yang mengatakannya. Minta izinnya dulu.',
+            'texts' => 'Tulis tiap bahasa sendiri. Kutipan bahasa Inggris wajib. Bahasa yang dikosongkan menampilkan teks bahasa Inggris.',
+        ],
+        'kinds' => [
+            'client' => 'Klien',
+            'partner' => 'Mitra',
+        ],
+        'messages' => [
+            'created' => 'Testimoni ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Testimoni dihapus.',
+        ],
+    ],
 ];
