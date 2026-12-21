@@ -14,7 +14,7 @@ class DashboardMenuTest extends TestCase
     {
         $menu = (new DashboardMenu)->forUser(User::factory()->admin()->make());
 
-        $this->assertSame(['app.dashboard', 'app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.company', 'app.landing-content.home', 'app.landing-content.photos', 'app.landing-offices.index', 'app.landing-marketplaces.index', 'app.landing-clients.index', 'app.landing-partners.index', 'app.landing-testimonials.index', 'app.staff.index', 'app.customers.index', 'app.distributors.index', 'app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index', 'app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($menu, 'route'));
+        $this->assertSame(['app.dashboard', 'app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.company', 'app.landing-content.home', 'app.landing-content.pages', 'app.landing-content.photos', 'app.landing-offices.index', 'app.landing-marketplaces.index', 'app.landing-clients.index', 'app.landing-partners.index', 'app.landing-testimonials.index', 'app.staff.index', 'app.customers.index', 'app.distributors.index', 'app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index', 'app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($menu, 'route'));
     }
 
     public function test_staff_gets_the_home_the_articles_and_the_questions(): void
@@ -44,11 +44,11 @@ class DashboardMenuTest extends TestCase
 
         $this->assertSame(['dashboard.groups.menu', 'dashboard.groups.content', 'dashboard.groups.users', 'dashboard.groups.support', 'dashboard.groups.sales'], array_column($groups, 'label'));
         $this->assertSame(['app.dashboard'], array_column($groups[0]['items'], 'route'));
-        $this->assertSame(['app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.company', 'app.landing-content.home', 'app.landing-content.photos', 'app.landing-offices.index', 'app.landing-marketplaces.index', 'app.landing-clients.index', 'app.landing-partners.index', 'app.landing-testimonials.index'], array_column($groups[1]['items'], 'route'));
+        $this->assertSame(['app.articles.index', 'app.services.index', 'app.process-categories.index', 'app.processes.index', 'app.products.index', 'app.chat.index', 'app.whatsapp.index', 'app.landing-content.company', 'app.landing-content.home', 'app.landing-content.pages', 'app.landing-content.photos', 'app.landing-offices.index', 'app.landing-marketplaces.index', 'app.landing-clients.index', 'app.landing-partners.index', 'app.landing-testimonials.index'], array_column($groups[1]['items'], 'route'));
         $this->assertSame(['app.staff.index', 'app.customers.index', 'app.distributors.index'], array_column($groups[2]['items'], 'route'));
         $this->assertSame(['app.customer-inquiries.index', 'app.distributor-inquiries.index', 'app.customer-histories.index', 'app.distributor-histories.index', 'app.history-types.index'], array_column($groups[3]['items'], 'route'));
         $this->assertSame(['app.customer-purchases.index', 'app.distributor-purchases.index'], array_column($groups[4]['items'], 'route'));
-        $this->assertSame(['home', 'document', 'wrench', 'cube', 'cube', 'cube', 'question', 'phone', 'document', 'document', 'document', 'document', 'document', 'document', 'document', 'document', 'briefcase', 'users', 'truck', 'chat', 'chat', 'clock', 'clock', 'clock', 'document', 'document'], array_column(array_merge(...array_column($groups, 'items')), 'icon'));
+        $this->assertSame(['home', 'document', 'wrench', 'cube', 'cube', 'cube', 'question', 'phone', 'document', 'document', 'document', 'document', 'document', 'document', 'document', 'document', 'document', 'briefcase', 'users', 'truck', 'chat', 'chat', 'clock', 'clock', 'clock', 'document', 'document'], array_column(array_merge(...array_column($groups, 'items')), 'icon'));
     }
 
     public function test_related_items_are_gathered_into_dropdown_entries_and_a_lone_item_stays_a_plain_item(): void

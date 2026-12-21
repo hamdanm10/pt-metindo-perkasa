@@ -6,6 +6,8 @@ namespace App\Livewire\Forms;
 
 use App\Models\LandingText;
 use App\Services\Landing\LandingTexts;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 
@@ -38,11 +40,11 @@ class LandingContentForm extends Form
     }
 
     /**
-     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string, item?: bool}>
      */
     public function fields(): array
     {
-        /** @var array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}> $fields */
+        /** @var array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string, item?: bool}> $fields */
         $fields = config()->array("landing_content.pages.{$this->page}.fields");
 
         return $fields;
@@ -51,7 +53,7 @@ class LandingContentForm extends Form
     /**
      * The fields that are text, not photos.
      *
-     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string, item?: bool}>
      */
     public function textFields(): array
     {
@@ -59,7 +61,7 @@ class LandingContentForm extends Form
     }
 
     /**
-     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string}>
+     * @return array<string, array{type: string, translatable: bool, max: int, default?: string, lang?: bool, label?: string, section?: string, item?: bool}>
      */
     public function imageFields(): array
     {
@@ -96,9 +98,27 @@ class LandingContentForm extends Form
         return array_values(array_filter(array_keys($this->imageFields()), fn (string $key): bool => (bool) ($this->removals[self::fieldId($key)] ?? false)));
     }
 
+    /**
+     * The label of a field: its own `label` key, else the label of its kind (the last part of the key: title, text, intro...),
+     * followed by the name of the item for one of several repeated items.
+     */
     public function labelOf(string $key): string
     {
-        return __($this->fields()[$key]['label'] ?? 'landing_content.fields.'.str_replace('.', '_', $key));
+        $field = $this->fields()[$key] ?? [];
+
+        if (isset($field['label'])) {
+            return __($field['label']);
+        }
+
+        if (Lang::has('landing_content.fields.'.str_replace('.', '_', $key))) {
+            return __('landing_content.fields.'.str_replace('.', '_', $key));
+        }
+
+        $segments = explode('.', $key);
+        $last = (string) array_pop($segments);
+        $label = Lang::has("landing_content.labels.{$last}") ? __("landing_content.labels.{$last}") : Str::headline($last);
+
+        return ($field['item'] ?? false) ? $label.' · '.Str::headline((string) end($segments)) : $label;
     }
 
     public function setPage(string $page, LandingTexts $texts): void

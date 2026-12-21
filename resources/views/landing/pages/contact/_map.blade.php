@@ -3,8 +3,8 @@
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site section-y">
             <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-                <h2 data-anim="grow" class="text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight">{{ __('pages.contact.find') }}</h2>
-                <p data-anim="heading" class="max-w-[30em] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.45] text-white/80">{{ __('pages.about.subsidiaries.intro') }}</p>
+                <h2 data-anim="grow" class="text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight">{{ $texts->text('pages.contact.find') }}</h2>
+                <p data-anim="heading" class="max-w-[30em] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.45] text-white/80">{{ $texts->text('pages.about.subsidiaries.intro') }}</p>
             </div>
 
             <div data-map-stage class="mt-[3vw] max-lg:mt-8">

@@ -11,9 +11,9 @@
     {{-- Opening: the headline, the intro, and a jump link to each service. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.services.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $texts->text('pages.services.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
-                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.services.intro') }}</p>
+                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ $texts->text('pages.services.intro') }}</p>
                 <nav data-anim="hero-item" aria-label="{{ __('pages.services.jump') }}">
                     <ul class="flex flex-wrap gap-3">
                         @foreach ($services as $service)

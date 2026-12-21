@@ -11,9 +11,9 @@
     {{-- Opening: the headline, the intro, and how many categories there are. --}}
     <section class="bg-ink text-white" style="--focus-ring: #ffffff">
         <div class="container-site pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.processes.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $texts->text('pages.processes.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
-                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.processes.intro') }}</p>
+                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ $texts->text('pages.processes.intro') }}</p>
                 <p data-anim="hero-item" class="flex items-end gap-[1vw] max-lg:gap-3">
                     <span data-count="{{ count($categories) }}" class="text-[clamp(2.98rem,5.95vw,7.65rem)] font-black leading-[0.85] text-brand-300">{{ count($categories) }}</span>
                     <span class="pb-[0.4vw] text-[clamp(0.8rem,0.85vw,1.05rem)] font-extrabold uppercase max-lg:pb-1">{{ __('pages.processes.count') }}</span>
@@ -27,7 +27,7 @@
         <div class="container-site section-y">
             <div data-ptabs class="grid gap-6 lg:grid-cols-[4fr_8fr] lg:gap-[2.5vw]">
                 <div class="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
-                    <div role="tablist" aria-orientation="vertical" aria-label="{{ __('pages.processes.title') }}" data-ptabs-list
+                    <div role="tablist" aria-orientation="vertical" aria-label="{{ $texts->text('pages.processes.title') }}" data-ptabs-list
                          class="relative -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
                         <span data-ptabs-bar class="pointer-events-none absolute start-0 top-0 hidden w-full rounded-lg border-s-4 border-brand-600 bg-white shadow-sm lg:block" aria-hidden="true"></span>
                         @foreach ($categories as $category)
@@ -86,8 +86,8 @@
     <section class="bg-white text-ink">
         <div class="container-site section-y">
             <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-                <h2 data-anim="grow" class="max-w-[10em] text-balance text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight">{{ __('pages.processes.organised.title') }}</h2>
-                <p data-anim="heading" class="max-w-[26em] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.45] text-ink/75">{{ __('pages.processes.organised.intro') }}</p>
+                <h2 data-anim="grow" class="max-w-[10em] text-balance text-[clamp(2rem,4.6vw,5.75rem)] font-black uppercase leading-[0.95] tracking-tight">{{ $texts->text('pages.processes.organised.title') }}</h2>
+                <p data-anim="heading" class="max-w-[26em] text-[clamp(1rem,1.22vw,1.5rem)] leading-[1.45] text-ink/75">{{ $texts->text('pages.processes.organised.intro') }}</p>
             </div>
 
             <ol data-steps class="relative mt-[4vw] grid gap-10 max-lg:mt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-[2vw]">
@@ -95,8 +95,8 @@
                 @foreach ($steps as $step)
                     <li data-step class="relative">
                         <span class="relative grid size-[clamp(2.5rem,3.2vw,4rem)] place-items-center rounded-full bg-brand-600 text-[clamp(0.85rem,1vw,1.25rem)] font-black text-white">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                        <h3 class="mt-[1.6vw] text-[clamp(1.25rem,1.7vw,2.1rem)] font-black uppercase tracking-tight max-lg:mt-5">{{ __("pages.processes.organised.steps.{$step}.title") }}</h3>
-                        <p class="mt-[0.6vw] text-[clamp(0.95rem,1.05vw,1.35rem)] leading-snug text-ink/75 max-lg:mt-2">{{ __("pages.processes.organised.steps.{$step}.text") }}</p>
+                        <h3 class="mt-[1.6vw] text-[clamp(1.25rem,1.7vw,2.1rem)] font-black uppercase tracking-tight max-lg:mt-5">{{ $texts->text("pages.processes.organised.steps.{$step}.title") }}</h3>
+                        <p class="mt-[0.6vw] text-[clamp(0.95rem,1.05vw,1.35rem)] leading-snug text-ink/75 max-lg:mt-2">{{ $texts->text("pages.processes.organised.steps.{$step}.text") }}</p>
                     </li>
                 @endforeach
             </ol>

@@ -55,6 +55,7 @@ return [
         'landing_company' => 'Company data',
         'landing_home' => 'Home page',
         'landing_photos' => 'Photos',
+        'landing_pages' => 'Inner pages',
         'landing_offices' => 'Offices',
         'landing_marketplaces' => 'Online stores',
         'landing_clients' => 'Client logos',

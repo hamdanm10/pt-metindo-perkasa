@@ -13,9 +13,9 @@
     <section class="relative overflow-hidden bg-ink text-white" style="--focus-ring: #ffffff">
         <span class="pointer-events-none absolute -end-[10vw] -top-[14vw] size-[44vw] rounded-full bg-brand-600/25 blur-3xl" aria-hidden="true"></span>
         <div class="container-site relative pb-[clamp(3rem,6.67vw,8rem)] pt-[clamp(2.5rem,6vw,7.5rem)]">
-            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ __('pages.contact.title') }}</h1>
+            <h1 data-anim="hero-title" class="max-w-[12em] text-balance text-[clamp(2.34rem,6.12vw,7.65rem)] font-black uppercase leading-[0.92] tracking-tight">{{ $texts->text('pages.contact.title') }}</h1>
             <div class="mt-[3vw] grid items-end gap-8 max-lg:mt-8 lg:grid-cols-[1fr_auto]">
-                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ __('pages.contact.intro') }}</p>
+                <p data-anim="hero-item" class="max-w-[34em] text-[clamp(1.05rem,1.5vw,1.9rem)] leading-[1.4] text-white/85">{{ $texts->text('pages.contact.intro') }}</p>
                 @if (isset($contact['email']) || isset($contact['hours']))
                     <dl data-anim="hero-item" class="flex flex-wrap gap-x-[clamp(1.5rem,3vw,4rem)] gap-y-4 border-t border-white/20 pt-5 lg:min-w-[22vw]">
                         @isset($contact['email'])
@@ -41,8 +41,8 @@
             @if ($agents)
                 {{-- One card per contact the admin set up; the whole card is the link to the page of that contact. --}}
                 <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-                    <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ __('pages.contact.choose') }}</h2>
-                    <p class="max-w-[28em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-ink/70">{{ __('pages.contact.choose_hint') }}</p>
+                    <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ $texts->text('pages.contact.choose') }}</h2>
+                    <p class="max-w-[28em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-ink/70">{{ $texts->text('pages.contact.choose_hint') }}</p>
                 </div>
                 <ul class="mt-[2vw] grid gap-[1.2vw] max-lg:mt-6 max-lg:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($agents as $agent)
@@ -69,7 +69,7 @@
                 {{-- No contact set up yet: the shared details are all there is. --}}
                 <div class="max-w-xl">@include('landing.pages.contact._tiles')</div>
             @else
-                <p class="text-xl text-ink/70">{{ __('pages.contact.empty') }}</p>
+                <p class="text-xl text-ink/70">{{ $texts->text('pages.contact.empty') }}</p>
             @endif
         </div>
     </section>
@@ -78,13 +78,13 @@
         {{-- How a message gets to us, in three steps. --}}
         <section class="bg-white text-ink">
             <div class="container-site section-y">
-                <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ __('pages.contact.steps.title') }}</h2>
+                <h2 class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ $texts->text('pages.contact.steps.title') }}</h2>
                 <ol class="mt-[2.5vw] grid gap-[1.2vw] max-lg:mt-8 max-lg:gap-6 md:grid-cols-3">
                     @foreach ($steps as $step)
                         <li data-contact-step class="border-t-2 border-ink pt-5">
                             <span class="text-[clamp(2.5rem,4.5vw,5.5rem)] font-black leading-none text-brand-600" aria-hidden="true" dir="ltr">{{ sprintf('%02d', $loop->iteration) }}</span>
-                            <h3 class="mt-3 text-[clamp(1.2rem,1.7vw,2.1rem)] font-black uppercase leading-tight tracking-tight">{{ __("pages.contact.steps.{$step}.title") }}</h3>
-                            <p class="mt-2 max-w-[26em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-ink/70">{{ __("pages.contact.steps.{$step}.text") }}</p>
+                            <h3 class="mt-3 text-[clamp(1.2rem,1.7vw,2.1rem)] font-black uppercase leading-tight tracking-tight">{{ $texts->text("pages.contact.steps.{$step}.title") }}</h3>
+                            <p class="mt-2 max-w-[26em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-ink/70">{{ $texts->text("pages.contact.steps.{$step}.text") }}</p>
                         </li>
                     @endforeach
                 </ol>
@@ -95,7 +95,7 @@
             {{-- The details every contact shares. --}}
             <section class="bg-lavender text-ink">
                 <div class="container-site section-y">
-                    <h2 class="mb-[2vw] text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight max-lg:mb-6">{{ __('pages.contact.direct') }}</h2>
+                    <h2 class="mb-[2vw] text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight max-lg:mb-6">{{ $texts->text('pages.contact.direct') }}</h2>
                     @include('landing.pages.contact._tiles', ['grid' => 'md:grid-cols-3'])
                 </div>
             </section>
