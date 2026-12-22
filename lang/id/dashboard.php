@@ -59,6 +59,7 @@ return [
         'landing_footer' => 'Footer dan mesin pencari',
         'landing_offices' => 'Kantor',
         'landing_marketplaces' => 'Toko online',
+        'landing_bubbles' => 'Gelembung ucapan',
         'landing_clients' => 'Logo klien',
         'landing_partners' => 'Logo mitra',
         'landing_testimonials' => 'Testimoni',

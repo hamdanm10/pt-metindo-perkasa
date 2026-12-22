@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Landing;
 
 use App\Models\ArticleTranslation;
+use App\Models\LandingBubble;
 use App\Models\LandingClient;
 use App\Models\LandingMarketplace;
 use App\Models\WhatsappAgent;
@@ -711,18 +712,45 @@ class HomeTest extends TestCase
             $this->assertCount(3, $lines);
             $this->assertSame(3, substr_count($bubble, 'data-bubble-message'));
 
-            // Without the script only the first line shows, and the bubble fits it; the others wait, hidden.
+            // Without the script only the first line shows, and the bubble fits it; the others wait, hidden. Each line has its picture.
             foreach (array_values($lines) as $index => $line) {
                 $this->assertIsString($line);
                 $class = $index === 0 ? 'block' : 'block hidden';
-                $picture = ['metal', 'process', 'team'][$index];
                 $this->assertMatchesRegularExpression(
-                    '~<span data-bubble-message class="'.$class.'"><span[^>]*><img src="[^"]*images/landing/bubble/'.$picture.'\.svg" alt=""[^>]*><span>'.preg_quote(e($line), '~').'</span></span></span>~u',
+                    '~<span data-bubble-message class="'.$class.'"><span[^>]*><img src="[^"]*landing/bubbles/seed-'.['metal', 'process', 'team'][$index].'\.svg" alt=""[^>]*><span>'.preg_quote(e($line), '~').'</span></span></span>~u',
                     $bubble,
                 );
-                $this->assertFileExists(public_path("images/landing/bubble/{$picture}.svg"));
             }
         }
+    }
+
+    public function test_a_bubble_without_a_picture_shows_only_its_text(): void
+    {
+        LandingBubble::query()->update(['image_path' => null]);
+        app(LandingProfessorMessages::class)->flush();
+
+        $this->assertStringNotContainsString('<img', $this->bubbleHtml('en'));
+    }
+
+    public function test_the_bubble_shows_as_many_lines_as_the_admin_added(): void
+    {
+        LandingBubble::query()->where('position', '>', 0)->delete();
+
+        $this->assertSame(1, substr_count($this->bubbleHtml('en'), 'data-bubble-message'));
+
+        foreach (range(1, 5) as $number) {
+            LandingBubble::query()->create(['texts' => ['en' => "Line {$number}"], 'position' => 10 + $number, 'is_active' => true]);
+        }
+
+        $this->assertSame(6, substr_count($this->bubbleHtml('en'), 'data-bubble-message'));
+    }
+
+    private function bubbleHtml(string $code): string
+    {
+        $html = (string) $this->get("/{$code}")->assertOk()->getContent();
+        $start = (int) strpos($html, '<div data-professor-bubble');
+
+        return substr($html, $start, (int) strpos($html, '</p>', $start) - $start);
     }
 
     public function test_the_professor_has_no_bubble_without_lines(): void
