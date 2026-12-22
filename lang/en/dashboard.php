@@ -50,6 +50,7 @@ return [
         'processes' => 'Processes',
         'services' => 'Services',
         'products' => 'Products',
+        'process_animations' => 'Animation descriptions',
         'chat' => 'Chat assistant',
         'whatsapp' => 'WhatsApp numbers',
         'landing_home' => 'Home page',

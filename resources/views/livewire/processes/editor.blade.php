@@ -91,7 +91,7 @@
                                             <x-dashboard.select :name="'form.steps.'.$index.'.animation'" :label="__('processes.fields.step_animation')" wire:model.live="form.steps.{{ $index }}.animation" badge="optional">
                                                 <option value="">{{ __('processes.animations.none') }}</option>
                                                 @foreach (\App\Enums\StepAnimation::cases() as $animation)
-                                                    <option value="{{ $animation->value }}">{{ __('processes.animations.'.$animation->value) }}</option>
+                                                    <option value="{{ $animation->value }}">{{ $animationTitles[$animation->value] }}</option>
                                                 @endforeach
                                             </x-dashboard.select>
                                             <div class="flex aspect-[4/3] w-44 items-center justify-center overflow-hidden rounded-lg bg-lavender" wire:key="step-{{ $index }}-preview-{{ $step['animation'] }}">
@@ -103,6 +103,9 @@
                                                 @endif
                                             </div>
                                         </div>
+                                        @if ($step['animation'] !== '' && isset($animationTexts[$step['animation']]))
+                                            <p class="text-sm text-muted">{{ $animationTexts[$step['animation']] }} <a href="{{ route('app.process-animations.edit', $step['animation']) }}" class="font-semibold underline underline-offset-2" target="_blank" rel="noopener">{{ __('process_animations.edit') }}</a></p>
+                                        @endif
                                     </div>
                                 </li>
                             @endforeach
