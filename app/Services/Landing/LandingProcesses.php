@@ -8,6 +8,7 @@ use App\Models\ProcessCategory;
 use App\Services\ProcessCategories\ProcessCategoryImageStore;
 use App\Services\Processes\ProcessVideoLink;
 use App\Services\Processes\ProcessVideoStore;
+use App\Services\Processes\StepAnimationDescriptions;
 use App\Services\Products\ProductDocuments;
 use App\Services\Products\ProductFileStore;
 use App\Services\Products\ProductImageStore;
@@ -40,6 +41,7 @@ class LandingProcesses
         private readonly ProcessCategoryImageStore $images,
         private readonly ProcessVideoStore $videos,
         private readonly ProcessVideoLink $videoLinks,
+        private readonly StepAnimationDescriptions $animationTexts,
     ) {}
 
     /**
@@ -63,7 +65,7 @@ class LandingProcesses
     /**
      * The version changes whenever the cached shape changes, so a catalog cached by an older release is never read.
      */
-    private const CACHE_VERSION = 6;
+    private const CACHE_VERSION = 7;
 
     private function key(string $locale): string
     {
@@ -96,6 +98,7 @@ class LandingProcesses
             ->get();
 
         $result = [];
+        $animationTexts = $this->animationTexts->forLocale($locale);
 
         foreach ($categories as $category) {
             $processes = [];
@@ -128,7 +131,7 @@ class LandingProcesses
                     $steps[] = [
                         'name' => $step->name,
                         'animation' => $step->animation?->value,
-                        'description' => $this->text($step->translations->pluck('description', 'locale')->all(), $locale, $default),
+                        'description' => $this->text($step->translations->pluck('description', 'locale')->all(), $locale, $default) ?? ($step->animation === null ? null : ($animationTexts[$step->animation->value] ?? null)),
                         'products' => $products,
                     ];
                 }

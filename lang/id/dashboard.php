@@ -50,6 +50,7 @@ return [
         'processes' => 'Proses',
         'services' => 'Layanan',
         'products' => 'Produk',
+        'process_animations' => 'Deskripsi animasi',
         'chat' => 'Asisten chat',
         'whatsapp' => 'Nomor WhatsApp',
         'landing_home' => 'Halaman beranda',

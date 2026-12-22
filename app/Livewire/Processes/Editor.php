@@ -11,6 +11,7 @@ use App\Models\Process;
 use App\Models\ProcessCategory;
 use App\Models\Product;
 use App\Services\Processes\ProcessVideoStore;
+use App\Services\Processes\StepAnimationDescriptions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -212,7 +213,7 @@ class Editor extends Component
         }
     }
 
-    public function render(ProcessVideoStore $videos): View
+    public function render(ProcessVideoStore $videos, StepAnimationDescriptions $animationTexts): View
     {
         // Every step needs a dropdown value to bind to, even before a product is chosen.
         $this->picker = array_fill(0, count($this->form->steps), '');
@@ -222,6 +223,8 @@ class Editor extends Component
         return view('livewire.processes.editor', [
             'productNames' => $ids === [] ? [] : Product::query()->whereKey($ids)->pluck('name', 'id')->all(),
             'categoryName' => ProcessCategory::query()->whereKey((int) $this->form->processCategoryId)->value('name'),
+            'animationTexts' => $animationTexts->forLocale(app()->getLocale()),
+            'animationTitles' => $animationTexts->titles(app()->getLocale()),
             'currentVideo' => $this->process?->video_path === null ? null : $videos->url($this->process->video_path),
         ])->layout('components.dashboard.layout', [
             'title' => __($this->process === null ? 'processes.create_title' : 'processes.edit_title'),

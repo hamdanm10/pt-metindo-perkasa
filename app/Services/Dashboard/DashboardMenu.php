@@ -39,6 +39,7 @@ class DashboardMenu
             ['route' => 'app.process-categories.index', 'label' => 'dashboard.nav.process_categories', 'active' => 'app.process-categories.*', 'icon' => 'cube', 'group' => 'content', 'parent' => 'processes', 'roles' => [Role::Admin]],
             ['route' => 'app.processes.index', 'label' => 'dashboard.nav.processes', 'active' => 'app.processes.*', 'icon' => 'cube', 'group' => 'content', 'parent' => 'processes', 'roles' => [Role::Admin]],
             ['route' => 'app.products.index', 'label' => 'dashboard.nav.products', 'active' => 'app.products.*', 'icon' => 'cube', 'group' => 'content', 'parent' => 'processes', 'roles' => [Role::Admin]],
+            ['route' => 'app.process-animations.index', 'label' => 'dashboard.nav.process_animations', 'active' => 'app.process-animations.*', 'icon' => 'cube', 'group' => 'content', 'parent' => 'processes', 'roles' => [Role::Admin]],
             ['route' => 'app.chat.index', 'label' => 'dashboard.nav.chat', 'active' => 'app.chat.*', 'icon' => 'question', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
             ['route' => 'app.whatsapp.index', 'label' => 'dashboard.nav.whatsapp', 'active' => 'app.whatsapp.*', 'icon' => 'phone', 'group' => 'content', 'parent' => 'contact', 'roles' => [Role::Admin]],
             ['route' => 'app.landing-content.home', 'label' => 'dashboard.nav.landing_home', 'active' => 'app.landing-content.home', 'icon' => 'document', 'group' => 'content', 'parent' => 'landing', 'roles' => [Role::Admin]],
