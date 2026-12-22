@@ -60,6 +60,7 @@ return [
         'landing_offices' => 'Offices',
         'landing_marketplaces' => 'Online stores',
         'landing_bubbles' => 'Speech bubbles',
+        'landing_social_links' => 'Social media',
         'landing_clients' => 'Client logos',
         'landing_partners' => 'Partner logos',
         'landing_testimonials' => 'Testimonials',

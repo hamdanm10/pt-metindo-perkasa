@@ -104,6 +104,28 @@ return [
             'deleted' => 'Speech bubble deleted.',
         ],
     ],
+    'social_links' => [
+        'title' => 'Social media',
+        'description' => 'The social media accounts listed on the Contact page. Only active accounts are shown, in this order. Until you add one, the section is hidden.',
+        'create' => 'Add account',
+        'create_title' => 'Add social media account',
+        'edit_title' => 'Edit social media account',
+        'form_description' => 'Choose the platform and paste the link to your account.',
+        'confirm_delete' => 'Delete this account? It disappears from the website. To hide it for a while, turn it off instead.',
+        'empty' => 'No accounts yet. The Contact page shows no social media section until you add one.',
+        'fields' => [
+            'platform' => 'Platform',
+            'url' => 'Link',
+        ],
+        'hints' => [
+            'url' => 'The address of your page or profile. Must start with https://.',
+        ],
+        'messages' => [
+            'created' => 'Account added.',
+            'updated' => 'Changes saved.',
+            'deleted' => 'Account deleted.',
+        ],
+    ],
     'clients' => [
         'form_description' => 'The name and the logo shown in the logo grid of the home page.',
         'logo_current' => 'Current logo. Choose a file only to replace it.',

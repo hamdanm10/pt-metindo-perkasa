@@ -82,6 +82,7 @@ return [
         'articles' => 'Halaman Articles',
         'contact' => 'Halaman Contact',
         'contact_steps' => 'Contact: cara kerjanya',
+        'contact_social' => 'Contact: media sosial',
         'contact_form' => 'Contact: formulir pesan',
         'seo_home' => 'Halaman beranda',
         'seo_about' => 'Halaman About',

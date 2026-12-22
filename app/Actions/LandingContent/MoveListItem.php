@@ -8,16 +8,17 @@ use App\Models\LandingBubble;
 use App\Models\LandingClient;
 use App\Models\LandingMarketplace;
 use App\Models\LandingOffice;
+use App\Models\LandingSocialLink;
 use App\Models\LandingTestimonial;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Moves an item of an ordered landing list (offices, stores, logos, testimonials, speech bubbles) one place up or down. The positions are
+ * Moves an item of an ordered landing list (offices, stores, logos, testimonials, speech bubbles, social media) one place up or down. The positions are
  * renumbered first, so gaps and duplicates never get in the way. Logos and testimonials are ordered within their kind.
  */
 class MoveListItem
 {
-    public function execute(LandingOffice|LandingMarketplace|LandingClient|LandingTestimonial|LandingBubble $item, bool $up): void
+    public function execute(LandingOffice|LandingMarketplace|LandingClient|LandingTestimonial|LandingBubble|LandingSocialLink $item, bool $up): void
     {
         $kind = $item instanceof LandingClient || $item instanceof LandingTestimonial ? $item->kind : null;
 

@@ -102,5 +102,41 @@
         @endif
     @endif
 
+    @if ($socialLinks !== [])
+        {{-- The company's social media accounts the admin set up: dark cards like the contact choices (two to a row on a phone), the whole card is the link, and it fills with the brand color on hover. --}}
+        <section class="bg-white text-ink">
+            <div class="container-site section-y">
+                <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+                    <h2 data-anim="heading" class="text-[clamp(1.5rem,2.6vw,3.25rem)] font-black uppercase leading-[0.98] tracking-tight">{{ $texts->text('pages.contact.social.title') }}</h2>
+                    <p data-anim="heading" class="max-w-[28em] text-[clamp(0.95rem,1.1vw,1.4rem)] leading-snug text-ink/70">{{ $texts->text('pages.contact.social.hint') }}</p>
+                </div>
+                {{-- The cards share a row and the last row stretches, so any number of accounts looks complete. --}}
+                <ul data-social-links class="mt-[2vw] flex flex-wrap gap-[1.2vw] max-lg:mt-6 max-lg:gap-4">
+                    @foreach ($socialLinks as $social)
+                        <li class="group relative isolate flex min-h-[clamp(8.5rem,11vw,14rem)] flex-[1_1_clamp(9.5rem,24vw,30rem)] flex-col justify-between overflow-hidden rounded-lg bg-ink p-[clamp(1rem,1.9vw,2.4rem)] text-white transition-transform duration-500 hover:-translate-y-1 focus-within:-translate-y-1 [&:has(a:focus-visible)]:outline [&:has(a:focus-visible)]:outline-2 [&:has(a:focus-visible)]:outline-offset-2 [&:has(a:focus-visible)]:outline-ink" style="--focus-ring: #ffffff">
+                            <span class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1.5 bg-brand-600 transition-opacity duration-500 group-hover:opacity-0 group-focus-within:opacity-0" aria-hidden="true"></span>
+                            <span class="pointer-events-none absolute inset-0 -z-10 translate-y-full bg-brand-600 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-within:translate-y-0" aria-hidden="true"></span>
+                            <span class="pointer-events-none absolute -bottom-[18%] -end-[8%] -z-10 size-[55%] opacity-[0.07] transition-opacity duration-500 group-hover:opacity-20 group-focus-within:opacity-20" aria-hidden="true"><x-landing.social-icon :platform="$social['platform']" class="size-full" :stroke="1" /></span>
+
+                            <div class="flex items-start justify-between gap-4">
+                                <span class="grid size-[clamp(2.75rem,3.4vw,4.25rem)] shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors duration-500 group-hover:bg-white group-hover:text-brand-600 group-focus-within:bg-white group-focus-within:text-brand-600">
+                                    <x-landing.social-icon :platform="$social['platform']" class="size-1/2" />
+                                </span>
+                                <span class="grid size-[clamp(2.25rem,2.8vw,3.5rem)] shrink-0 place-items-center rounded-full border border-white/40 transition-colors duration-500 group-hover:border-white group-focus-within:border-white" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-1/2 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                                </span>
+                            </div>
+
+                            <div class="mt-5 min-w-0">
+                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" class="block text-[clamp(1.1rem,2.2vw,2.8rem)] font-black uppercase leading-[0.95] tracking-tight [overflow-wrap:anywhere] before:absolute before:inset-0 before:z-10">{{ $social['name'] }}<span class="sr-only"> ({{ $social['handle'] }})</span></a>
+                                <p class="mt-2 truncate text-[clamp(0.85rem,0.95vw,1.2rem)] font-bold text-white/70 transition-colors duration-500 group-hover:text-white group-focus-within:text-white" dir="ltr" aria-hidden="true">{{ $social['handle'] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
     @include('landing.pages.contact._map')
 @endsection

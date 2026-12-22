@@ -9,6 +9,7 @@ use App\Models\LandingBubble;
 use App\Models\LandingClient;
 use App\Models\LandingMarketplace;
 use App\Models\LandingOffice;
+use App\Models\LandingSocialLink;
 use App\Models\LandingTestimonial;
 use App\Models\LandingText;
 use Livewire\Component;
@@ -19,7 +20,7 @@ use Livewire\Component;
 abstract class ListIndex extends Component
 {
     /**
-     * @return class-string<LandingOffice|LandingMarketplace|LandingClient|LandingTestimonial|LandingBubble>
+     * @return class-string<LandingOffice|LandingMarketplace|LandingClient|LandingTestimonial|LandingBubble|LandingSocialLink>
      */
     abstract protected function model(): string;
 
