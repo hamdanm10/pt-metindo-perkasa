@@ -186,6 +186,7 @@ return [
         'choose' => 'Siapa yang ingin Anda hubungi?',
         'choose_hint' => 'Pilih tim yang sesuai dengan Anda. Masing-masing punya halaman, nomor, dan formulir sendiri.',
         'direct' => 'Atau hubungi kami langsung',
+        'social' => ['title' => 'Media sosial kami', 'hint' => 'Ikuti kami untuk kabar terbaru, proyek, dan tips pelapisan.'],
         'steps' => [
             'title' => 'Cara kerjanya',
             'choose' => ['title' => 'Pilih kontak', 'text' => 'Pilih tim yang sesuai dengan posisi Anda.'],

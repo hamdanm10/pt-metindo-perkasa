@@ -118,12 +118,15 @@ return [
                 'pages.contact.steps.write.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'section' => 'contact_steps', 'item' => true],
                 'pages.contact.steps.reply.title' => ['type' => 'text', 'translatable' => true, 'max' => 40, 'section' => 'contact_steps', 'item' => true],
                 'pages.contact.steps.reply.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'section' => 'contact_steps', 'item' => true],
+                'pages.contact.social.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'section' => 'contact_social'],
+                'pages.contact.social.hint' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'section' => 'contact_social'],
                 'pages.contact.form.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'section' => 'contact_form'],
                 'pages.contact.form.intro' => ['type' => 'textarea', 'translatable' => true, 'max' => 350, 'section' => 'contact_form'],
             ],
             'lists' => [
                 'app.landing-offices.index' => 'dashboard.nav.landing_offices',
                 'app.whatsapp.index' => 'dashboard.nav.whatsapp',
+                'app.landing-social-links.index' => 'dashboard.nav.landing_social_links',
             ],
         ],
 

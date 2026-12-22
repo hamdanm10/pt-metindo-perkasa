@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Landing\LandingContact;
 use App\Services\Landing\LandingContent;
 use App\Services\Landing\LandingMap;
+use App\Services\Landing\LandingSocialLinks;
 use App\Services\Landing\LandingTexts;
 use Illuminate\Contracts\View\View;
 
@@ -16,10 +17,11 @@ class ContactController extends Controller
     public function __construct(private readonly LandingTexts $texts) {}
 
     /** The contacts the admin set up, to choose from. */
-    public function index(LandingContact $contact, LandingContent $content, LandingMap $map): View
+    public function index(LandingContact $contact, LandingContent $content, LandingMap $map, LandingSocialLinks $social): View
     {
         return view('landing.pages.contact.index', [
             'agents' => $contact->agents(),
+            'socialLinks' => $social->all(),
             'contact' => $this->details(),
             'subsidiaries' => $map->pins($content->locations()),
         ]);

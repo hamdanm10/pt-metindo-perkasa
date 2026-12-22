@@ -186,6 +186,7 @@ return [
         'choose' => 'Who would you like to reach?',
         'choose_hint' => 'Pick the team that fits you. Each one has its own page, number, and form.',
         'direct' => 'Or reach us directly',
+        'social' => ['title' => 'Our social media', 'hint' => 'Follow us for updates, projects, and plating tips.'],
         'steps' => [
             'title' => 'How it works',
             'choose' => ['title' => 'Choose a contact', 'text' => 'Pick the team that matches who you are.'],

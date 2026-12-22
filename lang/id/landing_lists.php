@@ -104,6 +104,28 @@ return [
             'deleted' => 'Gelembung ucapan dihapus.',
         ],
     ],
+    'social_links' => [
+        'title' => 'Media sosial',
+        'description' => 'Akun media sosial yang tampil di halaman Contact. Hanya akun yang aktif tampil, berurutan seperti di sini. Sebelum ada akun, bagiannya disembunyikan.',
+        'create' => 'Tambah akun',
+        'create_title' => 'Tambah akun media sosial',
+        'edit_title' => 'Ubah akun media sosial',
+        'form_description' => 'Pilih platform dan tempel tautan akun Anda.',
+        'confirm_delete' => 'Hapus akun ini? Akun hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada akun. Halaman Contact tidak menampilkan bagian media sosial sampai Anda menambahkannya.',
+        'fields' => [
+            'platform' => 'Platform',
+            'url' => 'Tautan',
+        ],
+        'hints' => [
+            'url' => 'Alamat halaman atau profil Anda. Harus diawali https://.',
+        ],
+        'messages' => [
+            'created' => 'Akun ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Akun dihapus.',
+        ],
+    ],
     'clients' => [
         'form_description' => 'Nama dan logo yang tampil di kisi logo beranda.',
         'logo_current' => 'Logo saat ini. Pilih berkas hanya untuk menggantinya.',

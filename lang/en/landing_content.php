@@ -82,6 +82,7 @@ return [
         'articles' => 'Articles page',
         'contact' => 'Contact page',
         'contact_steps' => 'Contact: how it works',
+        'contact_social' => 'Contact: social media',
         'contact_form' => 'Contact: message form',
         'seo_home' => 'Home page',
         'seo_about' => 'About page',
