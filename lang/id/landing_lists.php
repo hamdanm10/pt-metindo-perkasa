@@ -74,6 +74,36 @@ return [
             'deleted' => 'Toko dihapus.',
         ],
     ],
+    'bubbles' => [
+        'title' => 'Gelembung ucapan',
+        'description' => 'Yang diucapkan profesor di bagian atas beranda, satu kalimat demi satu. Hanya kalimat yang aktif tampil, berurutan seperti di sini, sebanyak yang Anda tambahkan. Tiap kalimat boleh punya gambar kecil di kiri teks. Untuk menyembunyikan gelembung ucapan, matikan semua kalimat.',
+        'create' => 'Tambah gelembung ucapan',
+        'create_title' => 'Tambah gelembung ucapan',
+        'edit_title' => 'Ubah gelembung ucapan',
+        'form_description' => 'Satu kalimat pendek yang diucapkan profesor, ditulis di tiap bahasa, dengan gambar kecil yang opsional.',
+        'confirm_delete' => 'Hapus gelembung ucapan ini beserta gambarnya? Kalimat hilang dari website. Untuk menyembunyikannya sementara, matikan saja.',
+        'empty' => 'Belum ada gelembung ucapan. Profesor diam sampai Anda menambahkannya.',
+        'image_current' => 'Gambar saat ini. Pilih berkas hanya untuk menggantinya.',
+        'fields' => [
+            'text' => 'Teks',
+            'image' => 'Gambar',
+            'remove_image' => 'Hapus gambar',
+        ],
+        'hints' => [
+            'texts' => 'Tulis tiap bahasa sendiri, maksimal 90 karakter. Teks bahasa Inggris wajib. Bahasa yang dikosongkan menampilkan teks bahasa Inggris.',
+            'image' => 'Opsional. JPG, PNG, WebP, atau SVG maksimal 300 KB. Tampil kecil, sekitar 40 px, di kiri teks.',
+            'remove_image' => 'Kalimat lalu tampil tanpa gambar.',
+        ],
+        'errors' => [
+            'max' => 'Gelembung ucapan paling banyak :max. Hapus salah satu untuk menambah yang lain.',
+            'svg' => 'Berkas SVG ini tidak bisa dipakai. Ekspor ulang sebagai SVG biasa tanpa skrip.',
+        ],
+        'messages' => [
+            'created' => 'Gelembung ucapan ditambahkan.',
+            'updated' => 'Perubahan disimpan.',
+            'deleted' => 'Gelembung ucapan dihapus.',
+        ],
+    ],
     'clients' => [
         'form_description' => 'Nama dan logo yang tampil di kisi logo beranda.',
         'logo_current' => 'Logo saat ini. Pilih berkas hanya untuk menggantinya.',

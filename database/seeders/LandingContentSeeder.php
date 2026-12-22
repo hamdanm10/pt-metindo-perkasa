@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\LandingBubble;
 use App\Models\LandingClient;
 use App\Models\LandingMarketplace;
 use App\Models\LandingOffice;
 use App\Models\LandingText;
+use App\Services\Landing\LandingBubbleImageStore;
 use App\Services\Landing\LandingLogoStore;
 use App\Services\Landing\LandingPhotoStore;
 use App\Services\Landing\LandingTexts;
@@ -18,7 +20,7 @@ use Illuminate\Support\Str;
 /**
  * The first content of the landing: every text of `config/landing_content.php` in all five languages (from `lang/<locale>`, and the
  * company details from `config/landing.php`), the photos and the client and partner logos (copied from `public/images/landing`),
- * the offices, and the online stores. The landing shows only what the database holds, so run this once on a new database:
+ * the offices, the online stores, and the speech bubbles of the hero professor. The landing shows only what the database holds, so run this once on a new database:
  * `php artisan db:seed --class=LandingContentSeeder`. It only adds what is missing and never changes what the admin has saved.
  * Testimonials are not seeded: the admin adds the real ones.
  */
@@ -44,7 +46,7 @@ class LandingContentSeeder extends Seeder
         'contact' => 'pages.contact.intro',
     ];
 
-    public function __construct(private readonly LandingPhotoStore $photos, private readonly LandingLogoStore $logos, private readonly LandingTexts $texts) {}
+    public function __construct(private readonly LandingPhotoStore $photos, private readonly LandingLogoStore $logos, private readonly LandingBubbleImageStore $bubbleImages, private readonly LandingTexts $texts) {}
 
     public function run(): void
     {
@@ -57,6 +59,7 @@ class LandingContentSeeder extends Seeder
     public function seed(bool $withFiles): void
     {
         $this->seedTexts($withFiles);
+        $this->bubbles($withFiles);
         $this->offices();
         $this->marketplaces();
         $this->clients(LandingClient::CLIENT, $withFiles);
@@ -173,6 +176,41 @@ class LandingContentSeeder extends Seeder
         }
 
         return null;
+    }
+
+    /**
+     * The first speech bubbles of the hero professor: the lines of `home.hero.bubble` in every language, each with its picture.
+     */
+    private function bubbles(bool $withFiles): void
+    {
+        if (LandingBubble::query()->exists()) {
+            return;
+        }
+
+        $pictures = ['metal', 'process', 'team'];
+        $lines = array_values((array) trans('home.hero.bubble', [], config()->string('locales.default')));
+
+        foreach ($lines as $position => $line) {
+            $texts = [];
+
+            foreach (config()->array('locales.landing') as $locale) {
+                $text = trans("home.hero.bubble.{$position}", [], $locale);
+
+                if (is_string($text) && $text !== "home.hero.bubble.{$position}") {
+                    $texts[$locale] = $text;
+                }
+            }
+
+            $picture = $pictures[$position % 3];
+            $source = public_path("images/landing/bubble/{$picture}.svg");
+            $path = "landing/bubbles/seed-{$picture}.svg";
+
+            if ($withFiles) {
+                $path = is_file($source) ? $this->bubbleImages->store(new UploadedFile($source, "{$picture}.svg", 'image/svg+xml', null, true)) : null;
+            }
+
+            LandingBubble::query()->create(['texts' => $texts, 'image_path' => $path, 'position' => $position, 'is_active' => true]);
+        }
     }
 
     private function offices(): void

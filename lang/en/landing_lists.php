@@ -74,6 +74,36 @@ return [
             'deleted' => 'Store deleted.',
         ],
     ],
+    'bubbles' => [
+        'title' => 'Speech bubbles',
+        'description' => 'What the professor says in the hero of the home page, one line after another. Only active lines are shown, in this order, as many as you add. Each line can have a small picture left of the text. To hide the speech bubble, turn every line off.',
+        'create' => 'Add speech bubble',
+        'create_title' => 'Add speech bubble',
+        'edit_title' => 'Edit speech bubble',
+        'form_description' => 'A short line the professor says, written in each language, with an optional small picture.',
+        'confirm_delete' => 'Delete this speech bubble and its picture? It disappears from the website. To hide it for a while, turn it off instead.',
+        'empty' => 'No speech bubbles yet. The professor stays silent until you add one.',
+        'image_current' => 'Current picture. Choose a file only to replace it.',
+        'fields' => [
+            'text' => 'Text',
+            'image' => 'Picture',
+            'remove_image' => 'Remove the picture',
+        ],
+        'hints' => [
+            'texts' => 'Write each language yourself, up to 90 characters. The English text is required. A language left empty shows the English text.',
+            'image' => 'Optional. JPG, PNG, WebP or SVG up to 300 KB. It is shown small, about 40 px, left of the text.',
+            'remove_image' => 'The line is then shown without a picture.',
+        ],
+        'errors' => [
+            'max' => 'You can have up to :max speech bubbles. Delete or reuse one to add another.',
+            'svg' => 'This SVG file cannot be used. Export it again as a plain SVG without scripts.',
+        ],
+        'messages' => [
+            'created' => 'Speech bubble added.',
+            'updated' => 'Changes saved.',
+            'deleted' => 'Speech bubble deleted.',
+        ],
+    ],
     'clients' => [
         'form_description' => 'The name and the logo shown in the logo grid of the home page.',
         'logo_current' => 'Current logo. Choose a file only to replace it.',

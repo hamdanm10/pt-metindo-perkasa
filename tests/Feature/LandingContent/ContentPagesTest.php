@@ -12,7 +12,6 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\WhatsappAgent;
 use App\Services\Landing\LandingGallery;
-use App\Services\Landing\LandingProfessorMessages;
 use App\Services\Landing\LandingSeo;
 use App\Services\Landing\LandingTexts;
 use Database\Seeders\LandingContentSeeder;
@@ -208,15 +207,6 @@ class ContentPagesTest extends TestCase
 
         $this->landing('intro.video_id', null);
         $this->get('/en')->assertOk()->assertDontSee('data-video=', false);
-    }
-
-    public function test_the_professor_says_the_stored_lines_and_skips_a_missing_one(): void
-    {
-        $this->landing('home.hero.bubble.1', null, 'en');
-
-        $lines = app(LandingProfessorMessages::class)->all('en');
-
-        $this->assertSame([__('home.hero.bubble.0', [], 'en'), __('home.hero.bubble.2', [], 'en')], $lines);
     }
 
     public function test_the_pages_show_the_lists_that_belong_to_them_as_links(): void

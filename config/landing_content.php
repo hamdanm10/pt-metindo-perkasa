@@ -32,9 +32,6 @@ return [
                 'intro.video_id' => ['type' => 'text', 'translatable' => false, 'max' => 40],
                 'home.hero.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'label' => 'landing_content.labels.heading', 'section' => 'hero'],
                 'home.hero.text' => ['type' => 'textarea', 'translatable' => true, 'max' => 300, 'label' => 'landing_content.labels.paragraph', 'section' => 'hero'],
-                'home.hero.bubble.0' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'label' => 'landing_content.labels.bubble1', 'section' => 'hero'],
-                'home.hero.bubble.1' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'label' => 'landing_content.labels.bubble2', 'section' => 'hero'],
-                'home.hero.bubble.2' => ['type' => 'text', 'translatable' => true, 'max' => 90, 'label' => 'landing_content.labels.bubble3', 'section' => 'hero'],
                 'home.ecommerce.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'label' => 'landing_content.labels.heading', 'section' => 'ecommerce'],
                 'home.ecommerce.hint' => ['type' => 'textarea', 'translatable' => true, 'max' => 200, 'label' => 'landing_content.labels.paragraph', 'section' => 'ecommerce'],
                 'home.video.title' => ['type' => 'text', 'translatable' => true, 'max' => 60, 'label' => 'landing_content.labels.heading', 'section' => 'video'],
@@ -64,6 +61,7 @@ return [
                 'photo.video-thumbnail' => ['type' => 'image', 'translatable' => false, 'max' => 0, 'label' => 'landing_content.labels.photo_video'],
             ],
             'lists' => [
+                'app.landing-bubbles.index' => 'dashboard.nav.landing_bubbles',
                 'app.landing-clients.index' => 'dashboard.nav.landing_clients',
                 'app.landing-partners.index' => 'dashboard.nav.landing_partners',
                 'app.landing-testimonials.index' => 'dashboard.nav.landing_testimonials',
